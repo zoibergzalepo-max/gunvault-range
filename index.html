@@ -40,6 +40,9 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 .row button{flex:1;min-width:72px;padding:10px 6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
 .row button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .row button.rs{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dist-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:13px}
+.dist-bar input[type="range"]{flex:1;min-width:120px;accent-color:var(--ac);cursor:pointer}
+.dist-val{font-weight:700;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px}
 .ammo{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -66,6 +69,13 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 <div class="card ammo"><div><div id="wn" style="font-weight:700"></div><div class="big" id="am"></div></div><div style="text-align:right"><div class="mut" id="ml">Магазины</div><div class="chips" id="mg"></div></div></div>
 <div class="row" id="wb"></div>
 <div class="row"><button id="rl">Перезарядка (R)</button><button id="rs" class="rs">Респаун мишени</button></div>
+<div class="dist-bar">
+ <span>Дистанция мишеней:</span>
+ <button type="button" id="d_near" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">− Бл.</button>
+ <input type="range" id="d_rng" min="-18" max="-3" step="0.5" value="-14">
+ <button type="button" id="d_far" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">+ Даль</button>
+ <span class="dist-val" id="d_val">14.0 м</span>
+</div>
 <div class="mut" id="tt" style="margin-top:8px"></div><div class="card grid" id="parts" style="margin-top:4px"></div>
 <div class="card" id="log"></div>
 <div class="mut" id="info" style="padding:8px 2px"></div>
@@ -84,7 +94,11 @@ const ENV=[];function box(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeo
 box(10,.1,44,0,-.05,-20,0x6b6f73);box(.4,3,44,-5.2,1.5,-20,0x8a8a82);box(.4,3,44,5.2,1.5,-20,0x8a8a82);box(10.8,5,.6,0,2.5,-27,0x7a6a58);
 const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x5a7a4a}));grass.rotation.x=-Math.PI/2;grass.position.y=-.11;S.add(grass);
 for(let z=-5;z>=-20;z-=5)box(10,.01,.12,0,.005,z,0xe5e5e5);
-box(.08,2.2,.08,-.6,1.1,-14.6,0x444444);box(.08,2.2,.08,.6,1.1,-14.6,0x444444);box(1.4,.06,.5,0,.03,-14.2,0x444444);
+const STAND_C={
+ base:box(1.4,.06,.5,0,.03,-14.2,0x444444),
+ pL:box(.08,2.2,.08,-.6,1.1,-14.6,0x444444),
+ pR:box(.08,2.2,.08,.6,1.1,-14.6,0x444444)
+};
 box(10,.9,.3,0,.45,-1.2,0x555a60);
 
 // Target
@@ -99,8 +113,8 @@ function makeRag(tt){
  tt.ALL.forEach(m=>{const u=m.userData;frame(P,u.bone,q,o);const iq=q.clone().invert();u.rp=m.position.clone().sub(o).applyQuaternion(iq);u.rq=iq.multiply(m.quaternion)});
  rag.apply=()=>{tt.ALL.forEach(m=>{const u=m.userData;frame(P,u.bone,q,o);m.position.copy(u.rp).applyQuaternion(q).add(o);m.quaternion.copy(q).multiply(u.rq)})};
  rag.reset=()=>{P.forEach((p,i)=>{p.set(SK[i][0],SK[i][1],0);O[i].copy(p)});rag.apply()};
- rag.release=imp=>{const l=imp.pt.clone().sub(tt.G.position),dir=imp.dir.clone().normalize();P.forEach((p,i)=>{const w=Math.max(.3,1.3-p.distanceTo(l));O[i].copy(p).addScaledVector(dir,-imp.pow*w/60);O[i].x-=(Math.random()-.5)*.006;O[i].z-=(Math.random()-.5)*.006})};
- rag.poke=(pt,dir,pow)=>{const l=pt.clone().sub(tt.G.position);P.forEach((p,i)=>{const w=1-p.distanceTo(l)*1.5;if(w>0)O[i].addScaledVector(dir,-pow*w/60)})};
+ rag.release=imp=>{const l=imp.pt.clone().sub(tt.G.position),dir=imp.dir.clone().normalize(),f=Math.min(14,imp.pow*1.45);P.forEach((p,i)=>{const w=Math.max(.35,1.45-p.distanceTo(l));O[i].copy(p).addScaledVector(dir,-f*w/60);O[i].x-=(Math.random()-.5)*.012;O[i].z-=(Math.random()-.5)*.012})};
+ rag.poke=(pt,dir,pow)=>{const l=pt.clone().sub(tt.G.position),f=Math.min(12,pow*1.4);P.forEach((p,i)=>{const w=1.2-p.distanceTo(l)*1.3;if(w>0)O[i].addScaledVector(dir,-f*w/60)})};
  rag.blast=pt=>{const l=pt.clone().sub(tt.G.position);P.forEach((p,i)=>{dv.subVectors(p,l);const d=dv.length(),k=11*(1-d/7);if(k>0){dv.y+=.6;dv.normalize();O[i].addScaledVector(dv,-k/60)}})};
  rag.step=()=>{
   for(let i=0;i<P.length;i++){const p=P[i],c=O[i],vx=(p.x-c.x)*.99,vy=(p.y-c.y)*.99-.0027,vz=(p.z-c.z)*.99;c.copy(p);p.x+=vx;p.y+=vy;p.z+=vz;
@@ -111,18 +125,47 @@ function makeRag(tt){
    P.forEach(p=>{if(p.y<.07)p.y=.07})}};
  return rag}
 const CL=0x4b5563,AR=0x667558,TGS=[];
-function makeTarget(px,pz){const TG=new THREE.Group();TG.position.set(px,0,pz);S.add(TG);const PM={head:[],torso:[],armL:[],armR:[],legL:[],legR:[]},ALL=[];
+let targetZ=-14;
+function makeStand(x,z){
+ return {
+  base:box(1.4,.06,.5,x,.03,z+.2,0x444444),
+  pL:box(.08,2.2,.08,x-.6,1.1,z-.2,0x444444),
+  pR:box(.08,2.2,.08,x+.6,1.1,z-.2,0x444444)
+ };
+}
+function placeStand(st,x,z){
+ st.base.position.set(x,.03,z+.2);
+ st.pL.position.set(x-.6,1.1,z-.2);
+ st.pR.position.set(x+.6,1.1,z-.2);
+}
+STAND_C.base.visible=false;STAND_C.pL.visible=false;STAND_C.pR.visible=false;
+const ST_MID=makeStand(0,-14),ST_L=makeStand(-3,-5),ST_R=makeStand(3,-5);
+function makeTarget(px,pz,armored=true){const TG=new THREE.Group();TG.position.set(px,0,pz);S.add(TG);const PM={head:[],torso:[],armL:[],armR:[],legL:[],legR:[]},ALL=[];
 function add(part,geo,x,y,z,o={}){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:o.c||CL,roughness:.7}));m.position.set(x,y,z);m.castShadow=true;m.userData={part,a:o.a,c:o.c||CL,only:o.only,bone:o.bone};TG.add(m);PM[part].push(m);ALL.push(m);return m}
 const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-add('legL',B(.15,.425,.17),-.1,.6375,0,{a:AR,bone:'thL'});add('legL',B(.15,.425,.17),-.1,.2125,0,{a:AR,bone:'shL'});add('legR',B(.15,.425,.17),.1,.6375,0,{a:AR,bone:'thR'});add('legR',B(.15,.425,.17),.1,.2125,0,{a:AR,bone:'shR'});
-add('torso',B(.42,.55,.24),0,1.125,0,{bone:'torso'});add('torso',B(.46,.4,.28),0,1.17,0,{a:AR,only:1,bone:'torso'});
-add('armL',B(.1,.275,.12),-.28,1.2375,0,{a:AR,bone:'uaL'});add('armL',B(.1,.275,.12),-.28,.9625,0,{a:AR,bone:'laL'});add('armR',B(.1,.275,.12),.28,1.2375,0,{a:AR,bone:'uaR'});add('armR',B(.1,.275,.12),.28,.9625,0,{a:AR,bone:'laR'});
+const aLeg=armored?AR:null,aArm=armored?AR:null,aTorso=armored?AR:null,aHead=armored?0x55604a:null;
+add('legL',B(.15,.425,.17),-.1,.6375,0,{a:aLeg,bone:'thL'});add('legL',B(.15,.425,.17),-.1,.2125,0,{a:aLeg,bone:'shL'});add('legR',B(.15,.425,.17),.1,.6375,0,{a:aLeg,bone:'thR'});add('legR',B(.15,.425,.17),.1,.2125,0,{a:aLeg,bone:'shR'});
+add('torso',B(.42,.55,.24),0,1.125,0,{bone:'torso'});add('torso',B(.46,.4,.28),0,1.17,0,{a:aTorso,only:1,bone:'torso'});
+add('armL',B(.1,.275,.12),-.28,1.2375,0,{a:aArm,bone:'uaL'});add('armL',B(.1,.275,.12),-.28,.9625,0,{a:aArm,bone:'laL'});add('armR',B(.1,.275,.12),.28,1.2375,0,{a:aArm,bone:'uaR'});add('armR',B(.1,.275,.12),.28,.9625,0,{a:aArm,bone:'laR'});
 add('head',new THREE.SphereGeometry(.1,20,14),0,1.64,0,{c:0xd4a373,bone:'head'});
-add('head',new THREE.SphereGeometry(.118,20,12,0,6.283,0,1.75),0,1.655,0,{a:0x55604a,only:1,bone:'head'});
-const heart=new THREE.Mesh(new THREE.CircleGeometry(.055,24),new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:.55}));heart.position.set(.09,1.2,.1415);heart.userData={part:'heart'};TG.add(heart);ALL.push(heart);ALL.forEach(m=>m.userData.tgt=TGS.length);heart.userData.bone='torso';const tt={G:TG,PM,ALL};tt.rag=makeRag(tt);TGS.push(tt);return tt}
-makeTarget(0,-14);makeTarget(-3,-5);makeTarget(3,-5);
-box(1.4,.06,.5,3,.03,-5,0x444444);box(.08,2.2,.08,2.4,1.1,-5.6,0x444444);box(.08,2.2,.08,3.6,1.1,-5.6,0x444444);
-box(1.4,.06,.5,-3,.03,-5,0x444444);box(.08,2.2,.08,-3.6,1.1,-5.6,0x444444);box(.08,2.2,.08,-2.4,1.1,-5.6,0x444444);
+add('head',new THREE.SphereGeometry(.118,20,12,0,6.283,0,1.75),0,1.655,0,{a:aHead,only:1,bone:'head'});
+const heart=new THREE.Mesh(new THREE.CircleGeometry(.055,24),new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:.55}));heart.position.set(.09,1.2,.1415);heart.userData={part:'heart'};TG.add(heart);ALL.push(heart);ALL.forEach(m=>m.userData.tgt=TGS.length);heart.userData.bone='torso';const tt={G:TG,PM,ALL,armored,bx:px,dz:pz};tt.rag=makeRag(tt);TGS.push(tt);return tt}
+makeTarget(0,-14,true);makeTarget(-3,-5,false);makeTarget(3,-5,false);
+function applyTargetZ(z){
+ targetZ=Math.max(-18,Math.min(-3,z));
+ const dz=targetZ-(-14);
+ TGS.forEach((t,i)=>{
+  const nz=t.dz+dz;
+  t.G.position.z=nz;
+  if(t.rag&&t.rag.reset&&!t.alive)t.rag.reset();
+ });
+ placeStand(ST_MID,0,targetZ);
+ placeStand(ST_L,-3,-5+dz);
+ placeStand(ST_R,3,-5+dz);
+ const rng=E('d_rng'),val=E('d_val');
+ if(rng)rng.value=targetZ;
+ if(val)val.textContent=Math.abs(targetZ).toFixed(1)+' м';
+}
 
 // State
 const NM={head:'Голова',torso:'Торс',armL:'Лев. рука',armR:'Прав. рука',legL:'Лев. нога',legR:'Прав. нога'};
@@ -131,8 +174,21 @@ let logs=[],marks=[],act=0;
 const HG=new THREE.SphereGeometry(.012,6,6),HM=new THREE.MeshBasicMaterial({color:0x111111}),DG=new THREE.CircleGeometry(.035,10),DM=new THREE.MeshBasicMaterial({color:0x111111,side:THREE.DoubleSide});
 function refresh(tg){for(const k in tg.PM){const p=tg.T[k];tg.PM[k].forEach(m=>{const u=m.userData;if(u.only){m.visible=p.armor>0;return}
  m.material.color.set(p.hp<=0?0x3a1f1f:(p.armor>0&&u.a?u.a:u.c));const t=1-p.hp/p.max;m.material.emissive.setRGB(t*.6,0,0)})}}
-function respawn(){TGS.forEach(t=>{t.T={};for(const k in BASE)t.T[k]={...BASE[k],max:BASE[k].hp,amax:BASE[k].armor};t.alive=true;t.deadT=0;t.sway=0;t.G.rotation.set(0,0,0);t.G.position.y=0;t.acc=0;t.rag.reset();refresh(t)});
- marks.forEach(m=>m.parent&&m.parent.remove(m));marks=[];logs=['Новые цели на позициях.'];renderLog()}
+function initTargetStats(t){
+ t.T={};
+ for(const k in BASE){
+  const ar=t.armored?BASE[k].armor:0;
+  t.T[k]={...BASE[k],armor:ar,max:BASE[k].hp,amax:Math.max(1,ar)};
+ }
+}
+function respawn(){
+ const dz=targetZ-(-14);
+ TGS.forEach(t=>{
+  initTargetStats(t);
+  t.alive=true;t.deadT=0;t.sway=0;t.G.rotation.set(0,0,0);t.G.position.set(t.bx,0,t.dz+dz);t.acc=0;t.rag.reset();refresh(t);
+ });
+ marks.forEach(m=>m.parent&&m.parent.remove(m));marks=[];logs=['Новые цели на позициях.'];renderLog()
+}
 function log(s){logs.unshift(s);logs=logs.slice(0,5);renderLog()}
 function renderLog(){E('log').innerHTML=logs.map(s=>'<div>'+s+'</div>').join('')}
 
@@ -306,6 +362,21 @@ const CAT=[["Макаров ПМ", "СССР", "pistol", "common", 22, 300, 8], 
 const TPL={pistol:TPL0[0],rifle:TPL0[1],shotgun:TPL0[2],sniper:TPL0[3],lmg:TPL0[4],launcher:TPL0[5]};
 TPL.smg=Object.assign({},TPL0[1],{sp:.018,bl:.005,mb:.05,rel:1900,rc:.6,dmg:20,fov:58});
 const CLSI={pistol:0,rifle:1,shotgun:2,sniper:3,lmg:4,launcher:5,smg:1},NMAG={pistol:5,smg:4,rifle:4,sniper:4,lmg:2,launcher:5};
+const CAL_IMP={
+ 'Макаров ПМ':1.0,'ПММ':1.1,'Glock 17':1.15,'Glock 18':1.15,'АПС Стечкин':1.15,
+ 'Colt M1911':1.55,'M45A1':1.6,'Desert Eagle':2.5,
+ 'Micro Uzi':1.05,'Uzi':1.15,'MP5':1.2,'MP5SD':1.15,'MP7':1.25,
+ 'Steyr AUG':1.45,'Steyr AUG A3':1.5,'M4A1':1.45,'HK416':1.5,
+ 'АК-47':1.95,'АК-103':2.0,'АК-12':1.7,
+ 'FN FAL':2.25,'FN SCAR-H':2.3,'HK417':2.3,
+ 'Remington 870':2.2,'Remington 870 Tactical':2.25,'SPAS-12':2.3,'Benelli M4':2.25,
+ 'Мосин-Нагана':2.7,'СВТ-40':2.45,'СВД Драгунова':2.65,'AWM':3.2,'Barrett M82':4.2,
+ 'M249':1.65,'ПКМ':2.2,'ПКП Печенег':2.25,'РПГ-7':4.5
+};
+function calcImpact(w){
+ const mult=CAL_IMP[w.n]||(w.cls==='sniper'?2.8:w.cls==='shotgun'?2.2:w.cls==='lmg'?1.9:w.cls==='rifle'?1.6:1.2);
+ return (w.imp||2.5)*mult;
+}
 
 const VM_CLASS={
  pistol:  {x:.16, y:-.055, z:-.46, ax:-.11, ay:.045, sc:1.05},
@@ -687,6 +758,9 @@ function setW(i){cur=WS[i];rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;VM.clea
 const wb=E('wb');WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+w.n;b.onclick=()=>setW(i);wb.appendChild(b)});
 const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.className='part';d.id='p_'+k;d.innerHTML='<b>'+NM[k]+'</b> <span class="mut"></span><div class="bar hp"><i></i></div><div class="bar ar"><i></i></div>';pe.appendChild(d)}
 E('rl').onclick=startReload;E('rs').onclick=respawn;
+E('d_rng').addEventListener('input',e=>applyTargetZ(parseFloat(e.target.value)));
+E('d_near').onclick=()=>applyTargetZ(targetZ+1.5);
+E('d_far').onclick=()=>applyTargetZ(targetZ-1.5);
 
 // Shooting
 const RC=new THREE.Raycaster();let shotCrit,critPart,agg,aggPt,armorGone,shotTg;
@@ -697,8 +771,8 @@ function pellet(sp){
  RC.set(cam.position,d);const h=RC.intersectObjects([...TGS.flatMap(t=>t.ALL),...ENV],false)[0];if(!h)return;
  const o=h.object,part=o.userData.part;
  if(!part){const n=h.face.normal.clone().transformDirection(o.matrixWorld),m=new THREE.Mesh(DG,DM);m.position.copy(h.point).addScaledVector(n,.01);m.lookAt(h.point.clone().add(n));S.add(m);marks.push(m);if(marks.length>150){const x=marks.shift();x.parent&&x.parent.remove(x)}return}
- const tg=TGS[o.userData.tgt];if(!tg.alive){const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);marks.push(b);tg.rag.poke(h.point,d,cur.imp||2);return}
- const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;let real=w.dmg;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:w.imp};
+ const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);marks.push(b);tg.rag.poke(h.point,d,impPow*1.35);return}
+ const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;let real=w.dmg;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
  if(p.armor>0){real*=1-p.mit*(1-w.pen);p.armor=Math.max(0,p.armor-w.dmg*.6);if(p.armor===0)armorGone[part]=1}
  real=Math.round(real);p.hp=Math.max(0,p.hp-real);
  const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);marks.push(b);
@@ -838,7 +912,7 @@ function loop(n){
  hud();R.render(S,cam);requestAnimationFrame(loop)}
 let R_={on:false,end:0,score:0,per:{}};const OV=E('ov'),RH=E('rh');
 function addScore(k,d){if(!R_.on)return;const p=Math.round(d)+((k==='head'||k==='heart')?30:0);R_.score+=p;R_.per[cur.ci]=(R_.per[cur.ci]||0)+p}
-function onKill(tg){if(!R_.on)return;R_.score+=150;R_.per[cur.ci]=(R_.per[cur.ci]||0)+150;setTimeout(()=>{if(R_.on)resetT(tg)},1800)}
+function onKill(tg){if(!R_.on)return;R_.score+=150;R_.per[cur.ci]=(R_.per[cur.ci]||0)+150}
 function resetT(t){t.T={};for(const k in BASE)t.T[k]={...BASE[k],max:BASE[k].hp,amax:BASE[k].armor};t.alive=true;t.deadT=0;t.sway=0;t.G.rotation.set(0,0,0);t.G.position.y=0;t.acc=0;t.rag.reset();refresh(t)}
 function ovShow(h){OV.innerHTML=h;OV.style.display='flex'}
 function showStart(){
@@ -855,5 +929,5 @@ function endRound(){R_.on=false;firing=false;document.exitPointerLock&&document.
 setInterval(()=>{if(!R_.on){RH.textContent='';return}const l=Math.max(0,Math.ceil((R_.end-performance.now())/1000));RH.textContent='⏱ '+l+' · '+R_.score;if(l<=0)endRound()},250);
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.disableVerticalSwipes&&Telegram.WebApp.disableVerticalSwipes()}catch(e){}
 showStart();
-respawn();setW(0);E('hint').textContent=coarse?'':'Кликните по сцене, чтобы захватить мышь';requestAnimationFrame(loop);
+applyTargetZ(-14);respawn();setW(0);E('hint').textContent=coarse?'':'Кликните по сцене, чтобы захватить мышь';requestAnimationFrame(loop);
 </script></body></html>
