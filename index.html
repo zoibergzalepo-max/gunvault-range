@@ -351,7 +351,7 @@ function loop(n){
  const so=scoped&&cur.sn&&cam.fov<40;E('scope').classList.toggle('on',so);VM.visible=!so;
  // viewmodel
  let dip=0;if(rel){const p=Math.min(1,(n-rel.t0)/rel.dur);dip=Math.sin(p*Math.PI)*(rel.shell?.4:1)}
- ap+=((scoped?1:0)-ap)*Math.min(1,dt*.012);VM.position.set(.17-.1*ap,-.17+.04*ap-dip*.2,-.38+vmk*.07);VM.rotation.set(vmk*.12+dip*.7,0,dip*.25);
+ ap+=((scoped?1:0)-ap)*Math.min(1,dt*.012);VM.position.set(.15-.1*ap,-.1+.03*ap-dip*.2,-.55+vmk*.07);VM.rotation.set(vmk*.12+dip*.7,0,dip*.25);
  fl.visible=flash>0;flash-=dt;
  // UI
  const gap=Math.min(70,Math.max(4,((cur.sp+bloom)*(scoped?(cur.sn?.03:.35):1))/(cam.fov*Math.PI/360)*V.clientHeight/2));const gv=Math.round(gap);if(gv!==lastG){lastG=gv;E('cross').style.setProperty('--g',gv+'px')}
