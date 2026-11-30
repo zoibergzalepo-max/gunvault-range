@@ -18,8 +18,8 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #cross .l{left:calc(-10px - var(--g))}#cross .r{left:var(--g)}#cross .t{top:calc(-10px - var(--g))}#cross .b{top:var(--g)}
 #cross.hit span{background:#ef4444}
 #cross.ads span{display:none}
-#cross.ads:after{content:"";position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ef4444;box-shadow:0 0 4px #f00,0 0 0 1px rgba(0,0,0,.5)}
-#cross.ads:before{content:"";position:absolute;width:calc(var(--g)*2);height:calc(var(--g)*2);left:calc(var(--g)*-1);top:calc(var(--g)*-1);border:1px solid rgba(255,255,255,.55);border-radius:50%}
+#cross.ads:before{content:"";position:absolute;width:calc(var(--g)*2);height:calc(var(--g)*2);left:calc(var(--g)*-1);top:calc(var(--g)*-1);border:1.5px solid rgba(255,255,255,.7);box-shadow:0 0 3px rgba(0,0,0,.6);border-radius:50%}
+#cross.ads.hit:before{border-color:#ef4444}
 #scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 0,transparent 36%,#000 37%)}
 #scope:before,#scope:after{content:"";position:absolute;background:#000;left:50%;top:50%}
 #scope:before{width:1px;height:74%;transform:translate(-50%,-50%)}#scope:after{height:1px;width:74%;transform:translate(-50%,-50%)}
@@ -68,7 +68,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 <div class="row"><button id="rl">Перезарядка (R)</button><button id="rs" class="rs">Респаун мишени</button></div>
 <div class="mut" id="tt" style="margin-top:8px"></div><div class="card grid" id="parts" style="margin-top:4px"></div>
 <div class="card" id="log"></div>
-<div class="mut" style="padding:8px 2px">ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), 1–6 — оружие, R — перезарядка, Пробел — респаун. Телефон: двигайте пальцем по сцене, чтобы целиться, кнопки «ОГОНЬ» и «Прицел». Мишени: центральная в 14 м, слева и справа по 5 м. Без прицеливания разброс велик и растёт при стрельбе. Голова и сердце смертельны (для дробовика нужно 2 дробины).</div>
+<div class="mut" id="info" style="padding:8px 2px"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -136,8 +136,139 @@ function respawn(){TGS.forEach(t=>{t.T={};for(const k in BASE)t.T[k]={...BASE[k]
 function log(s){logs.unshift(s);logs=logs.slice(0,5);renderLog()}
 function renderLog(){E('log').innerHTML=logs.map(s=>'<div>'+s+'</div>').join('')}
 
-// Audio
-let ac;function snd(d,f,v){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.frequency.value=f;const g=ac.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
+// Procedural Weapon Audio Synthesizer
+let ac,noiseBuf;
+function ensureAudio(){
+ if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+ if(ac.state==='suspended')ac.resume();
+ if(!noiseBuf){
+  const n=ac.sampleRate*2|0;noiseBuf=ac.createBuffer(1,n,ac.sampleRate);
+  const a=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+ }
+}
+// Sound profile: {vol, crack, body, thump, dur, tail, sub, sup}
+// vol: overall loudness; crack: high-freq snap Hz; body: mid-band gunshot filter Hz; thump: low punch Hz;
+// dur: main burst sec; tail: reverb/echo decay sec; sub: sub-bass start Hz; sup: suppressed flag
+const SND_PROF={
+ // Pistols
+ 'Макаров ПМ':       {vol:.44,crack:3400,body:1550,thump:160,dur:.075,tail:.14,sub:140},
+ 'ПММ':              {vol:.47,crack:3500,body:1600,thump:165,dur:.080,tail:.15,sub:145},
+ 'Colt M1911':       {vol:.64,crack:2600,body:1150,thump:125,dur:.110,tail:.22,sub:115},
+ 'M45A1':            {vol:.64,crack:2650,body:1180,thump:125,dur:.110,tail:.22,sub:115},
+ 'Glock 17':         {vol:.50,crack:3600,body:1650,thump:155,dur:.080,tail:.16,sub:140},
+ 'Glock 18':         {vol:.49,crack:3700,body:1700,thump:160,dur:.075,tail:.15,sub:145},
+ 'АПС Стечкин':      {vol:.48,crack:3300,body:1500,thump:150,dur:.080,tail:.16,sub:135},
+ 'Desert Eagle':     {vol:.88,crack:2100,body:920, thump:95, dur:.170,tail:.36,sub:90},
+ // SMGs
+ 'Uzi':              {vol:.46,crack:3400,body:1550,thump:150,dur:.070,tail:.14,sub:135},
+ 'Micro Uzi':        {vol:.45,crack:3600,body:1650,thump:160,dur:.065,tail:.13,sub:145},
+ 'MP5':              {vol:.48,crack:3200,body:1450,thump:140,dur:.075,tail:.15,sub:130},
+ 'MP5SD':            {vol:.24,crack:1400,body:680, thump:110,dur:.065,tail:.10,sub:95,sup:1},
+ 'MP7':              {vol:.52,crack:4100,body:1900,thump:165,dur:.072,tail:.15,sub:150},
+ // Assault Rifles & Battle Rifles
+ 'АК-47':            {vol:.82,crack:2450,body:1050,thump:105,dur:.135,tail:.28,sub:98},
+ 'АК-103':           {vol:.81,crack:2500,body:1080,thump:108,dur:.132,tail:.27,sub:100},
+ 'АК-12':            {vol:.72,crack:2850,body:1280,thump:122,dur:.115,tail:.24,sub:112},
+ 'M4A1':             {vol:.64,crack:3200,body:1450,thump:135,dur:.105,tail:.22,sub:125},
+ 'HK416':            {vol:.66,crack:3150,body:1420,thump:132,dur:.108,tail:.22,sub:122},
+ 'Steyr AUG':        {vol:.65,crack:3250,body:1480,thump:135,dur:.105,tail:.22,sub:125},
+ 'Steyr AUG A3':     {vol:.65,crack:3250,body:1480,thump:135,dur:.105,tail:.22,sub:125},
+ 'FN FAL':           {vol:.88,crack:2200,body:960, thump:95, dur:.155,tail:.33,sub:88},
+ 'FN SCAR-H':        {vol:.86,crack:2250,body:980, thump:98, dur:.150,tail:.32,sub:90},
+ 'HK417':            {vol:.87,crack:2250,body:980, thump:96, dur:.152,tail:.32,sub:90},
+ // Shotguns
+ 'Remington 870':    {vol:.92,crack:1850,body:780, thump:82, dur:.210,tail:.40,sub:75},
+ 'Remington 870 Tactical':{vol:.92,crack:1900,body:800,thump:84,dur:.205,tail:.39,sub:76},
+ 'SPAS-12':          {vol:.94,crack:1800,body:760, thump:80, dur:.215,tail:.41,sub:74},
+ 'Benelli M4':       {vol:.90,crack:1900,body:810, thump:85, dur:.200,tail:.38,sub:78},
+ // Snipers
+ 'Мосин-Нагана':     {vol:.95,crack:2150,body:920, thump:85, dur:.200,tail:.46,sub:78},
+ 'СВТ-40':           {vol:.90,crack:2250,body:960, thump:90, dur:.185,tail:.42,sub:82},
+ 'СВД Драгунова':    {vol:.92,crack:2200,body:940, thump:88, dur:.190,tail:.44,sub:80},
+ 'AWM':              {vol:.98,crack:2000,body:860, thump:78, dur:.230,tail:.54,sub:70},
+ 'Barrett M82':      {vol:1.05,crack:1650,body:680,thump:62, dur:.290,tail:.68,sub:56},
+ // LMGs
+ 'ПКМ':              {vol:.88,crack:2250,body:960, thump:92, dur:.150,tail:.32,sub:86},
+ 'ПКП Печенег':      {vol:.89,crack:2200,body:940, thump:90, dur:.155,tail:.33,sub:84},
+ 'M249':             {vol:.68,crack:3100,body:1400,thump:130,dur:.110,tail:.23,sub:120},
+ // Launcher
+ 'РПГ-7':            {vol:.95,crack:950, body:420, thump:65, dur:.360,tail:.55,sub:55},
+};
+const CLS_SND={
+ pistol:{vol:.52,crack:3300,body:1500,thump:150,dur:.085,tail:.16,sub:135},
+ smg:{vol:.48,crack:3400,body:1550,thump:150,dur:.072,tail:.15,sub:135},
+ rifle:{vol:.72,crack:2800,body:1250,thump:120,dur:.120,tail:.25,sub:110},
+ shotgun:{vol:.92,crack:1850,body:780,thump:82,dur:.210,tail:.40,sub:75},
+ sniper:{vol:.95,crack:2100,body:900,thump:84,dur:.210,tail:.48,sub:76},
+ lmg:{vol:.80,crack:2500,body:1100,thump:105,dur:.135,tail:.28,sub:98},
+ launcher:{vol:.95,crack:950,body:420,thump:65,dur:.360,tail:.55,sub:55},
+};
+function playWeaponShot(w){
+ try{
+  ensureAudio();
+  const p=SND_PROF[w.n]||CLS_SND[w.cls]||CLS_SND.rifle;
+  const now=ac.currentTime,jit=0.96+Math.random()*0.08;
+  const master=ac.createGain();master.gain.value=p.vol;master.connect(ac.destination);
+
+  // 1. Sub-bass chest punch (sine pitch drop)
+  const osc=ac.createOscillator();osc.type=p.sup?'sine':'triangle';
+  osc.frequency.setValueAtTime(p.sub*jit,now);
+  osc.frequency.exponentialRampToValueAtTime(28,now+p.dur*0.85);
+  const og=ac.createGain();
+  og.gain.setValueAtTime(p.sup?0.35:0.75,now);
+  og.gain.exponentialRampToValueAtTime(0.001,now+p.dur*0.9);
+  osc.connect(og);og.connect(master);osc.start(now);osc.stop(now+p.dur);
+
+  // 2. Main gunshot body (bandpass/lowpass noise)
+  const n1=ac.createBufferSource();n1.buffer=noiseBuf;
+  const f1=ac.createBiquadFilter();f1.type='lowpass';
+  f1.frequency.setValueAtTime(p.body*2.2*jit,now);
+  f1.frequency.exponentialRampToValueAtTime(p.thump*2.2,now+p.dur);
+  f1.Q.value=p.sup?0.8:1.4;
+  const g1=ac.createGain();
+  g1.gain.setValueAtTime(0.95,now);
+  g1.gain.exponentialRampToValueAtTime(0.001,now+p.dur);
+  n1.connect(f1);f1.connect(g1);g1.connect(master);
+  n1.start(now,Math.random()*1.2,p.dur+0.02);
+
+  // 3. Supersonic / mechanical transient crack
+  const n2=ac.createBufferSource();n2.buffer=noiseBuf;
+  const f2=ac.createBiquadFilter();f2.type='bandpass';
+  f2.frequency.value=p.crack*jit;f2.Q.value=1.8;
+  const g2=ac.createGain();
+  const crackDur=p.sup?0.022:0.042;
+  g2.gain.setValueAtTime(p.sup?0.35:0.85,now);
+  g2.gain.exponentialRampToValueAtTime(0.001,now+crackDur);
+  n2.connect(f2);f2.connect(g2);g2.connect(master);
+  n2.start(now,Math.random()*1.2,crackDur+0.01);
+
+  // 4. Outdoor range echo / tail
+  if(!p.sup){
+   const n3=ac.createBufferSource();n3.buffer=noiseBuf;
+   const f3=ac.createBiquadFilter();f3.type='bandpass';
+   f3.frequency.setValueAtTime(650,now);
+   f3.frequency.exponentialRampToValueAtTime(220,now+p.tail);
+   f3.Q.value=0.9;
+   const g3=ac.createGain();
+   g3.gain.setValueAtTime(0.001,now);
+   g3.gain.linearRampToValueAtTime(0.28,now+0.025);
+   g3.gain.exponentialRampToValueAtTime(0.001,now+p.tail);
+   n3.connect(f3);f3.connect(g3);g3.connect(master);
+   n3.start(now,Math.random()*1.2,p.tail+0.02);
+  }
+ }catch(e){}
+}
+function snd(d,f,v){
+ try{
+  ensureAudio();
+  const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=ac.createBufferSource();s.buffer=b;
+  const fl=ac.createBiquadFilter();fl.frequency.value=f;
+  const g=ac.createGain();g.gain.value=v;
+  s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start();
+ }catch(e){}
+}
 
 // Weapons
 const TPL0=[
@@ -171,82 +302,299 @@ function buildW(i){const[n,co,cls,rar,dmg,rpm,mag]=CAT[i],t=TPL[cls];
 const IDS=(new URLSearchParams(location.search).get('w')||'').split(',').map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<CAT.length);
 const WS=[...new Set(IDS)].map(buildW),EMPTY=!WS.length;if(EMPTY)WS.push(buildW(0));
 let cur=WS[0],rel=null,nextShot=0,bloom=0,kick=0,vmk=0,flash=0,scoped=false,firing=false,ap=0,lastFov=70;
-const VM=new THREE.Group();cam.add(VM);const dk=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.5}),mm=new THREE.MeshBasicMaterial({color:0xffd24a});
+const VM=new THREE.Group();cam.add(VM);
+
+// Detailed Weapon Viewmodel Materials & Helpers
+const dk=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.5});
+const mm=new THREE.MeshBasicMaterial({color:0xffd24a});
 const fl=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mm);fl.visible=false;
+const MAT={
+ w: new THREE.MeshStandardMaterial({color:0x78441e,roughness:.68,metalness:.05}), // rich lacquered wood
+ wl:new THREE.MeshStandardMaterial({color:0x9c5d2e,roughness:.62,metalness:.05}), // lighter beech/birch wood
+ b: new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:.55,metalness:.25}), // matte polymer / blued steel
+ m: new THREE.MeshStandardMaterial({color:0x4b5058,roughness:.32,metalness:.75}), // gunmetal steel
+ s: new THREE.MeshStandardMaterial({color:0xa8afb8,roughness:.22,metalness:.88}), // stainless / chrome
+ t: new THREE.MeshStandardMaterial({color:0x96835c,roughness:.58,metalness:.20}), // FDE / desert tan
+ od:new THREE.MeshStandardMaterial({color:0x4d5940,roughness:.62,metalness:.15}), // olive drab (AUG/RPG)
+ g: new THREE.MeshStandardMaterial({color:0x232528,roughness:.85,metalness:.05}), // textured rubber grip
+ gl:new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.1,metalness:.1,transparent:true,opacity:.35}), // optic lens
+ rd:new THREE.MeshBasicMaterial({color:0xef4444}), // fiber optic / reticle dot
+ br:new THREE.MeshStandardMaterial({color:0xc89d3c,roughness:.3,metalness:.85}), // brass ammo belt
+};
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c||dk);m.position.set(x,y,z);return m}
-const wd=new THREE.MeshStandardMaterial({color:0x7a4a22,roughness:.7}),bk=new THREE.MeshStandardMaterial({color:0x17191c,roughness:.6}),mt=new THREE.MeshStandardMaterial({color:0x50545a,roughness:.35,metalness:.6}),tn=new THREE.MeshStandardMaterial({color:0x8c7b55,roughness:.6}),MM={w:wd,b:bk,m:mt,t:tn};
-function vc(r,l,x,y,z,c){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),c||mt);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
+function vc(r,l,x,y,z,c,seg=14){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,seg),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
+function vcone(r1,r2,l,x,y,z,c){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,l,14),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
 function tilt(m,a){m.rotation.x=a;return m}
+function addRail(g,y,z0,len){
+ g.add(vb(.021,.007,len,0,y,z0-len/2,MAT.b));
+ const n=Math.max(2,Math.floor(len/.016));
+ for(let i=0;i<n;i++)g.add(vb(.023,.004,.007,0,y+.004,z0-.008-i*(len/n),MAT.m));
+}
+function addVents(g,x,y,z0,len,cnt){
+ for(let i=0;i<cnt;i++)g.add(vb(.004,.012,.012,x,y,z0-(i+.5)*(len/cnt),MAT.b));
+}
+function addOptic(g,type,yTop,z0,L,tz,scLen){
+ if(type==='p'){ // iron sights
+  g.add(vb(.006,.024,.012,0,yTop+.012,tz+.035,MAT.m));
+  g.add(vb(.004,.005,.005,0,yTop+.021,tz+.035,MAT.rd));
+  g.add(vb(.022,.014,.024,0,yTop+.007,z0-L+.04,MAT.b));
+ }else if(type==='h'){ // M4/FAL carry handle
+  g.add(vb(.016,.026,L*.68,0,yTop+.013,z0-L*.46,MAT.b));
+  g.add(vb(.012,.012,L*.52,0,yTop+.006,z0-L*.46,MAT.m));
+  g.add(vb(.008,.032,.014,0,yTop+.016,tz+.045,MAT.m));
+  g.add(vb(.004,.005,.005,0,yTop+.028,tz+.045,MAT.rd));
+ }else if(type==='d'){ // Picatinny rail + holographic / red dot reflex sight
+  addRail(g,yTop,z0-.01,L*.92);
+  const zr=z0-L*.45;
+  g.add(vb(.034,.012,.055,0,yTop+.011,zr,MAT.b)); // base
+  g.add(vb(.036,.032,.006,0,yTop+.031,zr-.022,MAT.b)); // front hood
+  g.add(vb(.036,.032,.006,0,yTop+.031,zr+.022,MAT.b)); // rear hood
+  g.add(vb(.036,.005,.050,0,yTop+.045,zr,MAT.b)); // top hood
+  g.add(vb(.028,.024,.002,0,yTop+.031,zr,MAT.gl)); // glass
+  g.add(vb(.003,.003,.003,0,yTop+.031,zr,MAT.rd)); // dot
+ }else if(type==='s'){ // Sniper telescopic scope
+  const sl=scLen||.22,zc=z0-L*.46;
+  addRail(g,yTop,z0-.02,L*.75);
+  g.add(vc(.020,sl,0,yTop+.038,zc,MAT.b,16)); // main tube
+  g.add(vcone(.029,.020,.055,0,yTop+.038,zc-sl/2-.025,MAT.b)); // objective bell
+  g.add(vcone(.020,.025,.045,0,yTop+.038,zc+sl/2+.02,MAT.b)); // ocular bell
+  g.add(vc(.027,.003,0,yTop+.038,zc-sl/2-.05,MAT.gl,16)); // front lens
+  g.add(vc(.023,.003,0,yTop+.038,zc+sl/2+.04,MAT.gl,16)); // rear lens
+  // elevation & windage turrets
+  const tur=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.016,12),MAT.m);
+  tur.position.set(0,yTop+.061,zc);g.add(tur);
+  const wtur=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.015,12),MAT.m);
+  wtur.rotation.z=Math.PI/2;wtur.position.set(.024,yTop+.038,zc);g.add(wtur);
+  // scope rings
+  g.add(vb(.028,.026,.016,0,yTop+.018,zc-sl*.24,MAT.m));
+  g.add(vb(.028,.026,.016,0,yTop+.018,zc+sl*.24,MAT.m));
+ }
+}
 const SPEC={
-'Макаров ПМ':{L:.16,h:.045,w:.03,gh:.075,gm:'b'},'ПММ':{L:.17,h:.045,w:.03,gh:.075,mx:.03},
-'Colt M1911':{L:.2,h:.045,w:.032,gh:.085,gm:'w'},'Glock 17':{L:.19,h:.05,w:.034,gh:.08,sm:'b',fm:'b'},
-'Glock 18':{L:.19,h:.05,w:.034,gh:.08,sm:'b',fm:'b',mx:.06},'Desert Eagle':{L:.24,h:.062,w:.045,gh:.09,br:.03},
-'M45A1':{L:.21,h:.046,w:.034,sm:'t',fm:'t'},'АПС Стечкин':{L:.22,h:.05,w:.03,gh:.09,fm:'b',gm:'w',st:1},
-'Uzi':{L:.28,h:.07,w:.055,B:.12,st:'f',mg:'s',ml:.2,mz:-.13,gr:0},'Micro Uzi':{L:.2,h:.07,w:.055,B:.08,st:0,mg:'s',ml:.15,mz:-.1,gr:0},
-'MP5':{L:.3,h:.06,w:.045,rc:'b',B:.2,hl:.2,ht:'r',st:'c',mg:'c',ml:.16,mz:-.18},
-'MP5SD':{L:.3,h:.06,w:.045,rc:'b',B:.3,hl:.3,ht:'r',st:'c',mg:'c',ml:.16,mz:-.18},
-'MP7':{L:.24,h:.06,rc:'b',B:.12,st:'c',ml:.13,mz:-.12,sg:'d'},
-'АК-47':{L:.36,w:.045,B:.34,hl:.22,hm:'w',st:'w',mg:'c',ml:.17,mc:'m',gm:'w',gt:1},
-'АК-103':{L:.36,w:.045,B:.34,hl:.22,st:'p',mg:'c',ml:.17,gt:1,mb:1},
-'АК-12':{L:.38,w:.045,rc:'b',B:.34,hl:.22,st:'c',mg:'c',ml:.17,gt:1,mb:1,sg:'d'},
-'M4A1':{L:.34,h:.065,rc:'b',B:.3,hl:.2,ht:'r',st:'c',ml:.13,sg:'h'},
-'HK416':{L:.34,h:.065,rc:'b',B:.32,hl:.26,ht:'q',st:'c',ml:.13,sg:'d'},
-'HK417':{L:.4,h:.07,rc:'b',B:.4,hl:.3,ht:'q',st:'c',ml:.15,sg:'d'},
-'FN FAL':{L:.42,B:.38,hl:.2,hm:'w',st:'w',ml:.13,mc:'m',gm:'w',sg:'h'},
-'FN SCAR-H':{L:.4,h:.075,rc:'t',B:.34,hl:.26,ht:'q',hm:'t',st:'c',ml:.14,sg:'d',mb:1},
-'Steyr AUG':{z0:.2,L:.55,h:.075,rc:'b',B:.2,st:0,ml:.13,mz:.02,gz:-.12,sg:'s',sc:.2},
-'Steyr AUG A3':{z0:.2,L:.55,h:.075,rc:'b',B:.24,st:0,ml:.13,mz:.02,gz:-.12,sg:'s',sc:.22,mb:1},
-'Remington 870':{L:.3,h:.06,B:.4,hl:.26,ht:'p',hm:'w',st:'w',mg:0,gr:0},
-'Remington 870 Tactical':{L:.3,h:.06,B:.4,hl:.26,ht:'p',st:'p',mg:0,gr:0},
-'SPAS-12':{L:.34,h:.065,rc:'b',B:.36,hl:.24,ht:'p',st:'f',mg:0},
-'Benelli M4':{L:.3,h:.065,rc:'b',B:.36,hl:.24,ht:'p',st:'p',mg:0},
-'Мосин-Нагана':{L:.45,h:.06,B:.55,hl:.5,hm:'w',st:'w',mg:0,gr:0,bolt:1},
-'СВТ-40':{L:.4,h:.06,B:.5,hl:.4,hm:'w',st:'w',ml:.1,mc:'m',mz:-.2,gr:0},
-'СВД Драгунова':{L:.4,h:.065,B:.5,hl:.25,hm:'w',st:'w',ml:.11,mc:'m',sg:'s',sc:.2,mb:1},
-'AWM':{L:.45,h:.07,rc:'b',B:.55,hl:.35,st:'p',ml:.08,sg:'s',sc:.3,bolt:1,mb:1,bp:1},
-'Barrett M82':{L:.55,h:.09,w:.06,rc:'b',B:.55,br:.022,st:'p',ml:.07,sg:'s',sc:.35,mb:1,bp:1},
-'ПКМ':{L:.5,h:.09,w:.055,B:.35,st:'w',mg:'b',mc:'m',gm:'w',bp:1},
-'M249':{L:.5,h:.09,rc:'b',B:.38,hl:.2,ht:'r',st:'p',mg:'b',sg:'d',bp:1},
-'ПКП Печенег':{L:.5,h:.09,B:.4,hl:.35,ht:'r',st:'w',mg:'b',mc:'m',bp:1}};
+ // Pistols
+ 'Макаров ПМ':           {L:.16,h:.042,w:.028,gh:.074,sm:'m',fm:'m',gm:'w',br:.008,trig:1},
+ 'ПММ':                  {L:.17,h:.044,w:.030,gh:.076,sm:'b',fm:'m',gm:'b',mx:.025,br:.008,trig:1},
+ 'Colt M1911':           {L:.21,h:.044,w:.030,gh:.084,sm:'s',fm:'m',gm:'w',br:.012,trig:1,ham:1},
+ 'M45A1':                {L:.21,h:.045,w:.032,gh:.084,sm:'t',fm:'t',gm:'b',br:.012,trig:1,ham:1,rail:1},
+ 'Glock 17':             {L:.19,h:.046,w:.032,gh:.080,sm:'b',fm:'b',gm:'g',trig:1,rail:1},
+ 'Glock 18':             {L:.20,h:.046,w:.032,gh:.080,sm:'b',fm:'b',gm:'g',mx:.065,trig:1,rail:1,comp:1},
+ 'Desert Eagle':         {L:.25,h:.062,w:.042,gh:.092,sm:'s',fm:'s',gm:'g',br:.025,trig:1,ham:1,rail:1},
+ 'АПС Стечкин':          {L:.22,h:.046,w:.030,gh:.088,sm:'m',fm:'b',gm:'w',st:1,trig:1,ham:1},
+ // SMGs
+ 'Uzi':                  {L:.26,h:.066,w:.048,rc:'b',B:.11,hl:.09,ht:'b',hm:'g',st:'f',mg:'s',ml:.19,mz:-.12,gr:0,sg:'p'},
+ 'Micro Uzi':            {L:.19,h:.064,w:.046,rc:'b',B:.07,st:0,mg:'s',ml:.15,mz:-.09,gr:0,sg:'p'},
+ 'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,mz:-.17,sg:'p'},
+ 'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,mz:-.17,sg:'d'},
+ 'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.11,gr:0,fg:1,sg:'d'},
+ // Assault & Battle Rifles
+ 'АК-47':                {L:.36,h:.066,w:.044,rc:'m',B:.34,hl:.22,ht:'ak',hm:'w',st:'w',mg:'c',ml:.18,mc:'m',gm:'w',gt:1,ak:1},
+ 'АК-103':               {L:.36,h:.066,w:.044,rc:'b',B:.34,hl:.22,ht:'ak',hm:'b',st:'p',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,ak:1},
+ 'АК-12':                {L:.38,h:.068,w:.044,rc:'b',B:.34,hl:.23,ht:'q',hm:'b',st:'c',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1},
+ 'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'h',mb:1},
+ 'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1},
+ 'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1},
+ 'FN FAL':               {L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'t',hm:'w',st:'w',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:1},
+ 'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1},
+ 'Steyr AUG':            {z0:.21,L:.54,h:.076,w:.048,rc:'od',B:.20,st:0,ml:.13,mc:'b',mz:.04,gz:-.11,fg:1,sg:'s',sc:.18},
+ 'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.04,gz:-.11,fg:1,sg:'d',mb:1},
+ // Shotguns
+ 'Remington 870':        {L:.30,h:.058,w:.044,rc:'m',B:.42,hl:.24,ht:'p',hm:'w',st:'w',mg:0,gr:0,tube:1},
+ 'Remington 870 Tactical':{L:.30,h:.058,w:.044,rc:'b',B:.40,hl:.24,ht:'p',hm:'g',st:'p',mg:0,gr:1,gm:'g',gz:-.08,sg:'d',tube:1},
+ 'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.08,heat:1,tube:1},
+ 'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.08,sg:'d',tube:1},
+ // Snipers
+ 'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'w',mg:0,gr:0,bolt:1,sg:'p'},
+ 'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.42,ht:'t',hm:'w',st:'w',mg:'s',ml:.09,mc:'m',mz:-.20,gr:0,mb:1,sg:'p'},
+ 'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1},
+ 'AWM':                  {L:.45,h:.072,w:.050,rc:'od',B:.54,hl:.34,ht:'t',hm:'od',st:'th',mg:'s',ml:.08,mc:'b',sg:'s',sc:.28,bolt:1,mb:1,bp:1},
+ 'Barrett M82':          {L:.56,h:.092,w:.062,rc:'b',B:.56,br:.022,hl:.36,ht:'q',hm:'b',st:'b50',mg:'s',ml:.08,mc:'b',sg:'s',sc:.32,mb:'barrett',bp:1},
+ // LMGs
+ 'ПКМ':                  {L:.48,h:.088,w:.056,rc:'m',B:.38,hl:.20,ht:'t',hm:'w',st:'w',mg:'b',mc:'od',gm:'w',gt:1,bp:1,belt:1,carry:1},
+ 'ПКП Печенег':          {L:.48,h:.090,w:.058,rc:'b',B:.42,hl:.36,ht:'r',hm:'b',st:'p',mg:'b',mc:'b',gm:'g',bp:1,belt:1,carry:1,mb:1},
+ 'M249':                 {L:.48,h:.090,w:.058,rc:'b',B:.36,hl:.22,ht:'q',hm:'b',st:'c',mg:'b',mc:'od',gm:'g',sg:'d',bp:1,belt:1,carry:1,mb:1},
+};
 function mgz(g,t,ml,z,c,h){const y=-h/2;
- if(t==='s')g.add(vb(.03,ml,.06,0,y-ml/2,z,c));
- else if(t==='c')g.add(tilt(vb(.03,ml*.6,.055,0,y-ml*.3,z-ml*.04,c),.12),tilt(vb(.03,ml*.5,.055,0,y-ml*.8,z-ml*.2,c),.5));
- else if(t==='b')g.add(vb(.08,.1,.14,0,y-.05,z,c))}
-function model(w){const g=new THREE.Group(),S=SPEC[w.n]||{},M=k=>MM[k];let tip;
+ if(t==='s')g.add(vb(.028,ml,.056,0,y-ml/2,z,c));
+ else if(t==='c'){
+  g.add(tilt(vb(.028,ml*.58,.052,0,y-ml*.28,z-ml*.03,c),.14));
+  g.add(tilt(vb(.028,ml*.52,.052,0,y-ml*.76,z-ml*.19,c),.48));
+ }else if(t==='b'){
+  g.add(vb(.085,.105,.135,.01,y-.052,z,c)); // ammo box
+  g.add(vb(.075,.012,.125,.01,y-.002,z,MAT.m)); // box lid
+ }
+}
+function model(w){
+ const g=new THREE.Group(),S=SPEC[w.n]||{},M=k=>MAT[k]||MAT.m;let tip;
  if(w.cls==='launcher'){
-  g.add(vc(.035,.9,0,0,-.38,mt),vc(.05,.1,0,0,-.2,wd),vb(.035,.1,.04,0,-.09,-.1,wd),vb(.01,.05,.01,.045,.045,-.3,mt));
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.004,.065,.24,12),new THREE.MeshStandardMaterial({color:0x4b5d3a}));c.rotation.x=-Math.PI/2;c.position.z=-1.0;g.add(c);tip=-1.12}
- else if(w.cls==='pistol'){
-  const p=Object.assign({L:.18,h:.048,w:.032,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0},S);
-  g.add(vb(p.w,p.h,p.L,0,0,-p.L/2,M(p.sm)),vb(p.w*.9,.03,p.L*.8,0,-p.h/2-.012,-p.L*.4,M(p.fm)),vb(.012,.03,.05,0,-p.h/2-.03,-p.L*.45,M(p.fm)),tilt(vb(p.w*.9,p.gh,.045,0,-p.h/2-p.gh/2,0,M(p.gm)),-.18));
-  if(p.mx)g.add(vb(p.w*.8,p.mx,.04,0,-p.h/2-p.gh-p.mx/2,.015,bk));
-  if(p.br)g.add(vc(.013,p.br,0,0,-p.L-p.br/2,mt));
-  if(p.st)g.add(vb(.03,.07,.22,0,-.01,.12,wd));
-  tip=-p.L-p.br-.01}
- else{
-  const s=Object.assign({L:.38,h:.07,w:.05,rc:'m',B:.3,br:.014,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.2,gr:1,gm:'b',gz:-.12,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0},S),z0=s.z0,zf=z0-s.L,tz=zf-s.B;
-  g.add(vb(s.w,s.h,s.L,0,0,z0-s.L/2,M(s.rc)),vc(s.br,s.B,0,.012,zf-s.B/2,mt));
-  if(s.hl){if(s.ht==='p')g.add(vc(.014,s.B*.85,0,-.03,zf-s.B*.42,mt),vb(.052,.05,s.hl,0,-.03,zf-s.B*.55,M(s.hm)));
-   else{g.add(s.ht==='r'?vc(.03,s.hl,0,-.006,zf-s.hl/2,M(s.hm)):vb(.056,.056,s.hl,0,-.006,zf-s.hl/2,M(s.hm)));if(s.ht==='q')g.add(vb(.018,.012,s.hl,0,.034,zf-s.hl/2,mt))}}
-  if(s.gt)g.add(vc(.011,s.hl+.06,0,.04,zf-(s.hl+.06)/2,mt));
-  if(s.st==='w')g.add(vb(.042,.1,.26,0,-.015,z0+.13,wd),vb(.044,.12,.03,0,-.02,z0+.27,wd));
-  else if(s.st==='p')g.add(vb(.042,.09,.24,0,-.015,z0+.12,bk),vb(.044,.11,.03,0,-.02,z0+.25,bk));
-  else if(s.st==='c')g.add(vb(.034,.05,.16,0,0,z0+.08,bk),vb(.044,.1,.03,0,-.02,z0+.18,bk));
-  else if(s.st==='f')g.add(vc(.007,.2,0,0,z0+.1,mt),vb(.03,.08,.015,0,-.01,z0+.2,mt));
-  if(s.gr)g.add(tilt(vb(.032,.09,.04,0,-s.h/2-.04,s.gz,M(s.gm)),-.25));
+  // RPG-7: flared venturi rear, wooden heatshield, front pistol grip, optical/iron sight, PG-7V warhead
+  g.add(vc(.034,.92,0,0,-.36,MAT.m,16)); // main launch tube
+  g.add(vcone(.034,.058,.14,0,0,.15,MAT.b)); // rear exhaust cone
+  g.add(vc(.044,.34,0,0,-.28,MAT.w,16)); // wooden heat guard
+  g.add(vc(.046,.02,0,0,-.11,MAT.m,16)); // metal clamp
+  g.add(vc(.046,.02,0,0,-.45,MAT.m,16)); // front clamp
+  g.add(tilt(vb(.032,.10,.038,0,-.08,-.32,MAT.w),-.2)); // front grip
+  g.add(tilt(vb(.032,.09,.036,0,-.075,-.08,MAT.b),-.18)); // rear grip
+  g.add(vb(.012,.055,.015,.042,.042,-.48,MAT.m)); // front sight post
+  g.add(vb(.016,.045,.04,.042,.038,-.22,MAT.b)); // PGO-7 mount
+  // PG-7V rocket warhead protruding from muzzle
+  g.add(vc(.022,.14,0,0,-.88,MAT.od,14));
+  g.add(vcone(.064,.022,.11,0,0,-1.0,MAT.od));
+  g.add(vcone(.012,.064,.14,0,0,-1.12,MAT.od));
+  g.add(vb(.016,.016,.035,0,0,-1.20,MAT.s)); // piezoelectric fuze
+  tip=-1.22;
+ }else if(w.cls==='pistol'){
+  const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0},S);
+  // Slide with top flat & beveled edges + ejection port
+  g.add(vb(p.w,p.h*.72,p.L,0,.005,-p.L/2,M(p.sm)));
+  g.add(vb(p.w*.82,p.h*.28,p.L*.98,0,p.h*.42,-p.L/2,M(p.sm)));
+  g.add(vb(p.w*.55,.006,.042,.005,p.h*.52,-p.L*.42,MAT.b)); // ejection port
+  // Serrations at rear of slide
+  for(let k=0;k<4;k++)g.add(vb(p.w*1.03,p.h*.55,.004,0,.005,-.018-k*.009,MAT.b));
+  // Frame & dust cover
+  g.add(vb(p.w*.92,p.h*.42,p.L*.86,0,-p.h*.32,-p.L*.43,M(p.fm)));
+  if(p.rail)addRail(g,-p.h*.52,-p.L*.52,p.L*.36);
+  // Trigger guard & trigger
+  g.add(vb(.010,.005,.048,0,-p.h*.85,-p.L*.34,M(p.fm)));
+  g.add(vb(.010,.026,.006,0,-p.h*.62,-p.L*.46,M(p.fm)));
+  if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.60,-p.L*.30,MAT.s),.35));
+  if(p.ham)g.add(tilt(vb(.008,.018,.014,0,p.h*.25,.008,MAT.s),-.45));
+  // Ergonomic grip + side panels
+  g.add(tilt(vb(p.w*.92,p.gh,.044,0,-p.h*.35-p.gh/2,.004,M(p.fm)),-.20));
+  g.add(tilt(vb(p.w*1.02,p.gh*.82,.036,0,-p.h*.35-p.gh/2,.004,M(p.gm)),-.20));
+  if(p.mx)g.add(tilt(vb(p.w*.80,p.mx,.038,0,-p.h*.35-p.gh-p.mx/2,.020,MAT.b),-.20));
+  // Sights
+  const yTop=p.h*.56;
+  g.add(vb(.005,.009,.012,0,yTop+.004,-p.L+.014,MAT.b));
+  g.add(vb(.003,.003,.003,0,yTop+.007,-p.L+.014,MAT.rd));
+  g.add(vb(.018,.009,.014,0,yTop+.004,-.014,MAT.b));
+  // Barrel & muzzle
+  g.add(vc(.008,.02,0,.005,-p.L-.005,MAT.s,12));
+  if(p.br)g.add(vc(.012,p.br,0,.005,-p.L-p.br/2,M(p.sm),14));
+  if(p.comp)addVents(g,0,yTop+.001,-p.L+.01,p.br||.03,2);
+  if(p.st)g.add(vb(.026,.065,.23,0,-.015,.13,MAT.w));
+  tip=-p.L-p.br-.015;
+ }else{
+  const s=Object.assign({L:.38,h:.068,w:.048,rc:'m',B:.3,br:.013,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.2,gr:1,gm:'b',gz:-.12,fg:0,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0,ak:0,tube:0,heat:0,belt:0,carry:0},S);
+  const z0=s.z0,zf=z0-s.L,tz=zf-s.B,yTop=s.h/2;
+  // Upper & lower receiver detailing
+  g.add(vb(s.w,s.h*.58,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
+  g.add(vb(s.w*.92,s.h*.44,s.L*.86,0,-s.h*.24,z0-s.L*.46,M(s.rc)));
+  // Ejection port & charging handle
+  g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
+  if(s.ak){
+   // AK stamped dust cover ribs + iconic selector lever + angled gas block
+   for(let r=0;r<3;r++)g.add(vb(s.w*1.03,.005,.045,0,yTop-.006,z0-s.L*(.25+r*.22),M(s.rc)));
+   g.add(vb(.005,.016,.075,s.w*.52,-.005,z0-s.L*.35,MAT.s));
+   g.add(tilt(vb(.012,.042,.015,0,.028,zf-s.hl-.02,MAT.m),-.55)); // 45-deg gas block
+  }
+  // Barrel & muzzle devices
+  g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
+  if(s.tube)g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
+  // Handguard
+  if(s.hl){
+   if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
+   else if(s.ht==='ak'){
+    g.add(vb(.048,.034,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
+    g.add(vb(.042,.024,s.hl*.88,0,.026,zf-s.hl*.46,M(s.hm)));
+    g.add(vb(.052,.056,.014,0,.006,zf-s.hl,MAT.m)); // handguard retainer
+   }else{
+    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(.054,.054,s.hl,0,-.004,zf-s.hl/2,M(s.hm)));
+    if(s.ht==='q'){
+     addRail(g,.026,zf,s.hl);
+     addRail(g,-.032,zf,s.hl*.85);
+     addVents(g,s.w*.55,0,zf,s.hl,5);
+     addVents(g,-s.w*.55,0,zf,s.hl,5);
+    }else if(s.ht==='t'){
+     addVents(g,s.w*.52,.005,zf,s.hl*.8,4);
+     addVents(g,-s.w*.52,.005,zf,s.hl*.8,4);
+    }
+   }
+  }
+  if(s.heat)addVents(g,0,.034,zf,s.hl,6);
+  if(s.gt)g.add(vc(.010,s.hl+.05,0,.038,zf-(s.hl+.05)/2,MAT.m,12));
+  // Stocks
+  if(s.st==='w'){
+   g.add(tilt(vb(.040,.085,.25,0,-.022,z0+.12,MAT.w),.08));
+   g.add(vb(.044,.115,.025,0,-.032,z0+.25,MAT.b));
+  }else if(s.st==='p'){
+   g.add(tilt(vb(.040,.082,.24,0,-.020,z0+.12,MAT.b),.06));
+   g.add(vb(.044,.110,.025,0,-.030,z0+.24,MAT.g));
+  }else if(s.st==='c'){
+   g.add(vc(.014,.17,0,.005,z0+.085,MAT.m,12)); // buffer tube
+   g.add(vb(.038,.095,.11,0,-.018,z0+.16,MAT.b));
+   g.add(vb(.042,.105,.020,0,-.022,z0+.22,MAT.g));
+  }else if(s.st==='f'){
+   g.add(vc(.006,.21,.016,.01,z0+.105,MAT.m,10));
+   g.add(vc(.006,.21,-.016,.01,z0+.105,MAT.m,10));
+   g.add(vb(.038,.085,.016,0,-.012,z0+.21,MAT.b));
+  }else if(s.st==='svd'){
+   // Skeletonized SVD thumbhole wood stock + cheek pad
+   g.add(vb(.038,.022,.25,0,.018,z0+.125,MAT.w));
+   g.add(vb(.038,.024,.25,0,-.055,z0+.125,MAT.w));
+   g.add(vb(.042,.105,.030,0,-.020,z0+.25,MAT.w));
+   g.add(vb(.046,.024,.10,0,.034,z0+.13,MAT.g)); // cheek rest
+  }else if(s.st==='th'){
+   // AWM thumbhole chassis stock + adjustable cheekpiece
+   g.add(vb(.046,.085,.26,0,-.022,z0+.13,MAT.od));
+   g.add(vb(.030,.038,.06,0,-.018,z0+.05,MAT.b)); // thumbhole cutout
+   g.add(vb(.048,.022,.11,0,.034,z0+.14,MAT.b)); // cheek riser
+   g.add(vb(.048,.115,.025,0,-.028,z0+.26,MAT.g));
+  }else if(s.st==='b50'){
+   // Barrett M82 heavy rectangular stock + monopod
+   g.add(vb(.056,.095,.27,0,-.018,z0+.135,MAT.b));
+   g.add(vb(.060,.125,.032,0,-.024,z0+.27,MAT.g));
+   g.add(vc(.010,.06,0,-.085,z0+.20,MAT.m,10));
+  }
+  // Pistol grip & trigger guard
+  if(s.gr){
+   g.add(tilt(vb(.032,.092,.040,0,-s.h/2-.042,s.gz,M(s.gm)),-.26));
+   g.add(vb(.012,.005,.045,0,-s.h/2-.028,s.gz-.035,MAT.b));
+  }
+  if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b)); // foregrip (MP7/AUG)
+  // Magazine & LMG ammo belt
   if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h);
-  if(s.sg==='p')g.add(vb(.01,.03,.01,0,.045,tz+.04,mt),vb(.02,.012,.03,0,s.h/2+.006,zf+.04,mt));
-  else if(s.sg==='h')g.add(vb(.012,.03,s.L*.7,0,s.h/2+.025,z0-s.L*.45,mt),vb(.01,.04,.01,0,.045,tz+.05,mt));
-  else if(s.sg==='d')g.add(vb(.02,.012,s.L*.95,0,s.h/2+.006,z0-s.L/2,mt),vb(.03,.035,.04,0,s.h/2+.03,z0-s.L*.45,bk));
-  else if(s.sg==='s'){const sl=s.sc||.2,zc=z0-s.L*.45;g.add(vc(.022,sl,0,s.h/2+.04,zc,bk),vc(.03,.05,0,s.h/2+.04,zc-sl/2,bk),vb(.012,.03,.012,0,s.h/2+.015,z0-s.L*.3,mt),vb(.012,.03,.012,0,s.h/2+.015,z0-s.L*.6,mt))}
-  if(s.bolt)g.add(vb(.05,.012,.012,.04,.01,z0-s.L*.4,mt),vb(.02,.02,.02,.075,.01,z0-s.L*.4,bk));
-  let t2=tz;if(s.mb){g.add(vb(.03,.03,.045,0,.012,t2-.022,mt));t2-=.045}
-  if(s.bp)[-1,1].forEach(k=>{const l=vb(.01,.1,.01,k*.035,-.06,tz+.14,mt);l.rotation.z=k*.35;g.add(l)});
-  tip=t2}
- fl.position.set(0,0,tip);g.add(fl);return g}
+  if(s.belt){
+   for(let b=0;b<5;b++)g.add(vb(.012,.008,.026,.042,.015-b*.011,s.mz-.015+b*.004,MAT.br));
+  }
+  if(s.carry){
+   g.add(vb(.014,.024,.09,0,yTop+.032,zf+.06,MAT.b));
+   g.add(vb(.008,.024,.012,0,yTop+.016,zf+.02,MAT.m));
+   g.add(vb(.008,.024,.012,0,yTop+.016,zf+.10,MAT.m));
+  }
+  // Optics & sights
+  addOptic(g,s.sg,yTop,z0,s.L,tz,s.sc);
+  // Bolt handle
+  if(s.bolt){
+   g.add(vb(.048,.010,.010,.038,.012,z0-s.L*.38,MAT.s));
+   const knob=new THREE.Mesh(new THREE.SphereGeometry(.013,10,10),MAT.b);
+   knob.position.set(.064,.012,z0-s.L*.38);g.add(knob);
+  }
+  // Muzzle brake / compensator
+  let t2=tz;
+  if(s.mb==='barrett'){
+   g.add(vb(.058,.044,.085,0,.014,t2-.042,MAT.b));
+   addVents(g,.030,.014,t2,0.08,2);addVents(g,-.030,.014,t2,0.08,2);
+   t2-=.085;
+  }else if(s.mb){
+   g.add(vc(.018,.048,0,.014,t2-.024,MAT.b,12));
+   addVents(g,.017,.014,t2,.044,2);addVents(g,-.017,.014,t2,.044,2);
+   t2-=.048;
+  }
+  // Bipod
+  if(s.bp){
+   [-1,1].forEach(k=>{
+    const l=vc(.006,.14,k*.042,-.068,tz+.12,MAT.b,10);
+    l.rotation.z=k*.38;l.rotation.x=.12;g.add(l);
+   });
+  }
+  tip=t2;
+ }
+ fl.position.set(0,.01,tip);g.add(fl);return g;
+}
 function setW(i){cur=WS[i];rel=null;bloom=0;scoped=false;ap=0;VM.clear();VM.add(model(cur));
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
- [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true}
+ [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true;
+ const inf=E('info');if(inf)inf.textContent='ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), 1–'+WS.length+' — оружие, R — перезарядка, Пробел — респаун. Телефон: двигайте пальцем по сцене, чтобы целиться, кнопки «ОГОНЬ» и «Прицел». Мишени: центральная в 14 м, слева и справа по 5 м. Без прицеливания разброс велик и растёт при стрельбе. Голова и сердце смертельны (для дробовика нужно 2 дробины).'}
 const wb=E('wb');WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+w.n;b.onclick=()=>setW(i);wb.appendChild(b)});
 const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.className='part';d.id='p_'+k;d.innerHTML='<b>'+NM[k]+'</b> <span class="mut"></span><div class="bar hp"><i></i></div><div class="bar ar"><i></i></div>';pe.appendChild(d)}
 E('rl').onclick=startReload;E('rs').onclick=respawn;
@@ -290,7 +638,7 @@ function fire(){
  const n=performance.now(),w=cur;if(n<nextShot)return;
  if(rel){if(rel.shell&&w.inMag>0)rel=null;else return}
  if(w.inMag<=0){snd(.03,3000,.3);nextShot=n+300;startReload();return}
- w.inMag--;nextShot=n+w.delay;kick+=w.rc*(scoped?.5:1);vmk=1;flash=50;snd(w.s[0],w.s[1],.55);
+ w.inMag--;nextShot=n+w.delay;kick+=w.rc*(scoped?.5:1);vmk=1;flash=50;playWeaponShot(w);
  const sp=(w.sp+bloom)*(scoped?(w.sn?.03:.35):1);shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};
  if(w.rpg)launch(sp);else for(let i=0;i<w.pel;i++)pellet(sp);
  bloom=Math.min(bloom+w.bl,w.mb);let any=false;
