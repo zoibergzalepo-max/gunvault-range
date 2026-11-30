@@ -192,7 +192,7 @@ function respawn(){
 function log(s){logs.unshift(s);logs=logs.slice(0,5);renderLog()}
 function renderLog(){E('log').innerHTML=logs.map(s=>'<div>'+s+'</div>').join('')}
 
-// Procedural Weapon Audio Synthesizer (with master compressor & distinct acoustic signatures)
+// Procedural Weapon Audio Synthesizer
 let ac,noiseBuf,compNode;
 function ensureAudio(){
  if(!ac){
@@ -211,56 +211,42 @@ function ensureAudio(){
   const a=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
  }
 }
-// Sound profile: {vol, crack, body, thump, dur, tail, sub, ring, sup}
 const SND_PROF={
- // Pistols — distinct calibers & actions (9x18 vs 9x19 vs .45 ACP vs .50 AE)
- 'Макаров ПМ':       {vol:.40,crack:3900,body:1850,thump:195,dur:.058,tail:.11,sub:165,ring:2600}, // snappy 9x18 blowback + steel slide click
- 'ПММ':              {vol:.45,crack:3750,body:1750,thump:180,dur:.065,tail:.13,sub:155,ring:2500}, // hotter 9x18 +P+
- 'Glock 17':         {vol:.52,crack:3400,body:1520,thump:145,dur:.078,tail:.16,sub:132},            // crisp 9x19 polymer frame
- 'Glock 18':         {vol:.50,crack:3550,body:1600,thump:150,dur:.072,tail:.14,sub:138},            // rapid 9x19 burst
- 'АПС Стечкин':      {vol:.48,crack:3150,body:1420,thump:140,dur:.082,tail:.17,sub:128,ring:2100}, // heavy steel slide 9x18
- 'Colt M1911':       {vol:.70,crack:2350,body:1020,thump:112,dur:.118,tail:.24,sub:102,ring:1800}, // deep booming .45 ACP
- 'M45A1':            {vol:.70,crack:2400,body:1050,thump:114,dur:.115,tail:.24,sub:104,ring:1850}, // modern .45 ACP
- 'Desert Eagle':     {vol:1.05,crack:1950,body:820,thump:82, dur:.185,tail:.40,sub:78},             // massive .50 AE hand cannon
-
- // SMGs
+ 'Макаров ПМ':       {vol:.40,crack:3900,body:1850,thump:195,dur:.058,tail:.11,sub:165,ring:2600},
+ 'ПММ':              {vol:.45,crack:3750,body:1750,thump:180,dur:.065,tail:.13,sub:155,ring:2500},
+ 'Glock 17':         {vol:.52,crack:3400,body:1520,thump:145,dur:.078,tail:.16,sub:132},
+ 'Glock 18':         {vol:.50,crack:3550,body:1600,thump:150,dur:.072,tail:.14,sub:138},
+ 'АПС Стечкин':      {vol:.48,crack:3150,body:1420,thump:140,dur:.082,tail:.17,sub:128,ring:2100},
+ 'Colt M1911':       {vol:.70,crack:2350,body:1020,thump:112,dur:.118,tail:.24,sub:102,ring:1800},
+ 'M45A1':            {vol:.70,crack:2400,body:1050,thump:114,dur:.115,tail:.24,sub:104,ring:1850},
+ 'Desert Eagle':     {vol:1.05,crack:1950,body:820,thump:82, dur:.185,tail:.40,sub:78},
  'Uzi':              {vol:.48,crack:3300,body:1480,thump:145,dur:.072,tail:.15,sub:130,ring:1900},
  'Micro Uzi':        {vol:.46,crack:3650,body:1680,thump:158,dur:.062,tail:.12,sub:145},
  'MP5':              {vol:.52,crack:3100,body:1380,thump:135,dur:.078,tail:.16,sub:125},
  'MP5SD':            {vol:.25,crack:1350,body:640, thump:105,dur:.062,tail:.09,sub:90,sup:1},
- 'MP7':              {vol:.56,crack:4300,body:2050,thump:165,dur:.070,tail:.15,sub:148},            // sharp high-velocity 4.6x30
-
- // Assault Rifles & Battle Rifles (АК заметно громче и басовитее АУГа и М4!)
- 'АК-47':            {vol:1.02,crack:2450,body:980, thump:92, dur:.150,tail:.32,sub:86,ring:1650}, // громкий раскатистый 7.62x39 + лязг затвора АК
- 'АК-103':           {vol:1.00,crack:2500,body:1000,thump:94, dur:.148,tail:.31,sub:88,ring:1700}, // 7.62x39 с ДТК
- 'АК-12':            {vol:.86,crack:2850,body:1220,thump:112,dur:.128,tail:.27,sub:104,ring:1800},// 5.45x39
- 'Steyr AUG':        {vol:.64,crack:3350,body:1520,thump:138,dur:.102,tail:.21,sub:128},            // более сухой и тихий 5.56 булл-пап (как просил!)
+ 'MP7':              {vol:.56,crack:4300,body:2050,thump:165,dur:.070,tail:.15,sub:148},
+ 'АК-47':            {vol:1.02,crack:2450,body:980, thump:92, dur:.150,tail:.32,sub:86,ring:1650},
+ 'АК-103':           {vol:1.00,crack:2500,body:1000,thump:94, dur:.148,tail:.31,sub:88,ring:1700},
+ 'АК-12':            {vol:.86,crack:2850,body:1220,thump:112,dur:.128,tail:.27,sub:104,ring:1800},
+ 'Steyr AUG':        {vol:.64,crack:3350,body:1520,thump:138,dur:.102,tail:.21,sub:128},
  'Steyr AUG A3':     {vol:.65,crack:3300,body:1500,thump:136,dur:.104,tail:.21,sub:126},
- 'M4A1':             {vol:.68,crack:3200,body:1420,thump:130,dur:.108,tail:.22,sub:120},            // 5.56x45
+ 'M4A1':             {vol:.68,crack:3200,body:1420,thump:130,dur:.108,tail:.22,sub:120},
  'HK416':            {vol:.71,crack:3100,body:1380,thump:126,dur:.112,tail:.23,sub:118},
- 'FN FAL':           {vol:1.08,crack:2150,body:900, thump:86, dur:.168,tail:.36,sub:80},             // мощный винтовочный 7.62x51
+ 'FN FAL':           {vol:1.08,crack:2150,body:900, thump:86, dur:.168,tail:.36,sub:80},
  'FN SCAR-H':        {vol:1.05,crack:2200,body:920, thump:88, dur:.162,tail:.35,sub:82},
  'HK417':            {vol:1.06,crack:2200,body:920, thump:88, dur:.164,tail:.35,sub:82},
-
- // Shotguns
  'Remington 870':    {vol:1.10,crack:1850,body:760, thump:78, dur:.220,tail:.42,sub:72},
  'Remington 870 Tactical':{vol:1.10,crack:1900,body:780,thump:80,dur:.215,tail:.41,sub:74},
  'SPAS-12':          {vol:1.12,crack:1800,body:740, thump:76, dur:.225,tail:.43,sub:70},
  'Benelli M4':       {vol:1.08,crack:1900,body:800, thump:82, dur:.210,tail:.40,sub:75},
-
- // Snipers (Мосинка и СВД громкие, громоподобные!)
- 'Мосин-Нагана':     {vol:1.25,crack:2300,body:920, thump:76, dur:.235,tail:.56,sub:68},             // 7.62x54R мощный винтовочный гром
+ 'Мосин-Нагана':     {vol:1.25,crack:2300,body:920, thump:76, dur:.235,tail:.56,sub:68},
  'СВТ-40':           {vol:1.16,crack:2350,body:950, thump:82, dur:.215,tail:.48,sub:74},
- 'СВД Драгунова':    {vol:1.22,crack:2250,body:900, thump:78, dur:.225,tail:.54,sub:70,ring:1750}, // резкий грохот СВД 7.62x54R
- 'AWM':              {vol:1.30,crack:2050,body:820, thump:68, dur:.260,tail:.62,sub:62},             // .338 Lapua Magnum
- 'Barrett M82':      {vol:1.45,crack:1650,body:640, thump:54, dur:.330,tail:.78,sub:48},             // .50 BMG артиллерийский удар
-
- // LMGs
+ 'СВД Драгунова':    {vol:1.22,crack:2250,body:900, thump:78, dur:.225,tail:.54,sub:70,ring:1750},
+ 'AWM':              {vol:1.30,crack:2050,body:820, thump:68, dur:.260,tail:.62,sub:62},
+ 'Barrett M82':      {vol:1.45,crack:1650,body:640, thump:54, dur:.330,tail:.78,sub:48},
  'ПКМ':              {vol:1.12,crack:2250,body:920, thump:84, dur:.165,tail:.36,sub:78,ring:1700},
  'ПКП Печенег':      {vol:1.14,crack:2200,body:900, thump:82, dur:.170,tail:.37,sub:76,ring:1700},
  'M249':             {vol:.74,crack:3100,body:1380,thump:125,dur:.115,tail:.24,sub:115},
-
- // Launcher
  'РПГ-7':            {vol:1.25,crack:920, body:400, thump:58, dur:.380,tail:.58,sub:50},
 };
 const CLS_SND={
@@ -279,7 +265,6 @@ function playWeaponShot(w){
   const now=ac.currentTime,jit=0.96+Math.random()*0.08;
   const master=ac.createGain();master.gain.value=p.vol;master.connect(compNode);
 
-  // 1. Sub-bass chest punch (sine/triangle pitch drop)
   const osc=ac.createOscillator();osc.type=p.sup?'sine':'triangle';
   osc.frequency.setValueAtTime(p.sub*jit,now);
   osc.frequency.exponentialRampToValueAtTime(26,now+p.dur*0.88);
@@ -288,7 +273,6 @@ function playWeaponShot(w){
   og.gain.exponentialRampToValueAtTime(0.001,now+p.dur*0.92);
   osc.connect(og);og.connect(master);osc.start(now);osc.stop(now+p.dur);
 
-  // 2. Main gunshot propellant blast (lowpass noise)
   const n1=ac.createBufferSource();n1.buffer=noiseBuf;
   const f1=ac.createBiquadFilter();f1.type='lowpass';
   f1.frequency.setValueAtTime(p.body*2.3*jit,now);
@@ -300,7 +284,6 @@ function playWeaponShot(w){
   n1.connect(f1);f1.connect(g1);g1.connect(master);
   n1.start(now,Math.random()*1.2,p.dur+0.02);
 
-  // 3. Supersonic / muzzle transient crack
   const n2=ac.createBufferSource();n2.buffer=noiseBuf;
   const f2=ac.createBiquadFilter();f2.type='bandpass';
   f2.frequency.value=p.crack*jit;f2.Q.value=1.9;
@@ -311,7 +294,6 @@ function playWeaponShot(w){
   n2.connect(f2);f2.connect(g2);g2.connect(master);
   n2.start(now,Math.random()*1.2,crackDur+0.01);
 
-  // 4. Metallic bolt/slide clack (characteristic for AK, PM, M1911, SVD)
   if(p.ring&&!p.sup){
    const ro=ac.createOscillator();ro.type='square';
    ro.frequency.setValueAtTime(p.ring*jit,now+0.008);
@@ -322,7 +304,6 @@ function playWeaponShot(w){
    ro.connect(rg);rg.connect(master);ro.start(now+0.008);ro.stop(now+0.055);
   }
 
-  // 5. Outdoor range echo / reverberation tail
   if(!p.sup){
    const n3=ac.createBufferSource();n3.buffer=noiseBuf;
    const f3=ac.createBiquadFilter();f3.type='bandpass';
@@ -399,56 +380,89 @@ const WS=[...new Set(IDS)].map(buildW),EMPTY=!WS.length;if(EMPTY)WS.push(buildW(
 let cur=WS[0],rel=null,nextShot=0,bloom=0,adsBloom=0,kick=0,vmk=0,flash=0,scoped=false,firing=false,ap=0,lastFov=70;
 const VM=new THREE.Group();cam.add(VM);
 
-// Procedural PBR-like Canvas Textures (checkered bakelite, wood grain, brushed gunmetal)
-function makeTex(type){
- const c=document.createElement('canvas');c.width=128;c.height=128;
+// Enhanced Procedural PBR-like Canvas Textures (diffuse + bump/detail)
+function makeTexSet(type){
+ const c=document.createElement('canvas');c.width=256;c.height=256;
  const ctx=c.getContext('2d');
+ const bc=document.createElement('canvas');bc.width=256;bc.height=256;
+ const bctx=bc.getContext('2d');
+
  if(type==='bakelite'){
-  // Iconic Soviet reddish-brown textured grip with diamond checkering & star emblem feel
-  ctx.fillStyle='#6e2314';ctx.fillRect(0,0,128,128);
-  for(let i=0;i<900;i++){
-   ctx.fillStyle=Math.random()>.5?'rgba(40,10,5,.25)':'rgba(155,65,30,.22)';
-   ctx.fillRect(Math.random()*128,Math.random()*128,3,12);
+  ctx.fillStyle='#6d2213';ctx.fillRect(0,0,256,256);
+  bctx.fillStyle='#808080';bctx.fillRect(0,0,256,256);
+  for(let i=0;i<1800;i++){
+   const x=Math.random()*256,y=Math.random()*256,h=4+Math.random()*16;
+   ctx.fillStyle=Math.random()>.5?'rgba(36,8,4,.28)':'rgba(170,74,34,.22)';
+   ctx.fillRect(x,y,2.5,h);
+   bctx.fillStyle=Math.random()>.5?'rgba(105,105,105,.35)':'rgba(155,155,155,.35)';
+   bctx.fillRect(x,y,2.5,h);
   }
-  ctx.strokeStyle='rgba(30,8,4,.45)';ctx.lineWidth=1.5;
-  for(let x=-128;x<256;x+=10){
-   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+128,128);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(x+128,0);ctx.lineTo(x,128);ctx.stroke();
+  ctx.strokeStyle='rgba(26,6,3,.48)';ctx.lineWidth=1.5;
+  bctx.strokeStyle='rgba(65,65,65,.65)';bctx.lineWidth=1.5;
+  for(let x=-256;x<512;x+=12){
+   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+256,256);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+256,0);ctx.lineTo(x,256);ctx.stroke();
+   bctx.beginPath();bctx.moveTo(x,0);bctx.lineTo(x+256,256);bctx.stroke();
+   bctx.beginPath();bctx.moveTo(x+256,0);bctx.lineTo(x,256);bctx.stroke();
   }
  }else if(type==='wood'){
-  ctx.fillStyle='#78441e';ctx.fillRect(0,0,128,128);
-  for(let y=0;y<128;y+=2){
-   ctx.fillStyle=y%4===0?'rgba(45,20,6,.28)':'rgba(165,98,42,.2)';
-   ctx.fillRect(0,y,128,2);
+  ctx.fillStyle='#78431d';ctx.fillRect(0,0,256,256);
+  bctx.fillStyle='#808080';bctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=2){
+   const wave=Math.sin(y*.05)*4;
+   ctx.fillStyle=y%4===0?'rgba(42,18,5,.32)':'rgba(172,102,44,.22)';
+   ctx.fillRect(0,y,256,2);
+   bctx.fillStyle=y%4===0?'rgba(100,100,100,.4)':'rgba(150,150,150,.35)';
+   bctx.fillRect(0,y,256,2);
+   if(y%24===0){
+    ctx.strokeStyle='rgba(35,14,4,.22)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(85,y+wave,170,y-wave,256,y);ctx.stroke();
+   }
   }
- }else if(type==='metal'){
-  ctx.fillStyle='#3b4048';ctx.fillRect(0,0,128,128);
-  for(let y=0;y<128;y++){
-   ctx.fillStyle=Math.random()>.5?'rgba(255,255,255,.04)':'rgba(0,0,0,.08)';
-   ctx.fillRect(0,y,128,1);
+ }else if(type==='grip'){
+  ctx.fillStyle='#232529';ctx.fillRect(0,0,256,256);
+  bctx.fillStyle='#808080';bctx.fillRect(0,0,256,256);
+  for(let y=8;y<248;y+=8){
+   for(let x=8;x<248;x+=8){
+    ctx.fillStyle='#141518';ctx.fillRect(x,y,4,4);
+    bctx.fillStyle='#383838';bctx.fillRect(x,y,4,4);
+    bctx.fillStyle='#c4c4c4';bctx.fillRect(x+4,y,2,4);
+   }
+  }
+ }else{
+  ctx.fillStyle='#3b4048';ctx.fillRect(0,0,256,256);
+  bctx.fillStyle='#808080';bctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y++){
+   const d=Math.random()>.5?1:-1;
+   ctx.fillStyle=d>0?'rgba(255,255,255,.045)':'rgba(0,0,0,.09)';
+   ctx.fillRect(0,y,256,1);
+   bctx.fillStyle=d>0?'rgba(150,150,150,.3)':'rgba(110,110,110,.3)';
+   bctx.fillRect(0,y,256,1);
   }
  }
- const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return tx;
+ const map=new THREE.CanvasTexture(c),bumpMap=new THREE.CanvasTexture(bc);
+ map.wrapS=map.wrapT=bumpMap.wrapS=bumpMap.wrapT=THREE.RepeatWrapping;
+ return {map,bumpMap};
 }
-const TX_BAK=makeTex('bakelite'),TX_WOOD=makeTex('wood'),TX_MET=makeTex('metal');
+const TSET_BAK=makeTexSet('bakelite'),TSET_WOOD=makeTexSet('wood'),TSET_GRIP=makeTexSet('grip'),TSET_MET=makeTexSet('metal');
 
 // Detailed Weapon Viewmodel Materials & Helpers
 const dk=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.5});
 const mm=new THREE.MeshBasicMaterial({color:0xffd24a});
 const fl=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mm);fl.visible=false;
 const MAT={
- w:  new THREE.MeshStandardMaterial({map:TX_WOOD,color:0xa86432,roughness:.62,metalness:.06}), // rich lacquered wood
- wl: new THREE.MeshStandardMaterial({map:TX_WOOD,color:0xc98249,roughness:.58,metalness:.05}), // lighter beech/birch wood
- bak:new THREE.MeshStandardMaterial({map:TX_BAK,color:0x9e3822,roughness:.48,metalness:.08}),  // Soviet PM/AK bakelite
- b:  new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:.52,metalness:.28}),            // matte polymer / blued steel
- m:  new THREE.MeshStandardMaterial({map:TX_MET,color:0x606670,roughness:.30,metalness:.78}),  // gunmetal steel
- s:  new THREE.MeshStandardMaterial({color:0xb8c0c8,roughness:.20,metalness:.90}),            // stainless / chrome
- t:  new THREE.MeshStandardMaterial({color:0x9c8860,roughness:.55,metalness:.20}),            // FDE / desert tan
- od: new THREE.MeshStandardMaterial({color:0x4d5940,roughness:.60,metalness:.15}),            // olive drab (AUG/RPG)
- g:  new THREE.MeshStandardMaterial({color:0x202225,roughness:.88,metalness:.05}),            // textured rubber grip
- gl: new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.1,metalness:.1,transparent:true,opacity:.35}), // optic lens
- rd: new THREE.MeshBasicMaterial({color:0xef4444}),                                           // fiber optic / reticle dot
- br: new THREE.MeshStandardMaterial({color:0xc89d3c,roughness:.28,metalness:.88}),            // brass ammo belt
+ w:  new THREE.MeshStandardMaterial({map:TSET_WOOD.map,bumpMap:TSET_WOOD.bumpMap,bumpScale:.003,color:0xa86432,roughness:.62,metalness:.06}),
+ wl: new THREE.MeshStandardMaterial({map:TSET_WOOD.map,bumpMap:TSET_WOOD.bumpMap,bumpScale:.003,color:0xc98249,roughness:.58,metalness:.05}),
+ bak:new THREE.MeshStandardMaterial({map:TSET_BAK.map,bumpMap:TSET_BAK.bumpMap,bumpScale:.0035,color:0x9e3822,roughness:.48,metalness:.08}),
+ b:  new THREE.MeshStandardMaterial({map:TSET_MET.map,bumpMap:TSET_MET.bumpMap,bumpScale:.0015,color:0x1b1d21,roughness:.50,metalness:.30}),
+ m:  new THREE.MeshStandardMaterial({map:TSET_MET.map,bumpMap:TSET_MET.bumpMap,bumpScale:.002,color:0x606670,roughness:.30,metalness:.78}),
+ s:  new THREE.MeshStandardMaterial({map:TSET_MET.map,bumpMap:TSET_MET.bumpMap,bumpScale:.0015,color:0xb8c0c8,roughness:.20,metalness:.90}),
+ t:  new THREE.MeshStandardMaterial({map:TSET_MET.map,bumpMap:TSET_MET.bumpMap,bumpScale:.0015,color:0x9c8860,roughness:.55,metalness:.20}),
+ od: new THREE.MeshStandardMaterial({map:TSET_GRIP.map,bumpMap:TSET_GRIP.bumpMap,bumpScale:.002,color:0x4d5940,roughness:.60,metalness:.15}),
+ g:  new THREE.MeshStandardMaterial({map:TSET_GRIP.map,bumpMap:TSET_GRIP.bumpMap,bumpScale:.0035,color:0x202225,roughness:.85,metalness:.06}),
+ gl: new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.1,metalness:.1,transparent:true,opacity:.35}),
+ rd: new THREE.MeshBasicMaterial({color:0xef4444}),
+ br: new THREE.MeshStandardMaterial({color:0xc89d3c,roughness:.28,metalness:.88}),
 };
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c||dk);m.position.set(x,y,z);return m}
 function vc(r,l,x,y,z,c,seg=14){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,seg),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
@@ -463,32 +477,32 @@ function addVents(g,x,y,z0,len,cnt){
  for(let i=0;i<cnt;i++)g.add(vb(.004,.012,.012,x,y,z0-(i+.5)*(len/cnt),MAT.b));
 }
 function addOptic(g,type,yTop,z0,L,tz,scLen){
- if(type==='p'){ // iron sights
+ if(type==='p'){
   g.add(vb(.006,.024,.012,0,yTop+.012,tz+.035,MAT.m));
   g.add(vb(.004,.005,.005,0,yTop+.021,tz+.035,MAT.rd));
   g.add(vb(.022,.014,.024,0,yTop+.007,z0-L+.04,MAT.b));
- }else if(type==='h'){ // M4/FAL carry handle
+ }else if(type==='h'){
   g.add(vb(.016,.026,L*.68,0,yTop+.013,z0-L*.46,MAT.b));
   g.add(vb(.012,.012,L*.52,0,yTop+.006,z0-L*.46,MAT.m));
   g.add(vb(.008,.032,.014,0,yTop+.016,tz+.045,MAT.m));
   g.add(vb(.004,.005,.005,0,yTop+.028,tz+.045,MAT.rd));
- }else if(type==='d'){ // Picatinny rail + holographic / red dot reflex sight
+ }else if(type==='d'){
   addRail(g,yTop,z0-.01,L*.92);
   const zr=z0-L*.45;
-  g.add(vb(.034,.012,.055,0,yTop+.011,zr,MAT.b)); // base
-  g.add(vb(.036,.032,.006,0,yTop+.031,zr-.022,MAT.b)); // front hood
-  g.add(vb(.036,.032,.006,0,yTop+.031,zr+.022,MAT.b)); // rear hood
-  g.add(vb(.036,.005,.050,0,yTop+.045,zr,MAT.b)); // top hood
-  g.add(vb(.028,.024,.002,0,yTop+.031,zr,MAT.gl)); // glass
-  g.add(vb(.003,.003,.003,0,yTop+.031,zr,MAT.rd)); // dot
- }else if(type==='s'){ // Sniper telescopic scope
+  g.add(vb(.034,.012,.055,0,yTop+.011,zr,MAT.b));
+  g.add(vb(.036,.032,.006,0,yTop+.031,zr-.022,MAT.b));
+  g.add(vb(.036,.032,.006,0,yTop+.031,zr+.022,MAT.b));
+  g.add(vb(.036,.005,.050,0,yTop+.045,zr,MAT.b));
+  g.add(vb(.028,.024,.002,0,yTop+.031,zr,MAT.gl));
+  g.add(vb(.003,.003,.003,0,yTop+.031,zr,MAT.rd));
+ }else if(type==='s'){
   const sl=scLen||.22,zc=z0-L*.46;
   addRail(g,yTop,z0-.02,L*.75);
-  g.add(vc(.020,sl,0,yTop+.038,zc,MAT.b,16)); // main tube
-  g.add(vcone(.029,.020,.055,0,yTop+.038,zc-sl/2-.025,MAT.b)); // objective bell
-  g.add(vcone(.020,.025,.045,0,yTop+.038,zc+sl/2+.02,MAT.b)); // ocular bell
-  g.add(vc(.027,.003,0,yTop+.038,zc-sl/2-.05,MAT.gl,16)); // front lens
-  g.add(vc(.023,.003,0,yTop+.038,zc+sl/2+.04,MAT.gl,16)); // rear lens
+  g.add(vc(.020,sl,0,yTop+.038,zc,MAT.b,16));
+  g.add(vcone(.029,.020,.055,0,yTop+.038,zc-sl/2-.025,MAT.b));
+  g.add(vcone(.020,.025,.045,0,yTop+.038,zc+sl/2+.02,MAT.b));
+  g.add(vc(.027,.003,0,yTop+.038,zc-sl/2-.05,MAT.gl,16));
+  g.add(vc(.023,.003,0,yTop+.038,zc+sl/2+.04,MAT.gl,16));
   const tur=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.016,12),MAT.m);
   tur.position.set(0,yTop+.061,zc);g.add(tur);
   const wtur=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.015,12),MAT.m);
@@ -497,8 +511,8 @@ function addOptic(g,type,yTop,z0,L,tz,scLen){
   g.add(vb(.028,.026,.016,0,yTop+.018,zc+sl*.24,MAT.m));
  }
 }
+
 const SPEC={
- // Pistols — custom silhouettes for PM vs PMM, Glock 17 vs Glock 18, M1911, Desert Eagle, APS
  'Макаров ПМ':           {pm:'pm', L:.162,h:.038,w:.026,gh:.074,sm:'m',fm:'m',gm:'bak',trig:1,ham:1},
  'ПММ':                  {pm:'pmm',L:.168,h:.042,w:.029,gh:.078,sm:'b',fm:'m',gm:'g',mx:.018,trig:1,ham:1},
  'Colt M1911':           {L:.21,h:.044,w:.030,gh:.084,sm:'s',fm:'m',gm:'w',br:.012,trig:1,ham:1},
@@ -507,42 +521,44 @@ const SPEC={
  'Glock 18':             {glk:18,L:.204,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',mx:.068,trig:1,rail:1,comp:1},
  'Desert Eagle':         {L:.25,h:.062,w:.042,gh:.092,sm:'s',fm:'s',gm:'g',br:.025,trig:1,ham:1,rail:1},
  'АПС Стечкин':          {L:.22,h:.046,w:.030,gh:.088,sm:'m',fm:'b',gm:'bak',st:1,trig:1,ham:1,sel:1},
- // SMGs
  'Uzi':                  {L:.26,h:.066,w:.048,rc:'b',B:.11,hl:.09,ht:'b',hm:'g',st:'f',mg:'s',ml:.19,mz:-.12,gr:0,sg:'p'},
  'Micro Uzi':            {L:.19,h:.064,w:.046,rc:'b',B:.07,st:0,mg:'s',ml:.15,mz:-.09,gr:0,sg:'p'},
  'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,mz:-.17,sg:'p'},
  'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,mz:-.17,sg:'d'},
  'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.11,gr:0,fg:1,sg:'d'},
- // Assault & Battle Rifles
  'АК-47':                {L:.36,h:.066,w:.044,rc:'m',B:.34,hl:.22,ht:'ak',hm:'w',st:'w',mg:'c',ml:.18,mc:'m',gm:'bak',gt:1,ak:1},
  'АК-103':               {L:.36,h:.066,w:.044,rc:'b',B:.34,hl:.22,ht:'ak',hm:'b',st:'p',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,ak:1},
  'АК-12':                {L:.38,h:.068,w:.044,rc:'b',B:.34,hl:.23,ht:'q',hm:'b',st:'c',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1},
  'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'h',mb:1},
  'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1},
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1},
- 'FN FAL':               {L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'t',hm:'w',st:'w',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:1},
+ 'FN FAL':               {fal:1,L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'fal',hm:'w',st:'fal',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:1},
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1},
  'Steyr AUG':            {z0:.21,L:.54,h:.076,w:.048,rc:'od',B:.20,st:0,ml:.13,mc:'b',mz:.04,gz:-.11,fg:1,sg:'s',sc:.18},
  'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.04,gz:-.11,fg:1,sg:'d',mb:1},
- // Shotguns
  'Remington 870':        {L:.30,h:.058,w:.044,rc:'m',B:.42,hl:.24,ht:'p',hm:'w',st:'w',mg:0,gr:0,tube:1},
  'Remington 870 Tactical':{L:.30,h:.058,w:.044,rc:'b',B:.40,hl:.24,ht:'p',hm:'g',st:'p',mg:0,gr:1,gm:'g',gz:-.08,sg:'d',tube:1},
  'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.08,heat:1,tube:1},
  'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.08,sg:'d',tube:1},
- // Snipers
- 'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'w',mg:0,gr:0,bolt:1,sg:'p'},
- 'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.42,ht:'t',hm:'w',st:'w',mg:'s',ml:.09,mc:'m',mz:-.20,gr:0,mb:1,sg:'p'},
+ 'Мосин-Нагана':         {mosin:1,L:.46,h:.054,w:.040,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'w',mg:0,gr:0,bolt:1,sg:'p'},
+ 'СВТ-40':               {svt:1,L:.42,h:.062,w:.044,rc:'m',B:.48,hl:.42,ht:'t',hm:'w',st:'w',mg:'s',ml:.11,mc:'m',mz:-.20,gr:0,mb:1,sg:'p'},
  'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1},
  'AWM':                  {L:.45,h:.072,w:.050,rc:'od',B:.54,hl:.34,ht:'t',hm:'od',st:'th',mg:'s',ml:.08,mc:'b',sg:'s',sc:.28,bolt:1,mb:1,bp:1},
  'Barrett M82':          {L:.56,h:.092,w:.062,rc:'b',B:.56,br:.022,hl:.36,ht:'q',hm:'b',st:'b50',mg:'s',ml:.08,mc:'b',sg:'s',sc:.32,mb:'barrett',bp:1},
- // LMGs
  'ПКМ':                  {L:.48,h:.088,w:.056,rc:'m',B:.38,hl:.20,ht:'t',hm:'w',st:'w',mg:'b',mc:'od',gm:'w',gt:1,bp:1,belt:1,carry:1},
  'ПКП Печенег':          {L:.48,h:.090,w:.058,rc:'b',B:.42,hl:.36,ht:'r',hm:'b',st:'p',mg:'b',mc:'b',gm:'g',bp:1,belt:1,carry:1,mb:1},
  'M249':                 {L:.48,h:.090,w:.058,rc:'b',B:.36,hl:.22,ht:'q',hm:'b',st:'c',mg:'b',mc:'od',gm:'g',sg:'d',bp:1,belt:1,carry:1,mb:1},
 };
-function mgz(g,t,ml,z,c,h){const y=-h/2;
- if(t==='s')g.add(vb(.028,ml,.056,0,y-ml/2,z,c));
- else if(t==='c'){
+
+function mgz(g,t,ml,z,c,h,isFal){const y=-h/2;
+ if(t==='s'){
+  if(isFal){
+   g.add(tilt(vb(.026,ml,.054,0,y-ml/2,z-.01,c),.08));
+   g.add(vb(.030,.010,.060,0,y-ml,z-.022,MAT.b));
+  }else{
+   g.add(vb(.028,ml,.056,0,y-ml/2,z,c));
+  }
+ }else if(t==='c'){
   g.add(tilt(vb(.028,ml*.58,.052,0,y-ml*.28,z-ml*.03,c),.14));
   g.add(tilt(vb(.028,ml*.52,.052,0,y-ml*.76,z-ml*.19,c),.48));
  }else if(t==='b'){
@@ -550,207 +566,270 @@ function mgz(g,t,ml,z,c,h){const y=-h/2;
   g.add(vb(.075,.012,.125,.01,y-.002,z,MAT.m));
  }
 }
+
 function model(w){
  const g=new THREE.Group(),S=SPEC[w.n]||{},M=k=>MAT[k]||MAT.m;let tip;
  if(w.cls==='launcher'){
-  g.add(vc(.034,.92,0,0,-.36,MAT.m,16));
-  g.add(vcone(.034,.058,.14,0,0,.15,MAT.b));
-  g.add(vc(.044,.34,0,0,-.28,MAT.w,16));
-  g.add(vc(.046,.02,0,0,-.11,MAT.m,16));
-  g.add(vc(.046,.02,0,0,-.45,MAT.m,16));
-  g.add(tilt(vb(.032,.10,.038,0,-.08,-.32,MAT.w),-.2));
-  g.add(tilt(vb(.032,.09,.036,0,-.075,-.08,MAT.b),-.18));
-  g.add(vb(.012,.055,.015,.042,.042,-.48,MAT.m));
-  g.add(vb(.016,.045,.04,.042,.038,-.22,MAT.b));
-  g.add(vc(.022,.14,0,0,-.88,MAT.od,14));
-  g.add(vcone(.064,.022,.11,0,0,-1.0,MAT.od));
-  g.add(vcone(.012,.064,.14,0,0,-1.12,MAT.od));
-  g.add(vb(.016,.016,.035,0,0,-1.20,MAT.s));
+  g.add(vc(.034,.96,0,0,-.34,MAT.m,18));
+  g.add(vc(.041,.18,0,0,-.30,MAT.b,18));
+  g.add(vcone(.034,.062,.15,0,0,.18,MAT.b));
+  g.add(vc(.038,.025,0,0,.26,MAT.m,18));
+  g.add(vc(.044,.28,0,0,-.30,MAT.w,16));
+  g.add(vc(.046,.018,0,0,-.155,MAT.m,16));
+  g.add(vc(.046,.018,0,0,-.445,MAT.m,16));
+  g.add(tilt(vb(.030,.105,.036,0,-.082,-.34,MAT.w),-.22));
+  g.add(tilt(vb(.028,.088,.034,0,-.074,-.11,MAT.b),-.18));
+  g.add(vb(.032,.014,.045,-.044,.024,-.26,MAT.b));
+  g.add(vc(.022,.16,-.052,.042,-.26,MAT.b,16));
+  g.add(vcone(.026,.022,.035,-.052,.042,-.35,MAT.b));
+  g.add(vc(.024,.003,-.052,.042,-.37,MAT.gl,14));
+  g.add(vc(.022,.11,0,0,-.87,MAT.od,16));
+  g.add(vcone(.066,.022,.12,0,0,-.99,MAT.od));
+  g.add(vcone(.014,.066,.13,0,0,-1.11,MAT.od));
+  g.add(vc(.009,.045,0,0,-1.19,MAT.s,12));
+  for(let k=0;k<4;k++){
+   const ang=k*Math.PI/2+.4;
+   const fin=vb(.004,.045,.065,Math.cos(ang)*.032,Math.sin(ang)*.032,-.78,MAT.m);
+   fin.rotation.z=ang;g.add(fin);
+  }
   tip=-1.22;
  }else if(w.cls==='pistol'){
   const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,sel:0},S);
   if(p.pm){
-   // Authentic Makarov PM & PMM: rounded top slide, exposed fixed barrel under muzzle,
-   // distinctive oval trigger guard, wrap-around bakelite (PM) vs wide stepped black polymer grip (PMM)
    const isPMM=p.pm==='pmm';
-   // Rounded top slide (cylinder + lower slide body)
    g.add(vc(p.w*.50,p.L,0,p.h*.24,-p.L/2,M(p.sm),16));
    g.add(vb(p.w,p.h*.46,p.L,0,0,-p.L/2,M(p.sm)));
-   // Angled PM muzzle nose bevel
    g.add(vcone(p.w*.42,p.w*.50,.018,0,p.h*.24,-p.L-.006,M(p.sm)));
-   // Ejection port & PM safety lever on left side of slide
    g.add(vb(p.w*.45,.006,.034,.005,p.h*.44,-p.L*.45,MAT.b));
    g.add(vb(.004,.012,.024,-p.w*.52,p.h*.16,-.026,MAT.s));
    for(let k=0;k<6;k++)g.add(vb(p.w*1.03,p.h*.48,.003,0,.004,-.014-k*.006,MAT.b));
-   // Slimmer frame with visible fixed barrel below slide front
    g.add(vb(p.w*.82,p.h*.34,p.L*.72,0,-p.h*.30,-p.L*.36,M(p.fm)));
-   g.add(vc(.0075,p.L*.55,0,-.006,-p.L*.72,MAT.s,12)); // iconic fixed barrel
-   // Oval Makarov trigger guard + curved trigger + exposed hammer
+   g.add(vc(.0075,p.L*.55,0,-.006,-p.L*.72,MAT.s,12));
    g.add(vb(.008,.004,.044,0,-p.h*.78,-p.L*.36,M(p.fm)));
    g.add(tilt(vb(.008,.024,.005,0,-p.h*.58,-p.L*.50,M(p.fm)),.35));
    g.add(tilt(vb(.005,.016,.005,0,-p.h*.56,-p.L*.32,MAT.s),.35));
    g.add(tilt(vb(.007,.016,.012,0,p.h*.20,.006,MAT.s),-.40));
-   // Grip: PM = slim wrap-around reddish-brown bakelite; PMM = noticeably wider stepped double-stack black grip
    const gripW=isPMM?p.w*1.26:p.w*1.02;
    const gripD=isPMM?.046:.037;
    g.add(tilt(vb(p.w*.84,p.gh,.034,0,-p.h*.34-p.gh/2,.004,M(p.fm)),-.22));
    g.add(tilt(vb(gripW,p.gh*.88,gripD,0,-p.h*.34-p.gh/2,.006,M(p.gm)),-.22));
    if(isPMM){
-    // PMM stepped lower magazine flare & wider baseplate
     g.add(tilt(vb(gripW*1.06,p.gh*.46,gripD*1.08,0,-p.h*.34-p.gh*.72,.010,MAT.g),-.22));
     g.add(tilt(vb(gripW*1.04,p.mx,.044,0,-p.h*.34-p.gh-p.mx/2,.020,MAT.b),-.22));
    }else{
-    // PM lanyard ring & metal heel magazine catch
     g.add(tilt(vb(gripW*.96,.008,.038,0,-p.h*.34-p.gh-.003,.014,MAT.m),-.22));
    }
-   // Low-profile PM sights
    const yTop=p.h*.48;
    g.add(vb(.004,.006,.010,0,yTop+.003,-p.L+.012,M(p.sm)));
    g.add(vb(.014,.007,.010,0,yTop+.003,-.012,MAT.b));
    tip=-p.L-.015;
+  }else if(p.glk){
+   const is18=p.glk===18;
+   g.add(vb(p.w,p.h*.74,p.L,0,.006,-p.L/2,M(p.sm)));
+   g.add(tilt(vb(p.w*.22,p.h*.16,p.L*.98,-p.w*.44,p.h*.42,-p.L/2,M(p.sm)),.32));
+   g.add(tilt(vb(p.w*.22,p.h*.16,p.L*.98,p.w*.44,p.h*.42,-p.L/2,M(p.sm)),-.32));
+   g.add(vb(p.w*.76,p.h*.12,p.L*.98,0,p.h*.45,-p.L/2,M(p.sm)));
+   g.add(tilt(vb(p.w*.96,p.h*.52,.018,0,p.h*.18,-p.L-.002,M(p.sm)),.38));
+   for(let k=0;k<7;k++)g.add(vb(p.w*1.03,p.h*.46,.0025,0,.005,-.012-k*.0055,MAT.b));
+   if(is18){
+    for(let k=0;k<5;k++)g.add(vb(p.w*1.03,p.h*.42,.0025,0,.005,-p.L+.014+k*.0055,MAT.b));
+    g.add(vb(p.w*.46,.012,.042,0,p.h*.47,-p.L+.028,MAT.b));
+    g.add(vc(.0045,.012,0,p.h*.43,-p.L+.018,MAT.b,8));
+    g.add(vc(.0045,.012,0,p.h*.43,-p.L+.034,MAT.b,8));
+    g.add(vb(.006,.014,.018,-p.w*.54,p.h*.22,-.020,MAT.m));
+    g.add(vb(.004,.005,.006,-p.w*.56,p.h*.25,-.020,MAT.rd));
+   }
+   g.add(vb(p.w*.92,p.h*.38,p.L*.92,0,-p.h*.32,-p.L*.46,M(p.fm)));
+   if(p.rail)addRail(g,-p.h*.50,-p.L*.56,p.L*.34);
+   g.add(vb(.011,.005,.046,0,-p.h*.84,-p.L*.35,M(p.fm)));
+   g.add(tilt(vb(.011,.024,.006,0,-p.h*.62,-p.L*.50,M(p.fm)),.28));
+   g.add(tilt(vb(.005,.018,.006,0,-p.h*.59,-p.L*.31,MAT.m),.32));
+   g.add(tilt(vb(p.w*.92,p.gh,.042,0,-p.h*.34-p.gh/2,.005,M(p.fm)),-.28));
+   g.add(tilt(vb(p.w*1.02,p.gh*.80,.036,0,-p.h*.34-p.gh/2,.005,M(p.gm)),-.28));
+   g.add(tilt(vb(p.w*1.05,.008,.046,0,-p.h*.34-p.gh-.002,.014,MAT.b),-.28));
+   if(p.mx)g.add(tilt(vb(p.w*.84,p.mx,.038,0,-p.h*.34-p.gh-p.mx/2,.024,MAT.b),-.28));
+   const yTop=p.h*.50;
+   g.add(vb(.005,.009,.011,0,yTop+.004,-p.L+.014,MAT.b));
+   g.add(vb(.0035,.0035,.0035,0,yTop+.007,-p.L+.014,MAT.rd));
+   g.add(vb(.006,.009,.014,-p.w*.24,yTop+.004,-.014,MAT.b));
+   g.add(vb(.006,.009,.014,p.w*.24,yTop+.004,-.014,MAT.b));
+   g.add(vc(.008,.018,0,.006,-p.L-.004,MAT.s,12));
+   tip=-p.L-.015;
   }else{
-   // Boxy modern slides (Glock 17/18, M1911, Desert Eagle, APS)
    g.add(vb(p.w,p.h*.72,p.L,0,.005,-p.L/2,M(p.sm)));
    g.add(vb(p.w*.84,p.h*.28,p.L*.98,0,p.h*.42,-p.L/2,M(p.sm)));
-   g.add(vb(p.w*.55,.006,.042,.005,p.h*.52,-p.L*.42,MAT.b)); // ejection port
+   g.add(vb(p.w*.55,.006,.042,.005,p.h*.52,-p.L*.42,MAT.b));
    for(let k=0;k<4;k++)g.add(vb(p.w*1.03,p.h*.55,.004,0,.005,-.018-k*.009,MAT.b));
-   // Glock 18 iconic full-auto fire selector switch on left rear of slide + ported slide cutout
-   if(p.glk===18||p.sel){
+   if(p.sel){
     g.add(vb(.006,.013,.016,-p.w*.54,p.h*.22,-.022,MAT.s));
     g.add(vb(.004,.005,.005,-p.w*.56,p.h*.25,-.022,MAT.rd));
    }
-   if(p.glk===18){
-    // Top slide cutout & compensated barrel ports on Glock 18C
-    g.add(vb(p.w*.52,.008,.036,0,p.h*.53,-p.L+.032,MAT.b));
-    addVents(g,0,p.h*.55,-p.L+.018,.028,2);
-   }
-   // Frame & dust cover
    g.add(vb(p.w*.92,p.h*.42,p.L*.86,0,-p.h*.32,-p.L*.43,M(p.fm)));
    if(p.rail)addRail(g,-p.h*.52,-p.L*.52,p.L*.36);
-   // Trigger guard & trigger
    g.add(vb(.010,.005,.048,0,-p.h*.85,-p.L*.34,M(p.fm)));
    g.add(vb(.010,.026,.006,0,-p.h*.62,-p.L*.46,M(p.fm)));
    if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.60,-p.L*.30,MAT.s),.35));
    if(p.ham)g.add(tilt(vb(.008,.018,.014,0,p.h*.25,.008,MAT.s),-.45));
-   // Grip + side panels + extended magazine (Glock 18 33-rd style)
    g.add(tilt(vb(p.w*.92,p.gh,.044,0,-p.h*.35-p.gh/2,.004,M(p.fm)),-.20));
    g.add(tilt(vb(p.w*1.02,p.gh*.82,.036,0,-p.h*.35-p.gh/2,.004,M(p.gm)),-.20));
    if(p.mx)g.add(tilt(vb(p.w*.82,p.mx,.038,0,-p.h*.35-p.gh-p.mx/2,.020,MAT.b),-.20));
-   // Sights
    const yTop=p.h*.56;
    g.add(vb(.005,.009,.012,0,yTop+.004,-p.L+.014,MAT.b));
    g.add(vb(.003,.003,.003,0,yTop+.007,-p.L+.014,MAT.rd));
    g.add(vb(.018,.009,.014,0,yTop+.004,-.014,MAT.b));
-   // Barrel & muzzle
    g.add(vc(.008,.02,0,.005,-p.L-.005,MAT.s,12));
    if(p.br)g.add(vc(.012,p.br,0,.005,-p.L-p.br/2,M(p.sm),14));
-   if(p.comp&&!p.glk)addVents(g,0,yTop+.001,-p.L+.01,p.br||.03,2);
+   if(p.comp)addVents(g,0,yTop+.001,-p.L+.01,p.br||.03,2);
    if(p.st)g.add(vb(.026,.065,.23,0,-.015,.13,MAT.w));
    tip=-p.L-p.br-.015;
   }
  }else{
-  const s=Object.assign({L:.38,h:.068,w:.048,rc:'m',B:.3,br:.013,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.2,gr:1,gm:'b',gz:-.12,fg:0,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0,ak:0,tube:0,heat:0,belt:0,carry:0},S);
+  const s=Object.assign({L:.38,h:.068,w:.048,rc:'m',B:.3,br:.013,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.2,gr:1,gm:'b',gz:-.12,fg:0,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0,ak:0,tube:0,heat:0,belt:0,carry:0,mosin:0,svt:0,fal:0},S);
   const z0=s.z0,zf=z0-s.L,tz=zf-s.B,yTop=s.h/2;
-  g.add(vb(s.w,s.h*.58,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
-  g.add(vb(s.w*.92,s.h*.44,s.L*.86,0,-s.h*.24,z0-s.L*.46,M(s.rc)));
-  g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
-  if(s.ak){
-   for(let r=0;r<3;r++)g.add(vb(s.w*1.03,.005,.045,0,yTop-.006,z0-s.L*(.25+r*.22),M(s.rc)));
-   g.add(vb(.005,.016,.075,s.w*.52,-.005,z0-s.L*.35,MAT.s));
-   g.add(tilt(vb(.012,.042,.015,0,.028,zf-s.hl-.02,MAT.m),-.55));
-  }
-  g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
-  if(s.tube)g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
-  if(s.hl){
-   if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
-   else if(s.ht==='ak'){
-    g.add(vb(.048,.034,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
-    g.add(vb(.042,.024,s.hl*.88,0,.026,zf-s.hl*.46,M(s.hm)));
-    g.add(vb(.052,.056,.014,0,.006,zf-s.hl,MAT.m));
-   }else{
-    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(.054,.054,s.hl,0,-.004,zf-s.hl/2,M(s.hm)));
-    if(s.ht==='q'){
-     addRail(g,.026,zf,s.hl);
-     addRail(g,-.032,zf,s.hl*.85);
-     addVents(g,s.w*.55,0,zf,s.hl,5);
-     addVents(g,-s.w*.55,0,zf,s.hl,5);
-    }else if(s.ht==='t'){
-     addVents(g,s.w*.52,.005,zf,s.hl*.8,4);
-     addVents(g,-s.w*.52,.005,zf,s.hl*.8,4);
+
+  if(s.mosin){
+   g.add(vb(s.w*.88,s.h*.72,s.L,0,s.h*.04,z0-s.L/2,MAT.m));
+   g.add(vb(.005,.016,.048,s.w*.46,s.h*.12,z0-s.L*.45,MAT.b));
+   const stockLen=s.L+s.B*.78;
+   g.add(vb(s.w*.92,.042,stockLen,0,-s.h*.42,z0-stockLen/2+.05,M(s.hm)));
+   g.add(vb(s.w*1.02,.048,.016,0,-s.h*.42,zf-s.B*.38,MAT.m));
+   g.add(vb(s.w*1.00,.046,.022,0,-s.h*.42,zf-s.B*.76,MAT.m));
+   g.add(tilt(vb(.038,.082,.25,0,-.022,z0+.12,M(s.hm)),.05));
+   g.add(vb(.042,.112,.018,0,-.028,z0+.25,MAT.m));
+   g.add(vc(s.br*.92,s.B,0,.012,zf-s.B/2,MAT.m,14));
+   g.add(vb(.006,.022,.018,0,.012+s.br*.92,tz+.03,MAT.m));
+   g.add(vc(.012,.022,0,.012+s.br*.92,tz+.03,MAT.m,12));
+   g.add(vb(.046,.009,.009,.036,.010,z0-s.L*.28,MAT.s));
+   const knob=new THREE.Mesh(new THREE.SphereGeometry(.012,10,10),MAT.m);
+   knob.position.set(.058,.006,z0-s.L*.26);g.add(knob);
+   tip=tz;
+  }else if(s.svt){
+   g.add(vb(s.w*.94,s.h*.78,s.L,0,s.h*.08,z0-s.L/2,MAT.m));
+   g.add(vb(s.w*.96,.042,s.L+s.B*.52,0,-s.h*.40,z0-(s.L+s.B*.52)/2+.04,M(s.hm)));
+   g.add(tilt(vb(.038,.076,.14,0,-.042,z0+.06,M(s.hm)),-.16));
+   g.add(tilt(vb(.040,.084,.15,0,-.016,z0+.17,M(s.hm)),.10));
+   g.add(vb(.044,.114,.020,0,-.024,z0+.25,MAT.m));
+   g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
+   g.add(vb(.036,.032,s.B*.42,0,.004,zf-s.B*.25,MAT.m));
+   addVents(g,.019,.004,zf-s.B*.06,s.B*.36,4);
+   addVents(g,-.019,.004,zf-s.B*.06,s.B*.36,4);
+   g.add(tilt(vb(.026,.115,.058,0,-s.h/2-.052,s.mz,MAT.m),.18));
+   g.add(vc(.016,.055,0,.014,tz-.027,MAT.m,12));
+   addVents(g,.016,.014,tz-.01,0.035,2);addVents(g,-.016,.014,tz-.01,0.035,2);
+   tip=tz-.055;
+  }else{
+   g.add(vb(s.w,s.h*.58,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
+   g.add(vb(s.w*.92,s.h*.44,s.L*.86,0,-s.h*.24,z0-s.L*.46,M(s.rc)));
+   g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
+   if(s.ak){
+    for(let r=0;r<3;r++)g.add(vb(s.w*1.03,.005,.045,0,yTop-.006,z0-s.L*(.25+r*.22),M(s.rc)));
+    g.add(vb(.005,.016,.075,s.w*.52,-.005,z0-s.L*.35,MAT.s));
+    g.add(tilt(vb(.012,.042,.015,0,.028,zf-s.hl-.02,MAT.m),-.55));
+   }
+   g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
+   if(s.tube)g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
+   if(s.hl){
+    if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
+    else if(s.ht==='ak'){
+     g.add(vb(.048,.034,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
+     g.add(vb(.042,.024,s.hl*.88,0,.026,zf-s.hl*.46,M(s.hm)));
+     g.add(vb(.052,.056,.014,0,.006,zf-s.hl,MAT.m));
+    }else if(s.ht==='fal'){
+     g.add(vb(.048,.044,s.hl,0,-.006,zf-s.hl/2,M(s.hm)));
+     g.add(vb(.050,.008,s.hl*.94,0,.016,zf-s.hl/2,MAT.m));
+     addVents(g,s.w*.53,-.006,zf,s.hl*.88,5);
+     addVents(g,-s.w*.53,-.006,zf,s.hl*.88,5);
+     g.add(vc(.016,.032,0,.014,zf-s.hl-.01,MAT.m,12));
+    }else{
+     g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(.054,.054,s.hl,0,-.004,zf-s.hl/2,M(s.hm)));
+     if(s.ht==='q'){
+      addRail(g,.026,zf,s.hl);
+      addRail(g,-.032,zf,s.hl*.85);
+      addVents(g,s.w*.55,0,zf,s.hl,5);
+      addVents(g,-s.w*.55,0,zf,s.hl,5);
+     }else if(s.ht==='t'){
+      addVents(g,s.w*.52,.005,zf,s.hl*.8,4);
+      addVents(g,-s.w*.52,.005,zf,s.hl*.8,4);
+     }
     }
    }
+   if(s.heat)addVents(g,0,.034,zf,s.hl,6);
+   if(s.gt)g.add(vc(.010,s.hl+.05,0,.038,zf-(s.hl+.05)/2,MAT.m,12));
+   if(s.st==='fal'){
+    g.add(tilt(vb(.038,.078,.24,0,-.024,z0+.12,M(s.hm)),.11));
+    g.add(vb(.042,.112,.022,0,-.036,z0+.24,MAT.b));
+   }else if(s.st==='w'){
+    g.add(tilt(vb(.040,.085,.25,0,-.022,z0+.12,MAT.w),.08));
+    g.add(vb(.044,.115,.025,0,-.032,z0+.25,MAT.b));
+   }else if(s.st==='p'){
+    g.add(tilt(vb(.040,.082,.24,0,-.020,z0+.12,MAT.b),.06));
+    g.add(vb(.044,.110,.025,0,-.030,z0+.24,MAT.g));
+   }else if(s.st==='c'){
+    g.add(vc(.014,.17,0,.005,z0+.085,MAT.m,12));
+    g.add(vb(.038,.095,.11,0,-.018,z0+.16,MAT.b));
+    g.add(vb(.042,.105,.020,0,-.022,z0+.22,MAT.g));
+   }else if(s.st==='f'){
+    g.add(vc(.006,.21,.016,.01,z0+.105,MAT.m,10));
+    g.add(vc(.006,.21,-.016,.01,z0+.105,MAT.m,10));
+    g.add(vb(.038,.085,.016,0,-.012,z0+.21,MAT.b));
+   }else if(s.st==='svd'){
+    g.add(vb(.038,.022,.25,0,.018,z0+.125,MAT.w));
+    g.add(vb(.038,.024,.25,0,-.055,z0+.125,MAT.w));
+    g.add(vb(.042,.105,.030,0,-.020,z0+.25,MAT.w));
+    g.add(vb(.046,.024,.10,0,.034,z0+.13,MAT.g));
+   }else if(s.st==='th'){
+    g.add(vb(.046,.085,.26,0,-.022,z0+.13,MAT.od));
+    g.add(vb(.030,.038,.06,0,-.018,z0+.05,MAT.b));
+    g.add(vb(.048,.022,.11,0,.034,z0+.14,MAT.b));
+    g.add(vb(.048,.115,.025,0,-.028,z0+.26,MAT.g));
+   }else if(s.st==='b50'){
+    g.add(vb(.056,.095,.27,0,-.018,z0+.135,MAT.b));
+    g.add(vb(.060,.125,.032,0,-.024,z0+.27,MAT.g));
+    g.add(vc(.010,.06,0,-.085,z0+.20,MAT.m,10));
+   }
+   if(s.gr){
+    const gTilt=s.fal?-.34:-.26;
+    g.add(tilt(vb(.032,.092,.040,0,-s.h/2-.042,s.gz,M(s.gm)),gTilt));
+    g.add(vb(.012,.005,.045,0,-s.h/2-.028,s.gz-.035,MAT.b));
+   }
+   if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b));
+   if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h,s.fal);
+   if(s.belt){
+    for(let b=0;b<5;b++)g.add(vb(.012,.008,.026,.042,.015-b*.011,s.mz-.015+b*.004,MAT.br));
+   }
+   if(s.carry){
+    g.add(vb(.014,.024,.09,0,yTop+.032,zf+.06,MAT.b));
+    g.add(vb(.008,.024,.012,0,yTop+.016,zf+.02,MAT.m));
+    g.add(vb(.008,.024,.012,0,yTop+.016,zf+.10,MAT.m));
+   }
+   addOptic(g,s.sg,yTop,z0,s.L,tz,s.sc);
+   if(s.bolt){
+    g.add(vb(.048,.010,.010,.038,.012,z0-s.L*.38,MAT.s));
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(.013,10,10),MAT.b);
+    knob.position.set(.064,.012,z0-s.L*.38);g.add(knob);
+   }
+   let t2=tz;
+   if(s.mb==='barrett'){
+    g.add(vb(.058,.044,.085,0,.014,t2-.042,MAT.b));
+    addVents(g,.030,.014,t2,0.08,2);addVents(g,-.030,.014,t2,0.08,2);
+    t2-=.085;
+   }else if(s.mb){
+    g.add(vc(.018,.048,0,.014,t2-.024,MAT.b,12));
+    addVents(g,.017,.014,t2,.044,2);addVents(g,-.017,.014,t2,.044,2);
+    t2-=.048;
+   }
+   if(s.bp){
+    [-1,1].forEach(k=>{
+     const l=vc(.006,.14,k*.042,-.068,tz+.12,MAT.b,10);
+     l.rotation.z=k*.38;l.rotation.x=.12;g.add(l);
+    });
+   }
+   tip=t2;
   }
-  if(s.heat)addVents(g,0,.034,zf,s.hl,6);
-  if(s.gt)g.add(vc(.010,s.hl+.05,0,.038,zf-(s.hl+.05)/2,MAT.m,12));
-  if(s.st==='w'){
-   g.add(tilt(vb(.040,.085,.25,0,-.022,z0+.12,MAT.w),.08));
-   g.add(vb(.044,.115,.025,0,-.032,z0+.25,MAT.b));
-  }else if(s.st==='p'){
-   g.add(tilt(vb(.040,.082,.24,0,-.020,z0+.12,MAT.b),.06));
-   g.add(vb(.044,.110,.025,0,-.030,z0+.24,MAT.g));
-  }else if(s.st==='c'){
-   g.add(vc(.014,.17,0,.005,z0+.085,MAT.m,12));
-   g.add(vb(.038,.095,.11,0,-.018,z0+.16,MAT.b));
-   g.add(vb(.042,.105,.020,0,-.022,z0+.22,MAT.g));
-  }else if(s.st==='f'){
-   g.add(vc(.006,.21,.016,.01,z0+.105,MAT.m,10));
-   g.add(vc(.006,.21,-.016,.01,z0+.105,MAT.m,10));
-   g.add(vb(.038,.085,.016,0,-.012,z0+.21,MAT.b));
-  }else if(s.st==='svd'){
-   g.add(vb(.038,.022,.25,0,.018,z0+.125,MAT.w));
-   g.add(vb(.038,.024,.25,0,-.055,z0+.125,MAT.w));
-   g.add(vb(.042,.105,.030,0,-.020,z0+.25,MAT.w));
-   g.add(vb(.046,.024,.10,0,.034,z0+.13,MAT.g));
-  }else if(s.st==='th'){
-   g.add(vb(.046,.085,.26,0,-.022,z0+.13,MAT.od));
-   g.add(vb(.030,.038,.06,0,-.018,z0+.05,MAT.b));
-   g.add(vb(.048,.022,.11,0,.034,z0+.14,MAT.b));
-   g.add(vb(.048,.115,.025,0,-.028,z0+.26,MAT.g));
-  }else if(s.st==='b50'){
-   g.add(vb(.056,.095,.27,0,-.018,z0+.135,MAT.b));
-   g.add(vb(.060,.125,.032,0,-.024,z0+.27,MAT.g));
-   g.add(vc(.010,.06,0,-.085,z0+.20,MAT.m,10));
-  }
-  if(s.gr){
-   g.add(tilt(vb(.032,.092,.040,0,-s.h/2-.042,s.gz,M(s.gm)),-.26));
-   g.add(vb(.012,.005,.045,0,-s.h/2-.028,s.gz-.035,MAT.b));
-  }
-  if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b));
-  if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h);
-  if(s.belt){
-   for(let b=0;b<5;b++)g.add(vb(.012,.008,.026,.042,.015-b*.011,s.mz-.015+b*.004,MAT.br));
-  }
-  if(s.carry){
-   g.add(vb(.014,.024,.09,0,yTop+.032,zf+.06,MAT.b));
-   g.add(vb(.008,.024,.012,0,yTop+.016,zf+.02,MAT.m));
-   g.add(vb(.008,.024,.012,0,yTop+.016,zf+.10,MAT.m));
-  }
-  addOptic(g,s.sg,yTop,z0,s.L,tz,s.sc);
-  if(s.bolt){
-   g.add(vb(.048,.010,.010,.038,.012,z0-s.L*.38,MAT.s));
-   const knob=new THREE.Mesh(new THREE.SphereGeometry(.013,10,10),MAT.b);
-   knob.position.set(.064,.012,z0-s.L*.38);g.add(knob);
-  }
-  let t2=tz;
-  if(s.mb==='barrett'){
-   g.add(vb(.058,.044,.085,0,.014,t2-.042,MAT.b));
-   addVents(g,.030,.014,t2,0.08,2);addVents(g,-.030,.014,t2,0.08,2);
-   t2-=.085;
-  }else if(s.mb){
-   g.add(vc(.018,.048,0,.014,t2-.024,MAT.b,12));
-   addVents(g,.017,.014,t2,.044,2);addVents(g,-.017,.014,t2,.044,2);
-   t2-=.048;
-  }
-  if(s.bp){
-   [-1,1].forEach(k=>{
-    const l=vc(.006,.14,k*.042,-.068,tz+.12,MAT.b,10);
-    l.rotation.z=k*.38;l.rotation.x=.12;g.add(l);
-   });
-  }
-  tip=t2;
  }
  g.userData.tip=tip;fl.position.set(0,.01,tip);g.add(fl);return g;
 }
+
 function setW(i){cur=WS[i];rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,.01,mg.userData.tip);mg.add(fl);
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true;
@@ -803,7 +882,6 @@ function getSpread(w){
  const isSniper=w.cls==='sniper'||!!w.sn;
  if(!scoped)return w.sp+bloom;
  if(isSniper)return(w.sp+adsBloom)*.035;
- // In ADS: slow, paced shots stay tight (down to ~0.18x base spread), rapid tapping/auto expands the circle up to ~1.25x
  const baseAds=w.sp*.22;
  return baseAds+adsBloom;
 }
@@ -815,7 +893,6 @@ function fire(){
  const sp=getSpread(w);shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};
  if(w.rpg)launch(sp);else for(let i=0;i<w.pel;i++)pellet(sp);
  bloom=Math.min(bloom+w.bl,w.mb);
- // ADS dynamic bloom: grows per shot (larger jump for high-recoil weapons), decays quickly when pacing shots
  const adsKick=(w.bl*1.65+w.rc*.0028);
  adsBloom=Math.min(adsBloom+adsKick,w.sp*1.15+w.mb*.35);
  let any=false;
@@ -866,7 +943,6 @@ let last=performance.now(),hudT=0,gSm=4;
 function loop(n){
  const dt=Math.min(50,n-last);last=n;
  bloom=Math.max(0,bloom-dt*.00003);
- // ADS bloom recovers smoothly when pausing between shots (~0.45s full reset)
  adsBloom=Math.max(0,adsBloom-dt*.000065);
  kick*=Math.exp(-dt*.008);vmk*=Math.exp(-dt*.015);TGS.forEach(t=>t.sway*=Math.exp(-dt*.004));
  rockets=rockets.filter(r=>{const st=60*dt/1000;RC.set(r.m.position,r.d);RC.far=st;const h=RC.intersectObjects(rayList(),false)[0];RC.far=Infinity;
@@ -879,9 +955,7 @@ function loop(n){
  if(rel&&n-rel.t0>=rel.dur)finishReload();
  if(firing&&cur.auto)fire();
  if(!rel&&cur.inMag===0&&n>nextShot+250)startReload();
- // target
  TGS.forEach(t=>{if(t.alive){t.G.rotation.z=Math.sin(n/55)*t.sway}else{t.acc=(t.acc||0)+dt;let c=0;while(t.acc>=16.7&&c++<4){t.rag.step();t.acc-=16.7}t.rag.apply()}});
- // camera
  const t=n/1000,sw=cur.sn?(scoped?.0012:.004):(scoped?.0004:.0015);
  cam.rotation.y=yaw+Math.sin(t*1.3)*sw;cam.rotation.x=pitch+kick*.012+Math.cos(t*1.7)*sw;
  const tf=scoped?(cur.fov||60):70;
@@ -892,7 +966,6 @@ function loop(n){
  E('scope').classList.toggle('on',so);
  E('cross').classList.toggle('ads',scoped&&!so);
  VM.visible=!so;
- // viewmodel
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;
  let dip=0;if(rel){const p=Math.min(1,(n-rel.t0)/rel.dur);dip=Math.sin(p*Math.PI)*(rel.shell?.4:1)}
  ap+=((scoped?1:0)-ap)*Math.min(1,dt*.012);
@@ -902,7 +975,6 @@ function loop(n){
  VM.position.set(vx,vy,vz);
  VM.rotation.set(vmk*.1+dip*.7,0,dip*.25);
  fl.visible=flash>0;flash-=dt;
- // UI: compact hipfire crosshair + dynamic ADS circle tied directly to getSpread(cur)
  const spNow=getSpread(cur);
  const pxRad=(spNow/(cam.fov*Math.PI/360))*V.clientHeight/2;
  const gap=scoped
