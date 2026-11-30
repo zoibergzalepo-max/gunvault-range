@@ -151,6 +151,19 @@ const CAT=[["Макаров ПМ", "СССР", "pistol", "common", 22, 300, 8], 
 const TPL={pistol:TPL0[0],rifle:TPL0[1],shotgun:TPL0[2],sniper:TPL0[3],lmg:TPL0[4],launcher:TPL0[5]};
 TPL.smg=Object.assign({},TPL0[1],{sp:.018,bl:.005,mb:.05,rel:1900,rc:.6,dmg:20});
 const CLSI={pistol:0,rifle:1,shotgun:2,sniper:3,lmg:4,launcher:5,smg:1},NMAG={pistol:5,smg:4,rifle:4,sniper:4,lmg:2,launcher:5};
+
+// Индивидуальная посадка viewmodel для каждого класса оружия:
+// x, y, z — базовая позиция; ax, ay — сдвиг при прицеливании; sc — масштаб модели
+const VM_CLASS={
+ pistol:  {x:.16, y:-.055, z:-.46, ax:-.11, ay:.045, sc:1.05},
+ smg:     {x:.15, y:-.065, z:-.52, ax:-.10, ay:.045, sc:.96},
+ rifle:   {x:.15, y:-.072, z:-.58, ax:-.10, ay:.048, sc:.90},
+ shotgun: {x:.15, y:-.072, z:-.58, ax:-.10, ay:.048, sc:.90},
+ sniper:  {x:.14, y:-.078, z:-.62, ax:-.09, ay:.050, sc:.82},
+ lmg:     {x:.16, y:-.082, z:-.64, ax:-.11, ay:.052, sc:.80},
+ launcher:{x:.17, y:-.085, z:-.52, ax:-.12, ay:.050, sc:.74},
+};
+
 function refill(w){w.inMag=w.mag;if(w.shell)w.reserve=w.res;else w.mags=Array(w.nm).fill(w.mag)}
 function buildW(i){const[n,co,cls,rar,dmg,rpm,mag]=CAT[i],t=TPL[cls];
  const w=Object.assign({},t,{n,ci:i,cls,rar,mag,nm:NMAG[cls],delay:Math.round(60000/rpm),auto:cls==='smg'||cls==='rifle'||cls==='lmg'});
@@ -166,9 +179,6 @@ function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c
 const wd=new THREE.MeshStandardMaterial({color:0x7a4a22,roughness:.7}),bk=new THREE.MeshStandardMaterial({color:0x17191c,roughness:.6}),mt=new THREE.MeshStandardMaterial({color:0x50545a,roughness:.35,metalness:.6}),tn=new THREE.MeshStandardMaterial({color:0x8c7b55,roughness:.6}),MM={w:wd,b:bk,m:mt,t:tn};
 function vc(r,l,x,y,z,c){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),c||mt);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
 function tilt(m,a){m.rotation.x=a;return m}
-// облик каждого оружия: L ресивер, B ствол, hl/ht/hm цевьё (b коробка, r круглое, q с планкой, p помпа),
-// st приклад (w дерево, p пластик, c телескопический, f проволочный), mg магазин (s прямой, c изогнутый, b короб),
-// sg прицел (p механический, h ручка, d планка+коллиматор, s оптика), gt газовая трубка, mb дульный тормоз, bp сошки
 const SPEC={
 'Макаров ПМ':{L:.16,h:.045,w:.03,gh:.075,gm:'b'},'ПММ':{L:.17,h:.045,w:.03,gh:.075,mx:.03},
 'Colt M1911':{L:.2,h:.045,w:.032,gh:.085,gm:'w'},'Glock 17':{L:.19,h:.05,w:.034,gh:.08,sm:'b',fm:'b'},
@@ -237,6 +247,7 @@ function model(w){const g=new THREE.Group(),S=SPEC[w.n]||{},M=k=>MM[k];let tip;
   tip=t2}
  fl.position.set(0,0,tip);g.add(fl);return g}
 function setW(i){cur=WS[i];rel=null;bloom=0;scoped=false;VM.clear();VM.add(model(cur));
+ const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));V.classList.toggle('sn',!!cur.sn)}
 const wb=E('wb');WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+w.n;b.onclick=()=>setW(i);wb.appendChild(b)});
 const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.className='part';d.id='p_'+k;d.innerHTML='<b>'+NM[k]+'</b> <span class="mut"></span><div class="bar hp"><i></i></div><div class="bar ar"><i></i></div>';pe.appendChild(d)}
@@ -349,9 +360,12 @@ function loop(n){
  cam.rotation.y=yaw+Math.sin(t*1.3)*sw;cam.rotation.x=pitch+kick*.012+Math.cos(t*1.7)*sw;
  const tf=scoped?cur.fov:70;cam.fov+=(tf-cam.fov)*Math.min(1,dt*.02);cam.updateProjectionMatrix();
  const so=scoped&&cur.sn&&cam.fov<40;E('scope').classList.toggle('on',so);VM.visible=!so;
- // viewmodel
+ // viewmodel (поправка под класс оружия)
+ const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;
  let dip=0;if(rel){const p=Math.min(1,(n-rel.t0)/rel.dur);dip=Math.sin(p*Math.PI)*(rel.shell?.4:1)}
- ap+=((scoped?1:0)-ap)*Math.min(1,dt*.012);VM.position.set(.15-.1*ap,-.1+.03*ap-dip*.2,-.55+vmk*.07);VM.rotation.set(vmk*.12+dip*.7,0,dip*.25);
+ ap+=((scoped?1:0)-ap)*Math.min(1,dt*.012);
+ VM.position.set(vcCfg.x+vcCfg.ax*ap,vcCfg.y+vcCfg.ay*ap-dip*.2,vcCfg.z+vmk*.07);
+ VM.rotation.set(vmk*.12+dip*.7,0,dip*.25);
  fl.visible=flash>0;flash-=dt;
  // UI
  const gap=Math.min(70,Math.max(4,((cur.sp+bloom)*(scoped?(cur.sn?.03:.35):1))/(cam.fov*Math.PI/360)*V.clientHeight/2));const gv=Math.round(gap);if(gv!==lastG){lastG=gv;E('cross').style.setProperty('--g',gv+'px')}
