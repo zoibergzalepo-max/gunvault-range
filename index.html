@@ -163,15 +163,80 @@ let cur=WS[0],rel=null,nextShot=0,bloom=0,kick=0,vmk=0,flash=0,scoped=false,firi
 const VM=new THREE.Group();cam.add(VM);const dk=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.5}),mm=new THREE.MeshBasicMaterial({color:0xffd24a});
 const fl=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mm);fl.visible=false;
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c||dk);m.position.set(x,y,z);return m}
-function model(i){const g=new THREE.Group();let tip=-.3;
- if(i===0){g.add(vb(.04,.055,.2,0,0,-.1),vb(.035,.09,.05,0,-.07,-.03));tip=-.22}
- else if(i===1){g.add(vb(.05,.07,.5,0,0,-.25),vb(.03,.12,.06,0,-.09,-.25),vb(.04,.08,.18,0,-.02,.05),vb(.035,.035,.18,0,.01,-.58));tip=-.68}
- else if(i===2){g.add(vb(.05,.05,.75,0,0,-.37),vb(.065,.05,.2,0,-.05,-.35),vb(.045,.08,.2,0,-.02,.1));tip=-.8}
- else if(i===3){g.add(vb(.04,.05,.9,0,0,-.45),vb(.04,.07,.25,0,-.02,.1),vb(.035,.035,.22,0,.06,-.35),vb(.02,.02,.3,0,0,-1.0));tip=-1.15}
- else if(i===4){g.add(vb(.06,.08,.55,0,0,-.27),vb(.1,.1,.12,-.07,-.08,-.2),vb(.04,.04,.4,0,.01,-.75),vb(.05,.08,.2,0,-.02,.1),vb(.015,.1,.015,.04,-.08,-.8),vb(.015,.1,.015,-.04,-.08,-.8));tip=-.98}
- else{g.add(vb(.07,.07,.95,0,-.03,-.4),vb(.12,.12,.22,0,-.03,-.95),vb(.04,.1,.05,0,-.1,-.1),vb(.04,.08,.2,0,-.05,.15));tip=-1.1}
+const wd=new THREE.MeshStandardMaterial({color:0x7a4a22,roughness:.7}),bk=new THREE.MeshStandardMaterial({color:0x17191c,roughness:.6}),mt=new THREE.MeshStandardMaterial({color:0x50545a,roughness:.35,metalness:.6}),tn=new THREE.MeshStandardMaterial({color:0x8c7b55,roughness:.6}),MM={w:wd,b:bk,m:mt,t:tn};
+function vc(r,l,x,y,z,c){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),c||mt);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
+function tilt(m,a){m.rotation.x=a;return m}
+// облик каждого оружия: L ресивер, B ствол, hl/ht/hm цевьё (b коробка, r круглое, q с планкой, p помпа),
+// st приклад (w дерево, p пластик, c телескопический, f проволочный), mg магазин (s прямой, c изогнутый, b короб),
+// sg прицел (p механический, h ручка, d планка+коллиматор, s оптика), gt газовая трубка, mb дульный тормоз, bp сошки
+const SPEC={
+'Макаров ПМ':{L:.16,h:.045,w:.03,gh:.075,gm:'b'},'ПММ':{L:.17,h:.045,w:.03,gh:.075,mx:.03},
+'Colt M1911':{L:.2,h:.045,w:.032,gh:.085,gm:'w'},'Glock 17':{L:.19,h:.05,w:.034,gh:.08,sm:'b',fm:'b'},
+'Glock 18':{L:.19,h:.05,w:.034,gh:.08,sm:'b',fm:'b',mx:.06},'Desert Eagle':{L:.24,h:.062,w:.045,gh:.09,br:.03},
+'M45A1':{L:.21,h:.046,w:.034,sm:'t',fm:'t'},'АПС Стечкин':{L:.22,h:.05,w:.03,gh:.09,fm:'b',gm:'w',st:1},
+'Uzi':{L:.28,h:.07,w:.055,B:.12,st:'f',mg:'s',ml:.2,mz:-.13,gr:0},'Micro Uzi':{L:.2,h:.07,w:.055,B:.08,st:0,mg:'s',ml:.15,mz:-.1,gr:0},
+'MP5':{L:.3,h:.06,w:.045,rc:'b',B:.2,hl:.2,ht:'r',st:'c',mg:'c',ml:.16,mz:-.18},
+'MP5SD':{L:.3,h:.06,w:.045,rc:'b',B:.3,hl:.3,ht:'r',st:'c',mg:'c',ml:.16,mz:-.18},
+'MP7':{L:.24,h:.06,rc:'b',B:.12,st:'c',ml:.13,mz:-.12,sg:'d'},
+'АК-47':{L:.36,w:.045,B:.34,hl:.22,hm:'w',st:'w',mg:'c',ml:.17,mc:'m',gm:'w',gt:1},
+'АК-103':{L:.36,w:.045,B:.34,hl:.22,st:'p',mg:'c',ml:.17,gt:1,mb:1},
+'АК-12':{L:.38,w:.045,rc:'b',B:.34,hl:.22,st:'c',mg:'c',ml:.17,gt:1,mb:1,sg:'d'},
+'M4A1':{L:.34,h:.065,rc:'b',B:.3,hl:.2,ht:'r',st:'c',ml:.13,sg:'h'},
+'HK416':{L:.34,h:.065,rc:'b',B:.32,hl:.26,ht:'q',st:'c',ml:.13,sg:'d'},
+'HK417':{L:.4,h:.07,rc:'b',B:.4,hl:.3,ht:'q',st:'c',ml:.15,sg:'d'},
+'FN FAL':{L:.42,B:.38,hl:.2,hm:'w',st:'w',ml:.13,mc:'m',gm:'w',sg:'h'},
+'FN SCAR-H':{L:.4,h:.075,rc:'t',B:.34,hl:.26,ht:'q',hm:'t',st:'c',ml:.14,sg:'d',mb:1},
+'Steyr AUG':{z0:.2,L:.55,h:.075,rc:'b',B:.2,st:0,ml:.13,mz:.02,gz:-.12,sg:'s',sc:.2},
+'Steyr AUG A3':{z0:.2,L:.55,h:.075,rc:'b',B:.24,st:0,ml:.13,mz:.02,gz:-.12,sg:'s',sc:.22,mb:1},
+'Remington 870':{L:.3,h:.06,B:.4,hl:.26,ht:'p',hm:'w',st:'w',mg:0,gr:0},
+'Remington 870 Tactical':{L:.3,h:.06,B:.4,hl:.26,ht:'p',st:'p',mg:0,gr:0},
+'SPAS-12':{L:.34,h:.065,rc:'b',B:.36,hl:.24,ht:'p',st:'f',mg:0},
+'Benelli M4':{L:.3,h:.065,rc:'b',B:.36,hl:.24,ht:'p',st:'p',mg:0},
+'Мосин-Нагана':{L:.45,h:.06,B:.55,hl:.5,hm:'w',st:'w',mg:0,gr:0,bolt:1},
+'СВТ-40':{L:.4,h:.06,B:.5,hl:.4,hm:'w',st:'w',ml:.1,mc:'m',mz:-.2,gr:0},
+'СВД Драгунова':{L:.4,h:.065,B:.5,hl:.25,hm:'w',st:'w',ml:.11,mc:'m',sg:'s',sc:.2,mb:1},
+'AWM':{L:.45,h:.07,rc:'b',B:.55,hl:.35,st:'p',ml:.08,sg:'s',sc:.3,bolt:1,mb:1,bp:1},
+'Barrett M82':{L:.55,h:.09,w:.06,rc:'b',B:.55,br:.022,st:'p',ml:.07,sg:'s',sc:.35,mb:1,bp:1},
+'ПКМ':{L:.5,h:.09,w:.055,B:.35,st:'w',mg:'b',mc:'m',gm:'w',bp:1},
+'M249':{L:.5,h:.09,rc:'b',B:.38,hl:.2,ht:'r',st:'p',mg:'b',sg:'d',bp:1},
+'ПКП Печенег':{L:.5,h:.09,B:.4,hl:.35,ht:'r',st:'w',mg:'b',mc:'m',bp:1}};
+function mgz(g,t,ml,z,c,h){const y=-h/2;
+ if(t==='s')g.add(vb(.03,ml,.06,0,y-ml/2,z,c));
+ else if(t==='c')g.add(tilt(vb(.03,ml*.6,.055,0,y-ml*.3,z-ml*.04,c),.12),tilt(vb(.03,ml*.5,.055,0,y-ml*.8,z-ml*.2,c),.5));
+ else if(t==='b')g.add(vb(.08,.1,.14,0,y-.05,z,c))}
+function model(w){const g=new THREE.Group(),S=SPEC[w.n]||{},M=k=>MM[k];let tip;
+ if(w.cls==='launcher'){
+  g.add(vc(.035,.9,0,0,-.38,mt),vc(.05,.1,0,0,-.2,wd),vb(.035,.1,.04,0,-.09,-.1,wd),vb(.01,.05,.01,.045,.045,-.3,mt));
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.004,.065,.24,12),new THREE.MeshStandardMaterial({color:0x4b5d3a}));c.rotation.x=-Math.PI/2;c.position.z=-1.0;g.add(c);tip=-1.12}
+ else if(w.cls==='pistol'){
+  const p=Object.assign({L:.18,h:.048,w:.032,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0},S);
+  g.add(vb(p.w,p.h,p.L,0,0,-p.L/2,M(p.sm)),vb(p.w*.9,.03,p.L*.8,0,-p.h/2-.012,-p.L*.4,M(p.fm)),vb(.012,.03,.05,0,-p.h/2-.03,-p.L*.45,M(p.fm)),tilt(vb(p.w*.9,p.gh,.045,0,-p.h/2-p.gh/2,0,M(p.gm)),-.18));
+  if(p.mx)g.add(vb(p.w*.8,p.mx,.04,0,-p.h/2-p.gh-p.mx/2,.015,bk));
+  if(p.br)g.add(vc(.013,p.br,0,0,-p.L-p.br/2,mt));
+  if(p.st)g.add(vb(.03,.07,.22,0,-.01,.12,wd));
+  tip=-p.L-p.br-.01}
+ else{
+  const s=Object.assign({L:.38,h:.07,w:.05,rc:'m',B:.3,br:.014,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.2,gr:1,gm:'b',gz:-.12,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0},S),z0=s.z0,zf=z0-s.L,tz=zf-s.B;
+  g.add(vb(s.w,s.h,s.L,0,0,z0-s.L/2,M(s.rc)),vc(s.br,s.B,0,.012,zf-s.B/2,mt));
+  if(s.hl){if(s.ht==='p')g.add(vc(.014,s.B*.85,0,-.03,zf-s.B*.42,mt),vb(.052,.05,s.hl,0,-.03,zf-s.B*.55,M(s.hm)));
+   else{g.add(s.ht==='r'?vc(.03,s.hl,0,-.006,zf-s.hl/2,M(s.hm)):vb(.056,.056,s.hl,0,-.006,zf-s.hl/2,M(s.hm)));if(s.ht==='q')g.add(vb(.018,.012,s.hl,0,.034,zf-s.hl/2,mt))}}
+  if(s.gt)g.add(vc(.011,s.hl+.06,0,.04,zf-(s.hl+.06)/2,mt));
+  if(s.st==='w')g.add(vb(.042,.1,.26,0,-.015,z0+.13,wd),vb(.044,.12,.03,0,-.02,z0+.27,wd));
+  else if(s.st==='p')g.add(vb(.042,.09,.24,0,-.015,z0+.12,bk),vb(.044,.11,.03,0,-.02,z0+.25,bk));
+  else if(s.st==='c')g.add(vb(.034,.05,.16,0,0,z0+.08,bk),vb(.044,.1,.03,0,-.02,z0+.18,bk));
+  else if(s.st==='f')g.add(vc(.007,.2,0,0,z0+.1,mt),vb(.03,.08,.015,0,-.01,z0+.2,mt));
+  if(s.gr)g.add(tilt(vb(.032,.09,.04,0,-s.h/2-.04,s.gz,M(s.gm)),-.25));
+  if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h);
+  if(s.sg==='p')g.add(vb(.01,.03,.01,0,.045,tz+.04,mt),vb(.02,.012,.03,0,s.h/2+.006,zf+.04,mt));
+  else if(s.sg==='h')g.add(vb(.012,.03,s.L*.7,0,s.h/2+.025,z0-s.L*.45,mt),vb(.01,.04,.01,0,.045,tz+.05,mt));
+  else if(s.sg==='d')g.add(vb(.02,.012,s.L*.95,0,s.h/2+.006,z0-s.L/2,mt),vb(.03,.035,.04,0,s.h/2+.03,z0-s.L*.45,bk));
+  else if(s.sg==='s'){const sl=s.sc||.2,zc=z0-s.L*.45;g.add(vc(.022,sl,0,s.h/2+.04,zc,bk),vc(.03,.05,0,s.h/2+.04,zc-sl/2,bk),vb(.012,.03,.012,0,s.h/2+.015,z0-s.L*.3,mt),vb(.012,.03,.012,0,s.h/2+.015,z0-s.L*.6,mt))}
+  if(s.bolt)g.add(vb(.05,.012,.012,.04,.01,z0-s.L*.4,mt),vb(.02,.02,.02,.075,.01,z0-s.L*.4,bk));
+  let t2=tz;if(s.mb){g.add(vb(.03,.03,.045,0,.012,t2-.022,mt));t2-=.045}
+  if(s.bp)[-1,1].forEach(k=>{const l=vb(.01,.1,.01,k*.035,-.06,tz+.14,mt);l.rotation.z=k*.35;g.add(l)});
+  tip=t2}
  fl.position.set(0,0,tip);g.add(fl);return g}
-function setW(i){cur=WS[i];rel=null;bloom=0;scoped=false;VM.clear();VM.add(model(CLSI[cur.cls]));
+function setW(i){cur=WS[i];rel=null;bloom=0;scoped=false;VM.clear();VM.add(model(cur));
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));V.classList.toggle('sn',!!cur.sn)}
 const wb=E('wb');WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+w.n;b.onclick=()=>setW(i);wb.appendChild(b)});
 const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.className='part';d.id='p_'+k;d.innerHTML='<b>'+NM[k]+'</b> <span class="mut"></span><div class="bar hp"><i></i></div><div class="bar ar"><i></i></div>';pe.appendChild(d)}
