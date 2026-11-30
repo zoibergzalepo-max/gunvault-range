@@ -18,7 +18,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #cross .l{left:calc(-6px - var(--g))}#cross .r{left:var(--g)}#cross .t{top:calc(-6px - var(--g))}#cross .b{top:var(--g)}
 #cross.hit span{background:#ef4444}
 #cross.ads span{display:none}
-#cross.ads:before{content:"";position:absolute;width:calc(var(--g)*2);height:calc(var(--g)*2);left:calc(var(--g)*-1);top:calc(var(--g)*-1);border:1.5px solid rgba(255,255,255,.78);box-shadow:0 0 3px rgba(0,0,0,.6);border-radius:50%;transition:width .06s linear,height .06s linear,left .06s linear,top .06s linear}
+#cross.ads:before{content:"";position:absolute;width:calc(var(--g)*2);height:calc(var(--g)*2);left:calc(var(--g)*-1);top:calc(var(--g)*-1);border:1.5px solid rgba(255,255,255,.78);box-shadow:0 0 3px rgba(0,0,0,.6);border-radius:50%}
 #cross.ads.hit:before{border-color:#ef4444}
 #scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 0,transparent 36%,#000 37%)}
 #scope:before,#scope:after{content:"";position:absolute;background:#000;left:50%;top:50%}
@@ -84,7 +84,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 <script>
 const E=id=>document.getElementById(id),V=E('view'),cv=E('c');
 const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)V.classList.add('coarse');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));R.shadowMap.enabled=true;
 const S=new THREE.Scene();S.background=new THREE.Color(0x9fb4c6);S.fog=new THREE.Fog(0x9fb4c6,20,70);
 const cam=new THREE.PerspectiveCamera(70,1.6,.08,100);cam.position.set(0,1.65,0);cam.rotation.order='YXZ';S.add(cam);
 S.add(new THREE.HemisphereLight(0xffffff,0x667788,.95));
@@ -338,11 +338,11 @@ function playWeaponShot(w){
   }
  }catch(e){}
 }
+const SNDC={};
 function snd(d,f,v){
  try{
   ensureAudio();
-  const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
-  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  let b=SNDC[d];if(!b){const n=ac.sampleRate*d|0,a=(b=ac.createBuffer(1,n,ac.sampleRate)).getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);SNDC[d]=b}
   const s=ac.createBufferSource();s.buffer=b;
   const fl=ac.createBiquadFilter();fl.frequency.value=f;
   const g=ac.createGain();g.gain.value=v;
@@ -749,9 +749,9 @@ function model(w){
   }
   tip=t2;
  }
- fl.position.set(0,.01,tip);g.add(fl);return g;
+ g.userData.tip=tip;fl.position.set(0,.01,tip);g.add(fl);return g;
 }
-function setW(i){cur=WS[i];rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;VM.clear();VM.add(model(cur));
+function setW(i){cur=WS[i];rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,.01,mg.userData.tip);mg.add(fl);
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true;
  const inf=E('info');if(inf)inf.textContent='ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), 1–'+WS.length+' — оружие, R — перезарядка, Пробел — респаун. Телефон: двигайте пальцем по сцене, чтобы целиться, кнопки «ОГОНЬ» и «Прицел». Мишени: центральная в 14 м, слева и справа по 5 м. Без прицеливания разброс велик и растёт при стрельбе. Голова и сердце смертельны (для дробовика нужно 2 дробины).'}
@@ -763,19 +763,21 @@ E('d_near').onclick=()=>applyTargetZ(targetZ+1.5);
 E('d_far').onclick=()=>applyTargetZ(targetZ-1.5);
 
 // Shooting
+let RAYL=null;const rayList=()=>RAYL||(RAYL=[...TGS.flatMap(t=>t.ALL),...ENV]);
+function addMark(m){marks.push(m);if(marks.length>200){const x=marks.shift();x.parent&&x.parent.remove(x)}}
 const RC=new THREE.Raycaster();let shotCrit,critPart,agg,aggPt,armorGone,shotTg;
 function popup(txt,pt,col,big){const v=pt.clone().project(cam);if(v.z>1)return;const d=document.createElement('div');d.className='f'+(big?' big':'');d.textContent=txt;d.style.color=col;d.style.left=(v.x*.5+.5)*100+'%';d.style.top=(-v.y*.5+.5)*100+'%';d.onanimationend=()=>d.remove();E('fl').appendChild(d)}
 function pellet(sp){
  const d=new THREE.Vector3();cam.getWorldDirection(d);const r=new THREE.Vector3().crossVectors(d,cam.up).normalize(),u=new THREE.Vector3().crossVectors(r,d).normalize();
  const a=Math.random()*6.283,rad=Math.sqrt(Math.random())*sp;d.addScaledVector(r,Math.cos(a)*rad).addScaledVector(u,Math.sin(a)*rad).normalize();
- RC.set(cam.position,d);const h=RC.intersectObjects([...TGS.flatMap(t=>t.ALL),...ENV],false)[0];if(!h)return;
+ RC.set(cam.position,d);const h=RC.intersectObjects(rayList(),false)[0];if(!h)return;
  const o=h.object,part=o.userData.part;
- if(!part){const n=h.face.normal.clone().transformDirection(o.matrixWorld),m=new THREE.Mesh(DG,DM);m.position.copy(h.point).addScaledVector(n,.01);m.lookAt(h.point.clone().add(n));S.add(m);marks.push(m);if(marks.length>150){const x=marks.shift();x.parent&&x.parent.remove(x)}return}
- const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);marks.push(b);tg.rag.poke(h.point,d,impPow*1.35);return}
+ if(!part){const n=h.face.normal.clone().transformDirection(o.matrixWorld),m=new THREE.Mesh(DG,DM);m.position.copy(h.point).addScaledVector(n,.01);m.lookAt(h.point.clone().add(n));S.add(m);addMark(m);return}
+ const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);addMark(b);tg.rag.poke(h.point,d,impPow*1.35);return}
  const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;let real=w.dmg;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
  if(p.armor>0){real*=1-p.mit*(1-w.pen);p.armor=Math.max(0,p.armor-w.dmg*.6);if(p.armor===0)armorGone[part]=1}
  real=Math.round(real);p.hp=Math.max(0,p.hp-real);
- const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);marks.push(b);
+ const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);addMark(b);
  if(part==='heart'||part==='head'){shotCrit++;if(critPart!=='heart')critPart=part}
  agg[part]=(agg[part]||0)+real;aggPt[part]=h.point.clone();
 }
@@ -860,14 +862,14 @@ let lastHud='',lastG=-1,lastCD='';function hud(){const hk=JSON.stringify([cur.n,
  E('mg').innerHTML=cur.shell?'<span>'+cur.reserve+' шт.</span>':(cur.mags.length?cur.mags.map(m=>'<span>'+m+'</span>').join(''):'<span>нет</span>');
  const Tc=TGS[act].T;E('tt').textContent='Состояние цели '+(act+1)+(TGS[act].alive?'':' — уничтожена')+' (последней из поражённых)';for(const k in Tc){const p=Tc[k],d=E('p_'+k);d.classList.toggle('dead',p.hp<=0);d.querySelector('span').textContent=p.hp<=0?'выведена из строя':Math.ceil(p.hp)+'/'+p.max+(p.armor>0?' · 🛡'+Math.ceil(p.armor):'');d.querySelector('.hp i').style.width=p.hp/p.max*100+'%';d.querySelector('.ar i').style.width=p.armor/p.amax*100+'%'}
 }
-let last=performance.now();
+let last=performance.now(),hudT=0,gSm=4;
 function loop(n){
  const dt=Math.min(50,n-last);last=n;
  bloom=Math.max(0,bloom-dt*.00003);
  // ADS bloom recovers smoothly when pausing between shots (~0.45s full reset)
  adsBloom=Math.max(0,adsBloom-dt*.000065);
  kick*=Math.exp(-dt*.008);vmk*=Math.exp(-dt*.015);TGS.forEach(t=>t.sway*=Math.exp(-dt*.004));
- rockets=rockets.filter(r=>{const st=60*dt/1000;RC.set(r.m.position,r.d);RC.far=st;const h=RC.intersectObjects([...TGS.flatMap(t=>t.ALL),...ENV],false)[0];RC.far=Infinity;
+ rockets=rockets.filter(r=>{const st=60*dt/1000;RC.set(r.m.position,r.d);RC.far=st;const h=RC.intersectObjects(rayList(),false)[0];RC.far=Infinity;
   if(h){explode(h.point,h);S.remove(r.m);return false}r.m.position.addScaledVector(r.d,st);r.life-=dt;
   if(r.life<=0||r.m.position.y<0){explode(r.m.position.clone());S.remove(r.m);return false}return true});
  fx=fx.filter(f=>{f.t+=dt;const k=f.t/(f.dur||450);f.m.scale.setScalar((f.s0||.3)+k*(f.g||3.2));f.m.material.opacity=Math.max(0,(f.o||.9)*(1-k));if(f.up)f.m.position.y+=f.up*dt/1000;if(k>=1){S.remove(f.m);return false}return true});
@@ -906,14 +908,14 @@ function loop(n){
  const gap=scoped
   ? Math.min(48,Math.max(4,pxRad*1.35))
   : Math.min(44,Math.max(3,pxRad*0.62));
- const gv=Math.round(gap);if(gv!==lastG){lastG=gv;E('cross').style.setProperty('--g',gv+'px')}
+ gSm+=(gap-gSm)*Math.min(1,dt*.03);const gv=Math.round(gSm);if(gv!==lastG){lastG=gv;E('cross').style.setProperty('--g',gv+'px')}
  const cd=so?'none':'block';if(cd!==lastCD){lastCD=cd;E('cross').style.display=cd}
  const rb=E('rbar');if(rel){rb.style.display='block';rb.querySelector('i').style.width=Math.min(100,(n-rel.t0)/rel.dur*100)+'%';rb.querySelector('span').textContent=rel.shell?'Заряжаем патрон…':'Смена магазина…'}else rb.style.display='none';
- hud();R.render(S,cam);requestAnimationFrame(loop)}
+ if(n-hudT>90){hudT=n;hud()}R.render(S,cam);requestAnimationFrame(loop)}
 let R_={on:false,end:0,score:0,per:{}};const OV=E('ov'),RH=E('rh');
 function addScore(k,d){if(!R_.on)return;const p=Math.round(d)+((k==='head'||k==='heart')?30:0);R_.score+=p;R_.per[cur.ci]=(R_.per[cur.ci]||0)+p}
-function onKill(tg){if(!R_.on)return;R_.score+=150;R_.per[cur.ci]=(R_.per[cur.ci]||0)+150}
-function resetT(t){t.T={};for(const k in BASE)t.T[k]={...BASE[k],max:BASE[k].hp,amax:BASE[k].armor};t.alive=true;t.deadT=0;t.sway=0;t.G.rotation.set(0,0,0);t.G.position.y=0;t.acc=0;t.rag.reset();refresh(t)}
+function onKill(tg){if(!R_.on)return;R_.score+=150;R_.per[cur.ci]=(R_.per[cur.ci]||0)+150;setTimeout(()=>{if(R_.on&&!tg.alive)resetT(tg)},1800)}
+function resetT(t){initTargetStats(t);t.alive=true;t.deadT=0;t.sway=0;t.G.rotation.set(0,0,0);t.G.position.set(t.bx,0,t.dz+(targetZ+14));t.acc=0;t.rag.reset();refresh(t)}
 function ovShow(h){OV.innerHTML=h;OV.style.display='flex'}
 function showStart(){
  if(EMPTY){ovShow('<h2>Коллекция пуста</h2><div>Открой ящик в боте GunVault и возвращайся на полигон.</div>');return}
