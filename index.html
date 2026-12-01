@@ -902,7 +902,7 @@ const SPEC={
  'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.095,gr:0,fg:1,sg:'d',tg:-0.12},
  'АК-47':                {L:.36,h:.064,w:.044,rc:'m',B:.42,hl:.22,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mw:.068,mxw:.030,mc:'m',gm:'bak',gt:1,mb:1,ak:1,akCover:'classic',gz:-.052,mz:-.190},
  'АК-103':               {L:.36,h:.064,w:.044,rc:'b',B:.42,hl:.22,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mw:.068,mxw:.030,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.052,mz:-.190},
- 'АК-12':                {L:.38,h:.066,w:.044,rc:'b',B:.42,hl:.23,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.064,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.052,mz:-.190},
+ 'АК-12':                {L:.38,h:.068,w:.046,rc:'b',B:.42,hl:.24,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.064,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.052,mz:-.190},
  'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'m4carry',mb:1,u:'m4',gz:-.055,mz:-.185},
  'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.055,mz:-.185},
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
@@ -1128,6 +1128,8 @@ function model(w){
   const s=Object.assign({L:.38,h:.068,w:.048,rc:'m',B:.3,br:.013,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.215,gr:1,gm:'b',gz:-.082,fg:0,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0,ak:0,tube:0,heat:0,belt:0,carry:0},S);
   const z0=s.z0,zf=z0-s.L,tz=zf-s.B,yTop=s.h/2;
   g.add(vb(s.w,s.h*.54,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
+  const barrelY = s.ak ? -0.006 : 0.014;
+
   if(s.ak){
    if(s.akCover==='classic'){
     g.add(vb(s.w*.92,s.h*.14,s.L*.90,0,yTop-.001,z0-s.L*.46,M(s.rc)));
@@ -1137,9 +1139,8 @@ function model(w){
     g.add(vb(.022,.020,.042,0,yTop+.006,zf+.018,MAT.m));
     g.add(vb(.016,.006,.036,0,yTop+.017,zf+.016,MAT.b));
    }else{
-    g.add(vb(s.w*.94,s.h*.16,s.L*.94,0,yTop+.001,z0-s.L*.47,M(s.rc)));
-    addRail(g,yTop+.011,z0-s.L*.02,s.L*.90);
-    
+    g.add(vb(s.w*.96,s.h*.18,s.L*.96,0,yTop-.001,z0-s.L*.48,M(s.rc)));
+    addRail(g,yTop+.010,z0-s.L*.01,s.L*.99);
    }
   }
   const lowL=s.ak?s.L:s.L*.86, lowZ=s.ak?(z0-s.L/2):(z0-s.L*.46);
@@ -1147,33 +1148,49 @@ function model(w){
   g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
   if(s.ak){
    g.add(vb(.009,.018,.038,s.w*.48,yTop-.006,z0-s.L*.34,MAT.s));
-   const gbZ=zf-s.hl-.022;
-   g.add(vb(.022,.034,.024,0,.022,gbZ,MAT.m));
-   g.add(vc(.013,.028,0,.028,gbZ+.004,MAT.b,12));
+   const gbZ=zf-s.hl-.018;
+   g.add(vb(.022,.042,.026,0,.008,gbZ,MAT.m));
+   g.add(vc(.012,.032,0,.022,gbZ+.006,MAT.b,12));
+   g.add(vc(.011,.028,0,barrelY,gbZ,MAT.b,12));
    const fsZ=tz+.030;
-   g.add(vb(.018,.032,.024,0,.022,fsZ,MAT.m));
-   g.add(vb(.020,.018,.014,0,.042,fsZ,MAT.b));
-   g.add(vb(.004,.016,.014,-.008,.044,fsZ,MAT.m));
-   g.add(vb(.004,.016,.014,.008,.044,fsZ,MAT.m));
-   g.add(vb(.003,.012,.003,0,.043,fsZ,MAT.b));
+   g.add(vc(.011,.026,0,barrelY,fsZ,MAT.m,12));
+   g.add(vb(.014,.044,.020,0,.016,fsZ,MAT.m));
+   g.add(vb(.020,.016,.014,0,.040,fsZ,MAT.b));
+   g.add(vb(.004,.016,.014,-.008,.043,fsZ,MAT.m));
+   g.add(vb(.004,.016,.014,.008,.043,fsZ,MAT.m));
+   g.add(vb(.003,.012,.003,0,.042,fsZ,MAT.b));
   }
-  g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
+  g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,MAT.m,14));
+  if(s.ak){
+   g.add(vc(s.br*1.22,s.hl+.02,0,barrelY,zf-(s.hl+.02)/2,MAT.b,14));
+   g.add(vc(s.br*1.15,.018,0,barrelY,tz+.055,MAT.b,14));
+  }
   if(s.tube)g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
   if(s.hl&&s.u!=='awm'){
    if(s.st==='svd')svdFore(g,s,zf);
    else if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
    else if(s.ht==='ak'){
-    g.add(vb(.048,.036,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
-    g.add(vb(.044,.030,s.hl*.98,0,.028,zf-s.hl*.49,M(s.hm)));
-    g.add(vb(.052,.058,.016,0,.004,zf-s.hl,MAT.m));
+    g.add(vb(.048,.034,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
+    g.add(vc(.022,s.hl*.96,0,-.010,zf-s.hl/2,M(s.hm),14));
+    g.add(vc(.016,s.hl*.94,0,.022,zf-s.hl*.49,M(s.hm),14));
+    g.add(vb(.034,.018,s.hl*.94,0,.018,zf-s.hl*.49,M(s.hm)));
+    g.add(vb(.050,.056,.014,0,.004,zf-s.hl,MAT.m));
+    g.add(vb(.050,.058,.010,0,.004,zf-.005,MAT.m));
    }else{
-    const hgH=s.ak?.064:.054, hgY=s.ak?.002:-.004;
-    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(.054,hgH,s.hl,0,hgY,zf-s.hl/2,M(s.hm)));
+    const hgW = s.ak ? s.w : .054;
+    const hgH = s.ak ? s.h : .054;
+    const hgY = s.ak ? 0 : -.004;
+    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(hgW,hgH,s.hl,0,hgY,zf-s.hl/2,M(s.hm)));
     if(s.ht==='q'){
-     if(s.akRail){addRail(g,.034,zf,s.hl);addRail(g,-.032,zf,s.hl*.85)}
-     else {g.add(vb(.008,.018,s.hl*.88,s.w*.52,0,zf-s.hl*.44,MAT.b));g.add(vb(.008,.018,s.hl*.82,-s.w*.52,0,zf-s.hl*.41,MAT.b))}
-     addVents(g,s.w*.55,0,zf,s.hl,5);
-     addVents(g,-s.w*.55,0,zf,s.hl,5);
+     if(s.akRail){
+      addRail(g,yTop+.010,zf,s.hl);
+      addRail(g,-yTop-.004,zf-.006,s.hl*.88);
+     }else{
+      g.add(vb(.008,.018,s.hl*.88,s.w*.52,0,zf-s.hl*.44,MAT.b));
+      g.add(vb(.008,.018,s.hl*.82,-s.w*.52,0,zf-s.hl*.41,MAT.b));
+     }
+     addVents(g,hgW*.51,0,zf,s.hl,5);
+     addVents(g,-hgW*.51,0,zf,s.hl,5);
     }else if(s.ht==='t'){
      addVents(g,s.w*.52,.005,zf,s.hl*.8,4);
      addVents(g,-s.w*.52,.005,zf,s.hl*.8,4);
@@ -1185,8 +1202,12 @@ function model(w){
    addVents(g,0,.024,zf-.02,s.hl*.76,5);
   }
   if(s.gt){
-   const gtY=s.ak?.028:.038, gtL=s.ak?(s.hl+.065):(s.hl+.05);
-   g.add(vc(.010,gtL,0,gtY,zf-gtL/2,MAT.m,12));
+   const gtY=s.ak?.022:.038, gtL=s.ak?(s.hl+.022):(s.hl+.05);
+   g.add(vc(.0095,gtL,0,gtY,zf-gtL/2,MAT.s,12));
+   if(s.ak){
+    g.add(vc(.0115,gtL*.85,0,gtY,zf-gtL*.48,MAT.m,12));
+    g.add(vc(.0135,.018,0,gtY,zf-.010,MAT.b,12));
+   }
   }
 
   if(s.st==='mosinw'){
@@ -1313,8 +1334,8 @@ function model(w){
   }else if(s.mb==='fal'){
    g.add(vc(.016,.075,0,.014,t2-.037,MAT.b,12));addVents(g,.016,.014,t2,.07,3);addVents(g,-.016,.014,t2,.07,3);t2-=.075;
   }else if(s.mb){
-   g.add(vc(.018,.048,0,.014,t2-.024,MAT.b,12));
-   addVents(g,.017,.014,t2,.044,2);addVents(g,-.017,.014,t2,.044,2);
+   g.add(vc(.018,.048,0,barrelY,t2-.024,MAT.b,12));
+   addVents(g,.017,barrelY,t2,.044,2);addVents(g,-.017,barrelY,t2,.044,2);
    t2-=.048;
   }
   if(s.bp){
@@ -1326,8 +1347,9 @@ function model(w){
    });
   }
   tip=t2;
+  g.userData.flY=barrelY;
  }
- g.userData.tip=tip;fl.position.set(0,.01,tip);g.add(fl);return g;
+ g.userData.tip=tip;fl.position.set(0,g.userData.flY!==undefined?g.userData.flY:.01,tip);g.add(fl);return g;
 }
 function toggleInspect(force){
  inspect=force!==undefined?force:!inspect;
@@ -1341,7 +1363,7 @@ function toggleInspect(force){
 }
 function updWT(){const o=E('wb').dataset.o==='1';E('wt').textContent='🔫 Оружие: '+cur.n+' ('+(WS.indexOf(cur)+1)+'/'+WS.length+')  '+(o?'▴ свернуть':'▾ выбрать')}
 function setWOpen(o){E('wb').dataset.o=o?'1':'0';E('wb').style.display=o?'flex':'none';updWT()}
-function setW(i){cur=WS[i];rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;hb=false;const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,.01,mg.userData.tip);mg.add(fl);
+function setW(i){cur=WS[i];rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;hb=false;const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,mg.userData.flY!==undefined?mg.userData.flY:.01,mg.userData.tip);mg.add(fl);
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));updWT();V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true;
  const inf=E('info');if(inf)inf.textContent='ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), F или кнопка «Осмотр» слева — круговой осмотр модели, 1–'+WS.length+' — оружие, R — перезарядка, Shift — задержать дыхание в прицеле, Пробел — респаун.'}
