@@ -403,15 +403,23 @@ function chestScore(u,v){
  const r=Math.hypot(u-640,v-640);let k=10;for(const R0 of CH_RING){if(r<R0)return k;k--}return 5;
 }
 function chestTex(){
- const N=1024,k=N/CH_S,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
- x.beginPath();x.rect(346*k,0,588*k,461*k);x.rect(0,460*k,N,N-460*k);x.fillStyle='#009640';x.fill();x.save();x.clip();
- x.strokeStyle='#fff';x.lineWidth=Math.max(1.6,2.4*k);
+ const N=2048,k=N/CH_S,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+ x.beginPath();x.rect(346*k,0,588*k,461*k);x.rect(0,460*k,N,N-460*k);x.fillStyle='#084c24';x.fill();x.save();x.clip();
+ x.strokeStyle='#ffffff';x.lineWidth=Math.max(3,5.5*k);
  CH_RING.forEach(r=>{x.beginPath();x.arc(640*k,640*k,r*k,0,6.2832);x.stroke()});
- x.fillStyle='#fff';x.font='bold '+Math.round(74*k)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';
- [[640,630,10],[495,790,9],[410,870,8],[315,955,7],[235,1048,6],[145,1135,5]].forEach(([px,py,t])=>{x.save();x.translate(px*k,py*k);x.rotate(-.7);x.fillText(t,0,0);x.restore()});
- x.restore();const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+ x.font='bold '+Math.round(82*k)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ [[640,630,10],[495,790,9],[410,870,8],[315,955,7],[235,1048,6],[145,1135,5]].forEach(([px,py,t])=>{
+  x.save();x.translate(px*k,py*k);x.rotate(-.7);
+  x.strokeStyle='rgba(0,0,0,0.65)';x.lineWidth=Math.max(2,4.5*k);x.strokeText(t,0,0);
+  x.fillStyle='#ffffff';x.fillText(t,0,0);x.restore();
+ });
+ x.restore();
+ const t=new THREE.CanvasTexture(c);
+ t.anisotropy=8;
+ t.encoding=THREE.sRGBEncoding;
+ return t;
 }
-const CHEST=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshStandardMaterial({map:chestTex(),transparent:true,alphaTest:.5,side:THREE.DoubleSide,roughness:0.75}));m.userData={chest:1};m.visible=false;S.add(m);return m})();
+const CHEST=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshStandardMaterial({map:chestTex(),transparent:true,alphaTest:.5,side:THREE.DoubleSide,roughness:0.92,metalness:0}));m.userData={chest:1};m.visible=false;S.add(m);return m})();
 function placeChest(){CHEST.position.set(0,1.35,targetZ-.12)}
 function chestHit(h,pts){stamp(h,decalR());cHit++;if(pts>cBest){cBest=pts;cBestPt=h.point.clone()}}
 function chestShot(){
