@@ -294,7 +294,7 @@ function playWeaponShot(w){
   const crackDur=p.sup?0.022:0.045;
   g2.gain.setValueAtTime(p.sup?0.35:0.95,now);
   g2.gain.exponentialRampToValueAtTime(0.001,now+crackDur);
-  n2.connect(f2);f2.connect(g2);g2.connect(master);
+  n2.connect(f2);f2.connect(g2);f2.connect(master);
   n2.start(now,Math.random()*1.2,crackDur+0.01);
 
   if(p.ring&&!p.sup){
@@ -452,7 +452,19 @@ function addVents(g,x,y,z0,len,cnt){
  for(let i=0;i<cnt;i++)g.add(vb(.004,.012,.012,x,y,z0-(i+.5)*(len/cnt),MAT.b));
 }
 function addOptic(g,type,yTop,z0,L,tz,scLen){
- if(type==='p'){
+ if(type==='m4carry'){
+  const zf=z0-L;
+  addRail(g,yTop,z0-.01,L*.78);
+  const hLen=.135,hZC=z0-L*.42;
+  g.add(vb(.016,.009,hLen,0,yTop+.0045,hZC,MAT.b));
+  g.add(vb(.016,.008,hLen,0,yTop+.034,hZC,MAT.b));
+  g.add(vb(.016,.022,.014,0,yTop+.016,hZC+hLen/2-.007,MAT.b));
+  g.add(vb(.016,.022,.014,0,yTop+.016,hZC-hLen/2+.007,MAT.b));
+  g.add(vb(.012,.010,.016,0,yTop+.042,hZC+hLen/2-.016,MAT.m));
+  g.add(vb(.005,.006,.004,0,yTop+.044,hZC+hLen/2-.016,MAT.b));
+  g.add(vb(.008,.010,.012,0,yTop+.041,zf+.06,MAT.m));
+  g.add(vb(.004,.005,.004,0,yTop+.044,zf+.06,MAT.b));
+ }else if(type==='p'){
   g.add(vb(.006,.024,.012,0,yTop+.012,tz+.035,MAT.m));
   g.add(vb(.004,.005,.005,0,yTop+.021,tz+.035,MAT.rd));
   g.add(vb(.022,.014,.024,0,yTop+.007,z0-L+.04,MAT.b));
@@ -498,28 +510,28 @@ const SPEC={
  // SMGs
  'Uzi':                  {L:.26,h:.066,w:.048,rc:'b',B:.11,hl:.09,ht:'b',hm:'g',st:'f',mg:'s',ml:.19,mz:-.12,gr:0,sg:'p',u:'uzi',tg:-0.15},
  'Micro Uzi':            {L:.19,h:.064,w:.046,rc:'b',B:.07,st:0,mg:'s',ml:.15,mz:-.09,gr:0,sg:'p',tg:-0.12},
- 'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,gz:-.082,mz:-.205,sg:'p',u:'mp5'},
- 'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,gz:-.082,mz:-.205,sg:'d',u:'mp5'},
- 'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.11,gr:0,fg:1,sg:'d',tg:-0.14},
+ 'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'p',u:'mp5'},
+ 'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'d',u:'mp5'},
+ 'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.095,gr:0,fg:1,sg:'d',tg:-0.12},
  // Assault & Battle Rifles
- 'АК-47':                {L:.36,h:.066,w:.044,rc:'m',B:.34,hl:.22,ht:'ak',hm:'w',st:'w',mg:'c',ml:.18,mc:'m',gm:'bak',gt:1,ak:1,gz:-.078,mz:-.215},
- 'АК-103':               {L:.36,h:.066,w:.044,rc:'b',B:.34,hl:.22,ht:'ak',hm:'b',st:'p',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,ak:1,gz:-.078,mz:-.215},
- 'АК-12':                {L:.38,h:.068,w:.044,rc:'b',B:.34,hl:.23,ht:'q',hm:'b',st:'c',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,gz:-.078,mz:-.215},
- 'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'h',mb:1,u:'m4',gz:-.082,mz:-.215},
- 'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.082,mz:-.215},
- 'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.088,mz:-.235},
- 'FN FAL':               {L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'t',hm:'w',st:'w',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:'fal',u:'fal',gz:-.088,mz:-.235},
- 'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.088,mz:-.235},
+ 'АК-47':                {L:.36,h:.066,w:.044,rc:'m',B:.34,hl:.22,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mc:'m',gm:'bak',gt:1,ak:1,gz:-.052,mz:-.190},
+ 'АК-103':               {L:.36,h:.066,w:.044,rc:'b',B:.34,hl:.22,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,ak:1,gz:-.052,mz:-.190},
+ 'АК-12':                {L:.38,h:.068,w:.044,rc:'b',B:.34,hl:.23,ht:'q',hm:'b',st:'akc',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,gz:-.052,mz:-.190},
+ 'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'m4carry',mb:1,u:'m4',gz:-.055,mz:-.185},
+ 'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.055,mz:-.185},
+ 'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
+ 'FN FAL':               {L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'t',hm:'w',st:'falw',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:'fal',u:'fal',gz:-.060,mz:-.205},
+ 'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'Steyr AUG':            {z0:.21,L:.54,h:.076,w:.048,rc:'od',B:.20,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'s',sc:.18},
  'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'d',mb:1},
  // Shotguns
  'Remington 870':        {L:.30,h:.058,w:.044,rc:'m',B:.42,hl:.24,ht:'p',hm:'w',st:'w',mg:0,gr:0,tube:1},
- 'Remington 870 Tactical':{L:.30,h:.058,w:.044,rc:'b',B:.40,hl:.24,ht:'p',hm:'g',st:'p',mg:0,gr:1,gm:'g',gz:-.08,sg:'d',tube:1},
- 'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.08,heat:1,tube:1},
- 'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.08,sg:'d',tube:1},
+ 'Remington 870 Tactical':{L:.30,h:.058,w:.044,rc:'b',B:.40,hl:.24,ht:'p',hm:'g',st:'p',mg:0,gr:1,gm:'g',gz:-.055,sg:'d',tube:1},
+ 'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.055,heat:1,tube:1},
+ 'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.055,sg:'d',tube:1},
  // Snipers
- 'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'w',mg:0,gr:0,bolt:1,sg:'p',u:'mosin'},
- 'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.42,ht:'t',hm:'w',st:'w',mg:'s',ml:.09,mc:'m',mz:-.20,gr:0,mb:1,sg:'p',u:'svt',tg:-0.15},
+ 'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'mosinw',mg:0,gr:0,bolt:1,sg:'s',sc:.21,u:'mosin'},
+ 'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.42,ht:'t',hm:'w',st:'w',mg:'s',ml:.09,mc:'m',mz:-.185,gr:0,mb:1,sg:'p',u:'svt',tg:-0.14},
  'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1,gz:-.085,mz:-.225},
  'AWM':                  {L:.45,h:.072,w:.050,rc:'od',B:.54,hl:.34,ht:'t',hm:'od',st:'th',mg:'s',ml:.08,mc:'b',sg:'s',sc:.28,bolt:1,mb:1,bp:1,u:'awm',gz:-.085,mz:-.225},
  'Barrett M82':          {L:.56,h:.092,w:.062,rc:'b',B:.56,br:.022,hl:.36,ht:'q',hm:'b',st:'b50',mg:'s',ml:.08,mc:'b',sg:'s',sc:.32,mb:'barrett',bp:1,gz:-.095,mz:-.255},
@@ -528,11 +540,13 @@ const SPEC={
  'ПКП Печенег':          {L:.48,h:.090,w:.058,rc:'b',B:.42,hl:.36,ht:'r',hm:'b',st:'p',mg:'b',mc:'b',gm:'g',bp:1,belt:1,carry:1,mb:1,u:'pech',gz:-.090,mz:-.240},
  'M249':                 {L:.48,h:.090,w:.058,rc:'b',B:.36,hl:.22,ht:'q',hm:'b',st:'c',mg:'b',mc:'od',gm:'g',sg:'d',bp:1,belt:1,carry:1,mb:1,u:'m249',gz:-.090,mz:-.240},
 };
-function mgz(g,t,ml,z,c,h){const y=-h/2;
- if(t==='s')g.add(vb(.028,ml,.056,0,y-ml/2,z,c));
- else if(t==='c'){
-  g.add(tilt(vb(.028,ml*.58,.052,0,y-ml*.28,z-ml*.03,c),.14));
-  g.add(tilt(vb(.028,ml*.52,.052,0,y-ml*.76,z-ml*.19,c),.48));
+function mgz(g,t,ml,z,c,h){const y=-h*.32;
+ if(t==='s'){
+  g.add(vb(.028,ml+.012,.056,0,y-ml/2,z,c));
+  g.add(vb(.031,.010,.060,0,y-ml-.004,z,MAT.b));
+ }else if(t==='c'){
+  g.add(tilt(vb(.028,ml*.58+.010,.052,0,y-ml*.26,z-ml*.02,c),.14));
+  g.add(tilt(vb(.028,ml*.54+.010,.052,0,y-ml*.74,z-ml*.17,c),.48));
  }else if(t==='b'){
   g.add(vb(.085,.105,.135,.01,y-.052,z,c));
   g.add(vb(.075,.012,.125,.01,y-.002,z,MAT.m));
@@ -553,11 +567,11 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.012,.032,.022,0,yTop+.018,zf+.06,MAT.m));
   g.add(vb(.014,.012,.03,-s.w*.56,.014,z0-s.L*.5,MAT.m));
  }else if(u==='mosin'){
-  for(let k=0;k<3;k++)g.add(vc(.029,.012,0,-.004,zf-.1-k*.15,MAT.m,14));
-  g.add(vb(.007,.007,.40,.026,.004,tz+.22,MAT.s));
-  g.add(vb(.032,.034,.09,0,-s.h*.5-.02,z0-s.L*.48,MAT.w));
-  g.add(vb(.014,.016,.06,0,yTop+.01,zf+.07,MAT.m));
-  g.add(vc(.016,.016,0,.022,tz+.01,MAT.m,12));
+  for(let k=0;k<3;k++)g.add(vc(.028,.011,0,-.004,zf-.08-k*.15,MAT.m,14));
+  g.add(vb(.007,.007,.38,.026,.004,tz+.22,MAT.s));
+  g.add(vb(.036,.024,s.L*.96,0,-s.h*.32,z0-s.L*.48,MAT.wl));
+  g.add(vb(.014,.014,.05,0,yTop+.008,zf+.07,MAT.m));
+  g.add(vc(.016,.015,0,.022,tz+.01,MAT.m,12));
  }else if(u==='awm'){
   g.add(vb(.054,.060,.20,0,-.002,zf-.12,MAT.od));
   addVents(g,.03,0,zf,.3,5);addVents(g,-.03,0,zf,.3,5);
@@ -565,7 +579,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.02,.012,.30,0,yTop+.006,z0-s.L*.4,MAT.m));
  }else if(u==='svt'){
   g.add(vc(.012,.10,0,.034,zf-.08,MAT.m,12));
-  g.add(vb(.012,.020,.05,0,yTop+.01,zf+.05,MAT.m));
+  g.add(vb(.012,.018,.045,0,yTop+.009,zf+.05,MAT.m));
  }else if(u==='uzi'){
   for(let k=0;k<4;k++)g.add(vb(s.w*1.02,.004,.012,0,yTop+.001,z0-.04-k*.03,MAT.s));
  }else if(u==='mp5'){
@@ -603,18 +617,19 @@ function model(w){
    g.add(vb(p.w,p.h*.46,p.L,0,0,-p.L/2,M(p.sm)));
    g.add(vcone(p.w*.42,p.w*.50,.018,0,p.h*.24,-p.L-.006,M(p.sm)));
    g.add(vb(p.w*.45,.006,.034,.005,p.h*.44,-p.L*.45,MAT.b));
-   g.add(vb(.004,.012,.024,-p.w*.52,p.h*.16,-.026,MAT.s));
-   for(let k=0;k<6;k++)g.add(vb(p.w*1.03,p.h*.48,.003,0,.004,-.014-k*.006,MAT.b));
-   g.add(vb(p.w*.82,p.h*.34,p.L*.72,0,-p.h*.30,-p.L*.36,M(p.fm)));
+   g.add(vb(.004,.012,.024,-p.w*.52,p.h*.16,-.018,MAT.s));
+   for(let k=0;k<6;k++)g.add(vb(p.w*1.03,p.h*.48,.003,0,.004,-.008-k*.006,MAT.b));
+   g.add(vb(p.w*.82,p.h*.30,p.L*.70,0,-p.h*.28,-p.L*.35,M(p.fm)));
    g.add(vc(.0075,p.L*.55,0,-.006,-p.L*.72,MAT.s,12));
-   const ga=-.22,gy=-p.h*.34-p.gh/2,gz=-.036;
-   addGuard(g,-p.h*.47,isPMM?-.056:-.054,M(p.fm));
-   g.add(tilt(vb(.005,.016,.005,0,-p.h*.56,-p.L*.32,MAT.s),.35));
-   g.add(tilt(vb(.007,.016,.012,0,p.h*.20,.006,MAT.s),-.40));
+   const ga=-.22,gy=-p.h*.30-p.gh/2,gz=-.018;
    const gripW=isPMM?p.w*1.26:p.w*1.02;
    const gripD=isPMM?.046:.037;
    g.add(tilt(vb(p.w*.84,p.gh,.034,0,gy,gz,M(p.fm)),ga));
    g.add(tilt(vb(gripW,p.gh*.88,gripD,0,gy,gz+.002,M(p.gm)),ga));
+   const guardFrontZ=gz-gripD*.45-.038;
+   addGuard(g,-p.h*.43,guardFrontZ,M(p.fm));
+   g.add(tilt(vb(.005,.016,.005,0,-p.h*.52,guardFrontZ+.018,MAT.s),.35));
+   g.add(tilt(vb(.007,.016,.012,0,p.h*.20,.006,MAT.s),-.40));
    if(isPMM){
     g.add(tilt(vb(gripW*1.06,p.gh*.46,gripD*1.08,0,gy-p.gh*.22*Math.cos(ga),gz-p.gh*.22*Math.sin(ga)+.002,MAT.g),ga));
     const my=gy+(-p.gh/2-p.mx/2)*Math.cos(ga),mz=gz+(-p.gh/2-p.mx/2)*Math.sin(ga)+.002;
@@ -627,24 +642,51 @@ function model(w){
    g.add(vb(.004,.006,.010,0,yTop+.003,-p.L+.012,M(p.sm)));
    g.add(vb(.014,.007,.010,0,yTop+.003,-.012,MAT.b));
    tip=-p.L-.015;
+  }else if(p.glk){
+   const isG18=p.glk===18;
+   g.add(vb(p.w,p.h*.64,p.L,0,p.h*.16,-p.L/2,M(p.sm)));
+   g.add(vb(p.w*.88,p.h*.18,p.L*.99,0,p.h*.54,-p.L/2,M(p.sm)));
+   g.add(vb(p.w*.52,.005,.040,.005,p.h*.63,-p.L*.42,MAT.b));
+   for(let k=0;k<4;k++)g.add(vb(p.w*1.03,p.h*.52,.004,0,p.h*.16,-.010-k*.009,MAT.b));
+   if(isG18){
+    g.add(vb(.006,.013,.016,-p.w*.54,p.h*.24,-.014,MAT.s));
+    g.add(vb(.004,.005,.005,-p.w*.56,p.h*.27,-.014,MAT.rd));
+    g.add(vb(p.w*.52,.008,.036,0,p.h*.64,-p.L+.032,MAT.b));
+    addVents(g,0,p.h*.66,-p.L+.018,.028,2);
+   }
+   g.add(vb(p.w*.92,p.h*.30,p.L*.98,0,-p.h*.26,-p.L*.49,M(p.fm)));
+   const ga=-.18,gy=-p.h*.32-p.gh/2,gz=-.018;
+   const guardFrontZ=gz-.052;
+   addGuard(g,-p.h*.41,guardFrontZ,M(p.fm));
+   if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.50,guardFrontZ+.020,MAT.s),.35));
+   g.add(tilt(vb(p.w*.94,p.gh,.042,0,gy,gz,M(p.fm)),ga));
+   g.add(tilt(vb(p.w*1.02,p.gh*.84,.036,0,gy,gz,M(p.gm)),ga));
+   if(p.mx){
+    const my=gy+(-p.gh/2-p.mx/2)*Math.cos(ga),mz=gz+(-p.gh/2-p.mx/2)*Math.sin(ga);
+    g.add(tilt(vb(p.w*.82,p.mx,.038,0,my,mz,MAT.b),ga));
+   }
+   const yTop=p.h*.63;
+   g.add(vb(.005,.009,.012,0,yTop+.004,-p.L+.014,MAT.b));
+   g.add(vb(.003,.003,.003,0,yTop+.007,-p.L+.014,MAT.rd));
+   g.add(vb(.018,.009,.014,0,yTop+.004,-.014,MAT.b));
+   g.add(vc(.008,.016,0,p.h*.16,-p.L-.004,MAT.s,12));
+   if(p.comp&&!isG18)addVents(g,0,yTop+.001,-p.L+.01,p.br||.03,2);
+   tip=-p.L-.012;
   }else{
    g.add(vb(p.w,p.h*.72,p.L,0,.005,-p.L/2,M(p.sm)));
    g.add(vb(p.w*.84,p.h*.28,p.L*.98,0,p.h*.42,-p.L/2,M(p.sm)));
    g.add(vb(p.w*.55,.006,.042,.005,p.h*.52,-p.L*.42,MAT.b));
-   for(let k=0;k<4;k++)g.add(vb(p.w*1.03,p.h*.55,.004,0,.005,-.018-k*.009,MAT.b));
-   if(p.glk===18||p.sel){
-    g.add(vb(.006,.013,.016,-p.w*.54,p.h*.22,-.022,MAT.s));
-    g.add(vb(.004,.005,.005,-p.w*.56,p.h*.25,-.022,MAT.rd));
-   }
-   if(p.glk===18){
-    g.add(vb(p.w*.52,.008,.036,0,p.h*.53,-p.L+.032,MAT.b));
-    addVents(g,0,p.h*.55,-p.L+.018,.028,2);
+   for(let k=0;k<4;k++)g.add(vb(p.w*1.03,p.h*.55,.004,0,.005,-.012-k*.009,MAT.b));
+   if(p.sel){
+    g.add(vb(.006,.013,.016,-p.w*.54,p.h*.22,-.015,MAT.s));
+    g.add(vb(.004,.005,.005,-p.w*.56,p.h*.25,-.015,MAT.rd));
    }
    g.add(vb(p.w*.92,p.h*.42,p.L*.86,0,-p.h*.32,-p.L*.43,M(p.fm)));
    if(p.rail)addRail(g,-p.h*.52,-p.L*.52,p.L*.36);
-   const ga=-.20,gy=-p.h*.35-p.gh/2,gz=-.036;
-   addGuard(g,-p.h*.53,-.058,M(p.fm));
-   if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.60,-p.L*.30,MAT.s),.35));
+   const ga=-.20,gy=-p.h*.35-p.gh/2,gz=-.018;
+   const guardFrontZ=gz-.052;
+   addGuard(g,-p.h*.53,guardFrontZ,M(p.fm));
+   if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.60,guardFrontZ+.020,MAT.s),.35));
    if(p.ham)g.add(tilt(vb(.008,.018,.014,0,p.h*.25,.008,MAT.s),-.45));
    g.add(tilt(vb(p.w*.92,p.gh,.044,0,gy,gz,M(p.fm)),ga));
    g.add(tilt(vb(p.w*1.02,p.gh*.82,.036,0,gy,gz,M(p.gm)),ga));
@@ -658,7 +700,7 @@ function model(w){
    g.add(vb(.018,.009,.014,0,yTop+.004,-.014,MAT.b));
    g.add(vc(.008,.02,0,.005,-p.L-.005,MAT.s,12));
    if(p.br)g.add(vc(.012,p.br,0,.005,-p.L-p.br/2,M(p.sm),14));
-   if(p.comp&&!p.glk)addVents(g,0,yTop+.001,-p.L+.01,p.br||.03,2);
+   if(p.comp)addVents(g,0,yTop+.001,-p.L+.01,p.br||.03,2);
    if(p.st){
     const heelY=gy+(-p.gh/2)*Math.cos(ga),heelZ=gz+(-p.gh/2)*Math.sin(ga);
     g.add(vb(.022,.020,.028,0,heelY-.004,heelZ+.010,MAT.m));
@@ -670,8 +712,9 @@ function model(w){
  }else{
   const s=Object.assign({L:.38,h:.068,w:.048,rc:'m',B:.3,br:.013,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.215,gr:1,gm:'b',gz:-.082,fg:0,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0,ak:0,tube:0,heat:0,belt:0,carry:0},S);
   const z0=s.z0,zf=z0-s.L,tz=zf-s.B,yTop=s.h/2;
-  g.add(vb(s.w,s.h*.58,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
-  g.add(vb(s.w*.92,s.h*.44,s.L*.86,0,-s.h*.24,z0-s.L*.46,M(s.rc)));
+  g.add(vb(s.w,s.h*.54,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
+  if(s.ak)g.add(vb(s.w*.94,s.h*.14,s.L*.96,0,yTop+.004,z0-s.L*.48,M(s.rc)));
+  g.add(vb(s.w*.92,s.h*.42,s.L*.86,0,-s.h*.24,z0-s.L*.46,M(s.rc)));
   g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
   if(s.ak){
    for(let r=0;r<3;r++)g.add(vb(s.w*1.03,.005,.045,0,yTop-.006,z0-s.L*(.25+r*.22),M(s.rc)));
@@ -699,39 +742,62 @@ function model(w){
     }
    }
   }
-  if(s.heat)addVents(g,0,.034,zf,s.hl,6);
+  if(s.heat){
+   g.add(vb(.038,.034,s.hl*.82,0,.008,zf-s.hl*.41,M(s.hm)));
+   addVents(g,0,.024,zf-.02,s.hl*.76,5);
+  }
   if(s.gt)g.add(vc(.010,s.hl+.05,0,.038,zf-(s.hl+.05)/2,MAT.m,12));
-  if(s.st==='w'){
-   g.add(tilt(vb(.040,.085,.25,0,-.022,z0+.12,MAT.w),.08));
-   g.add(vb(.044,.115,.025,0,-.032,z0+.25,MAT.b));
+  if(s.st==='mosinw'){
+   g.add(vb(s.w*.84,s.h*.42,.16,0,-s.h*.16,z0+.075,MAT.wl));
+   g.add(tilt(vb(s.w*.72,s.h*.52,.14,0,-s.h*.30,z0+.195,MAT.wl),.10));
+   g.add(vb(s.w*.86,s.h*.92,.018,0,-s.h*.24,z0+.265,MAT.m));
+  }else if(s.st==='akw'||s.st==='akp'||s.st==='akc'){
+   const smat=s.st==='akw'?MAT.w:(s.st==='akp'?MAT.b:MAT.b);
+   const rmat=s.st==='akw'?MAT.w:(s.st==='akp'?MAT.g:MAT.g);
+   g.add(vb(s.w*.76,s.h*.34,.08,0,-s.h*.12,z0+.038,smat));
+   g.add(tilt(vb(s.w*.78,s.h*.76,.18,0,-s.h*.26,z0+.155,smat),.07));
+   g.add(vb(s.w*.86,s.h*.98,.020,0,-s.h*.28,z0+.25,rmat));
+  }else if(s.st==='falw'){
+   g.add(vb(s.w*.76,s.h*.36,.08,0,-s.h*.12,z0+.038,MAT.w));
+   g.add(tilt(vb(s.w*.78,s.h*.78,.19,0,-s.h*.28,z0+.16,MAT.w),.08));
+   g.add(vb(s.w*.86,s.h*1.02,.022,0,-s.h*.30,z0+.26,MAT.b));
+  }else if(s.st==='w'){
+   g.add(tilt(vb(.034,.068,.25,0,-.024,z0+.12,MAT.w),.08));
+   g.add(vb(.040,.105,.022,0,-.032,z0+.25,MAT.b));
   }else if(s.st==='p'){
-   g.add(tilt(vb(.040,.082,.24,0,-.020,z0+.12,MAT.b),.06));
-   g.add(vb(.044,.110,.025,0,-.030,z0+.24,MAT.g));
+   g.add(tilt(vb(.034,.066,.24,0,-.022,z0+.12,MAT.b),.06));
+   g.add(vb(.040,.100,.022,0,-.030,z0+.24,MAT.g));
   }else if(s.st==='c'){
-   g.add(vc(.014,.17,0,.005,z0+.085,MAT.m,12));
-   g.add(vb(.038,.095,.11,0,-.018,z0+.16,MAT.b));
-   g.add(vb(.042,.105,.020,0,-.022,z0+.22,MAT.g));
+   g.add(vc(.013,.17,0,-.004,z0+.085,MAT.m,12));
+   g.add(vb(.034,.082,.11,0,-.020,z0+.16,MAT.b));
+   g.add(vb(.038,.098,.018,0,-.022,z0+.22,MAT.g));
   }else if(s.st==='f'){
-   g.add(vc(.006,.21,.016,.01,z0+.105,MAT.m,10));
-   g.add(vc(.006,.21,-.016,.01,z0+.105,MAT.m,10));
-   g.add(vb(.038,.085,.016,0,-.012,z0+.21,MAT.b));
+   g.add(vc(.006,.21,.016,.004,z0+.105,MAT.m,10));
+   g.add(vc(.006,.21,-.016,.004,z0+.105,MAT.m,10));
+   g.add(vb(.036,.080,.015,0,-.014,z0+.21,MAT.b));
   }else if(s.st==='svd'){
-   g.add(vb(.038,.022,.25,0,.018,z0+.125,MAT.w));
-   g.add(vb(.038,.024,.25,0,-.055,z0+.125,MAT.w));
-   g.add(vb(.042,.105,.030,0,-.020,z0+.25,MAT.w));
-   g.add(vb(.046,.024,.10,0,.034,z0+.13,MAT.g));
+   g.add(vb(.034,.018,.25,0,.012,z0+.125,MAT.w));
+   g.add(vb(.034,.022,.25,0,-.055,z0+.125,MAT.w));
+   g.add(vb(.038,.098,.026,0,-.022,z0+.25,MAT.w));
+   g.add(vb(.042,.020,.10,0,.028,z0+.13,MAT.g));
   }else if(s.st==='th'){
-   g.add(vb(.046,.085,.26,0,-.022,z0+.13,MAT.od));
-   g.add(vb(.030,.038,.06,0,-.018,z0+.05,MAT.b));
-   g.add(vb(.048,.022,.11,0,.034,z0+.14,MAT.b));
-   g.add(vb(.048,.115,.025,0,-.028,z0+.26,MAT.g));
+   g.add(vb(.040,.072,.26,0,-.024,z0+.13,MAT.od));
+   g.add(vb(.028,.034,.06,0,-.018,z0+.05,MAT.b));
+   g.add(vb(.042,.018,.11,0,.028,z0+.14,MAT.b));
+   g.add(vb(.044,.105,.022,0,-.028,z0+.26,MAT.g));
   }else if(s.st==='b50'){
-   g.add(vb(.056,.095,.27,0,-.018,z0+.135,MAT.b));
-   g.add(vb(.060,.125,.032,0,-.024,z0+.27,MAT.g));
+   g.add(vb(.048,.082,.27,0,-.020,z0+.135,MAT.b));
+   g.add(vb(.054,.115,.028,0,-.024,z0+.27,MAT.g));
    g.add(vc(.010,.06,0,-.085,z0+.20,MAT.m,10));
   }
-  if(s.gr)g.add(tilt(vb(.032,.092,.040,0,-s.h/2-.042,s.gz,M(s.gm)),-.26));
-  addGuard(g,-s.h*.46,s.gr?s.gz-.028:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b);
+  if(s.gr){
+   g.add(tilt(vb(.030,.086,.038,0,-s.h*.42-.038,s.gz,M(s.gm)),-.24));
+  }
+  if(s.st==='mosinw'){
+   addGuard(g,-s.h*.42,z0-s.L*.18,MAT.m);
+  }else{
+   addGuard(g,-s.h*.42,s.gr?s.gz-.026:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b);
+  }
   if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b));
   if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h);
   if(s.belt){
