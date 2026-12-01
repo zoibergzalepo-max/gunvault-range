@@ -97,7 +97,7 @@ R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));
 R.shadowMap.enabled=true;
 R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;
-R.toneMappingExposure=1.08;
+R.toneMappingExposure=0.84;
 R.outputEncoding=THREE.sRGBEncoding;
 
 const S=new THREE.Scene();
@@ -107,13 +107,13 @@ const S=new THREE.Scene();
  const c=document.createElement('canvas');c.width=256;c.height=128;
  const ctx=c.getContext('2d');
  const g=ctx.createLinearGradient(0,0,0,128);
- g.addColorStop(0,'#3b6998');
- g.addColorStop(0.45,'#a6c8e0');
- g.addColorStop(0.50,'#e8dcc8');
- g.addColorStop(0.55,'#5e6358');
- g.addColorStop(1,'#2c302e');
+ g.addColorStop(0,'#25405e');
+ g.addColorStop(0.45,'#6b889e');
+ g.addColorStop(0.50,'#9e9585');
+ g.addColorStop(0.55,'#3d4239');
+ g.addColorStop(1,'#1c1f1d');
  ctx.fillStyle=g;ctx.fillRect(0,0,256,128);
- ctx.fillStyle='rgba(255,250,235,0.95)';
+ ctx.fillStyle='rgba(255,245,220,0.65)';
  ctx.beginPath();ctx.arc(180,28,14,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='rgba(255,255,255,0.35)';
  ctx.fillRect(20,36,70,8);ctx.fillRect(110,22,55,6);
@@ -123,15 +123,15 @@ const S=new THREE.Scene();
  S.environment=tex;
  S.background=tex;
 })();
-S.fog=new THREE.FogExp2(0x9cb4c9,0.014);
+S.fog=new THREE.FogExp2(0x758899,0.016);
 
 const cam=new THREE.PerspectiveCamera(70,1.6,.08,120);cam.position.set(0,1.65,0);cam.rotation.order='YXZ';S.add(cam);
 
 // ---- 3. Освещение: тёплое солнце + холодный свет неба + контровой свет ----
-const hemi=new THREE.HemisphereLight(0xdbeafe,0x4b5348,0.85);
+const hemi=new THREE.HemisphereLight(0xa3bdd9,0x2b3029,0.45);
 S.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff4e0,1.35);
-sun.position.set(6,13,5);
+const sun=new THREE.DirectionalLight(0xffe8c8,0.98);
+sun.position.set(7,12,4);
 sun.castShadow=true;
 sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
 sun.shadow.bias=-0.0005;
@@ -140,7 +140,7 @@ Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-28,near:1,far:
 sun.target.position.set(0,0,-14);
 S.add(sun,sun.target);
 
-const rimLight=new THREE.DirectionalLight(0x93c5fd,0.45);
+const rimLight=new THREE.DirectionalLight(0x7aa2d4,0.22);
 rimLight.position.set(-5,6,-24);
 S.add(rimLight);
 
@@ -264,17 +264,6 @@ for(let row=0;row<2;row++){
   bag.rotation.y=(Math.random()-.5)*.08;
   bag.castShadow=true;bag.receiveShadow=true;
   S.add(bag);ENV.push(bag);
- }
-}
-
-const tireMat=new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:0.85});
-const tireGeo=new THREE.TorusGeometry(.36,.14,10,18);
-for(let tx=-4.2;tx<=4.2;tx+=0.85){
- for(let ty=0;ty<3;ty++){
-  const tire=new THREE.Mesh(tireGeo,tireMat);
-  tire.position.set(tx+(ty%2?.15:0),.42+ty*.62,-26.3);
-  tire.castShadow=true;tire.receiveShadow=true;
-  S.add(tire);ENV.push(tire);
  }
 }
 
@@ -403,7 +392,7 @@ function stamp(h,r){
  _inv.copy(o.matrixWorld).invert();_p.copy(h.point).applyMatrix4(_inv);_n.copy(h.face.normal).normalize();
  const half=Math.min(r*1.9,Math.max(.003,edgeRoom(o,_p,_n)));
  const m=new THREE.Mesh(DPG,DMAT);m.scale.setScalar(half*2);
- m.position.copy(_p).addScaledVector(_n,.002);m.quaternion.setFromUnitVectors(_Z,_n);m.rotateZ(Math.random()*6.283);
+ m.position.copy(_p).addScaledVector(_n,.01);m.quaternion.setFromUnitVectors(_Z,_n);m.rotateZ(Math.random()*6.283);m.renderOrder=2;m.frustumCulled=false;
  o.add(m);addMark(m)}
 
 // ---- Мишень «грудная»: силуэт и кольца 10–5 по макету 1280×1280 ----
