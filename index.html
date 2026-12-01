@@ -605,10 +605,10 @@ function mgz(g,t,ml,z,c,h){const y=-h*.32;
  }
 }
 function addGuard(g,yb,zr,m){
- const zf=zr-.048;
- g.add(vb(.010,.024,.008,0,yb-.011,zf,m));
- g.add(vb(.010,.024,.008,0,yb-.011,zr+.003,m));
- g.add(vb(.010,.006,.057,0,yb-.0225,zf+.0245,m));
+ const zf=zr-.044;
+ g.add(vb(.010,.028,.008,0,yb-.009,zf,m));
+ g.add(vb(.010,.028,.008,0,yb-.009,zr,m));
+ g.add(vb(.010,.006,.052,0,yb-.021,zf+.022,m));
 }
 function extraParts(g,s,z0,zf,tz,yTop){
  const u=s.u;if(!u)return;
@@ -620,9 +620,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.014,.012,.03,-s.w*.56,.014,z0-s.L*.5,MAT.m));
  }else if(u==='mosin'){
   for(let k=0;k<3;k++)g.add(vc(.028,.011,0,-.004,zf-.08-k*.15,MAT.m,14));
-  // Full-length birch wood forend under the receiver & barrel
   g.add(vb(s.w*.94,.028,s.L*.98,0,-s.h*.30,z0-s.L*.49,MAT.wl));
-  // Compact receiver bolt & magazine floorplate
   g.add(vb(.010,.012,.075,.025,.006,tz+.045,MAT.s));
   g.add(vb(.028,.016,.11,0,-s.h*.54,z0-s.L*.36,MAT.m));
   g.add(vb(.014,.014,.05,0,yTop+.008,zf+.07,MAT.m));
@@ -633,11 +631,9 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.050,.026,.10,0,.052,z0+.12,MAT.od));
   g.add(vb(.02,.012,.30,0,yTop+.006,z0-s.L*.4,MAT.m));
  }else if(u==='svt'){
-  // SVT-40 upper gas tube, front sight & lower continuous wooden stock under receiver
   g.add(vc(.011,.14,0,.032,zf-.08,MAT.m,12));
   g.add(vb(.012,.018,.045,0,yTop+.009,zf+.05,MAT.m));
   g.add(vc(.016,.018,0,.028,tz+.025,MAT.m,12));
-  // Wooden stock cradling the lower receiver from z0 to handguard
   g.add(vb(s.w*.96,.032,s.L*1.02,0,-s.h*.28,z0-s.L*.50,MAT.w));
  }else if(u==='uzi'){
   for(let k=0;k<4;k++)g.add(vb(s.w*1.02,.004,.012,0,yTop+.001,z0-.04-k*.03,MAT.s));
@@ -672,22 +668,27 @@ function model(w){
   const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,sel:0},S);
   if(p.pm){
    const isPMM=p.pm==='pmm';
-   g.add(vc(p.w*.50,p.L,0,p.h*.24,-p.L/2,M(p.sm),16));
+   // Rounded top slide + flat lower slide body with clean flat muzzle face (no cone)
+   g.add(vc(p.w*.50,p.L,0,p.h*.24,-p.L/2,M(p.sm),18));
    g.add(vb(p.w,p.h*.46,p.L,0,0,-p.L/2,M(p.sm)));
-   g.add(vcone(p.w*.42,p.w*.50,.018,0,p.h*.24,-p.L-.006,M(p.sm)));
+   // Short exposed barrel crown & bore at the muzzle (matching real PM/PMM)
+   g.add(vc(.0062,p.L+.008,0,p.h*.16,-p.L/2-.004,MAT.s,14));
+   g.add(vc(.0042,.004,0,p.h*.16,-p.L-.007,MAT.b,12));
+   // Ejection port, safety lever & rear serrations
    g.add(vb(p.w*.45,.006,.034,.005,p.h*.44,-p.L*.45,MAT.b));
    g.add(vb(.004,.012,.024,-p.w*.52,p.h*.16,-.018,MAT.s));
    for(let k=0;k<6;k++)g.add(vb(p.w*1.03,p.h*.48,.003,0,.004,-.008-k*.006,MAT.b));
-   g.add(vb(p.w*.82,p.h*.30,p.L*.70,0,-p.h*.28,-p.L*.35,M(p.fm)));
-   g.add(vc(.0075,p.L*.55,0,-.006,-p.L*.72,MAT.s,12));
+   // Frame under the slide extending to the muzzle
+   g.add(vb(p.w*.82,p.h*.32,p.L*.96,0,-p.h*.26,-p.L*.48,M(p.fm)));
    const ga=-.22,gy=-p.h*.30-p.gh/2,gz=-.018;
    const gripW=isPMM?p.w*1.26:p.w*1.02;
    const gripD=isPMM?.046:.037;
    g.add(tilt(vb(p.w*.84,p.gh,.034,0,gy,gz,M(p.fm)),ga));
    g.add(tilt(vb(gripW,p.gh*.88,gripD,0,gy,gz+.002,M(p.gm)),ga));
-   const guardFrontZ=gz-gripD*.45-.038;
-   addGuard(g,-p.h*.43,guardFrontZ,M(p.fm));
-   g.add(tilt(vb(.005,.016,.005,0,-p.h*.52,guardFrontZ+.018,MAT.s),.35));
+   // Trigger guard integrated flush into the front of the grip & bottom of the frame, with trigger inside
+   const guardRearZ=gz-gripD*.44;
+   addGuard(g,-p.h*.38,guardRearZ,M(p.fm));
+   g.add(tilt(vb(.0045,.017,.005,0,-p.h*.48,guardRearZ-.019,MAT.s),.32));
    g.add(tilt(vb(.007,.016,.012,0,p.h*.20,.006,MAT.s),-.40));
    if(isPMM){
     g.add(tilt(vb(gripW*1.06,p.gh*.46,gripD*1.08,0,gy-p.gh*.22*Math.cos(ga),gz-p.gh*.22*Math.sin(ga)+.002,MAT.g),ga));
@@ -700,7 +701,7 @@ function model(w){
    const yTop=p.h*.48;
    g.add(vb(.004,.006,.010,0,yTop+.003,-p.L+.012,M(p.sm)));
    g.add(vb(.014,.007,.010,0,yTop+.003,-.012,MAT.b));
-   tip=-p.L-.015;
+   tip=-p.L-.010;
   }else if(p.glk){
    const isG18=p.glk===18;
    g.add(vb(p.w,p.h*.64,p.L,0,p.h*.16,-p.L/2,M(p.sm)));
@@ -715,9 +716,9 @@ function model(w){
    }
    g.add(vb(p.w*.92,p.h*.30,p.L*.98,0,-p.h*.26,-p.L*.49,M(p.fm)));
    const ga=-.18,gy=-p.h*.32-p.gh/2,gz=-.018;
-   const guardFrontZ=gz-.052;
-   addGuard(g,-p.h*.41,guardFrontZ,M(p.fm));
-   if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.50,guardFrontZ+.020,MAT.s),.35));
+   const guardRearZ=gz-.016;
+   addGuard(g,-p.h*.38,guardRearZ,M(p.fm));
+   if(p.trig)g.add(tilt(vb(.005,.017,.0055,0,-p.h*.48,guardRearZ-.019,MAT.s),.32));
    g.add(tilt(vb(p.w*.94,p.gh,.042,0,gy,gz,M(p.fm)),ga));
    g.add(tilt(vb(p.w*1.02,p.gh*.84,.036,0,gy,gz,M(p.gm)),ga));
    if(p.mx){
@@ -743,9 +744,9 @@ function model(w){
    g.add(vb(p.w*.92,p.h*.42,p.L*.86,0,-p.h*.32,-p.L*.43,M(p.fm)));
    if(p.rail)addRail(g,-p.h*.52,-p.L*.52,p.L*.36);
    const ga=-.20,gy=-p.h*.35-p.gh/2,gz=-.018;
-   const guardFrontZ=gz-.052;
-   addGuard(g,-p.h*.53,guardFrontZ,M(p.fm));
-   if(p.trig)g.add(tilt(vb(.005,.018,.006,0,-p.h*.60,guardFrontZ+.020,MAT.s),.35));
+   const guardRearZ=gz-.016;
+   addGuard(g,-p.h*.48,guardRearZ,M(p.fm));
+   if(p.trig)g.add(tilt(vb(.005,.017,.0055,0,-p.h*.58,guardRearZ-.019,MAT.s),.32));
    if(p.ham)g.add(tilt(vb(.008,.018,.014,0,p.h*.25,.008,MAT.s),-.45));
    g.add(tilt(vb(p.w*.92,p.gh,.044,0,gy,gz,M(p.fm)),ga));
    g.add(tilt(vb(p.w*1.02,p.gh*.82,.036,0,gy,gz,M(p.gm)),ga));
@@ -774,16 +775,13 @@ function model(w){
   g.add(vb(s.w,s.h*.54,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
   if(s.ak){
    if(s.akCover==='classic'){
-    // Authentic stamped/milled AK rounded dust cover without Picatinny rail
     g.add(vb(s.w*.92,s.h*.14,s.L*.90,0,yTop-.001,z0-s.L*.46,M(s.rc)));
     g.add(vc(s.w*.45,s.L*.88,0,yTop-.002,z0-s.L*.46,M(s.rc),14));
     g.add(vcone(s.w*.34,s.w*.45,.022,0,yTop-.002,z0-s.L*.91,M(s.rc)));
-    // Rear takedown button & classic tangent rear sight block
     g.add(vb(.012,.011,.012,0,yTop-.002,z0+.004,MAT.s));
     g.add(vb(.022,.020,.042,0,yTop+.006,zf+.018,MAT.m));
     g.add(vb(.016,.006,.036,0,yTop+.017,zf+.016,MAT.b));
    }else{
-    // AK-12 railed dust cover with diopter sight
     g.add(vb(s.w*.94,s.h*.16,s.L*.94,0,yTop+.001,z0-s.L*.47,M(s.rc)));
     addRail(g,yTop+.011,z0-s.L*.02,s.L*.90);
     g.add(vb(.016,.018,.020,0,yTop+.019,z0-.018,MAT.m));
@@ -792,7 +790,6 @@ function model(w){
   g.add(vb(s.w*.92,s.h*.42,s.L*.86,0,-s.h*.24,z0-s.L*.46,M(s.rc)));
   g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
   if(s.ak){
-   // Compact AK bolt carrier & charging handle flush with receiver
    g.add(vb(.009,.018,.038,s.w*.48,yTop-.006,z0-s.L*.34,MAT.s));
    g.add(tilt(vb(.016,.028,.016,0,yTop+.024,zf-s.hl-.018,MAT.m),-.35));
   }
@@ -823,38 +820,31 @@ function model(w){
   }
   if(s.gt)g.add(vc(.010,s.hl+.05,0,.038,zf-(s.hl+.05)/2,MAT.m,12));
 
-  // Buttstocks — properly proportioned, aligned within receiver boundaries, with matching buttplates
   if(s.st==='mosinw'){
-   // Mosin-Nagant solid birch rifle stock: wrist + full comb (below receiver top) + matching steel buttplate
    const sw=s.w*.82;
    g.add(vb(sw,s.h*.64,.09,0,-s.h*.16,z0+.042,MAT.wl));
    g.add(tilt(vb(sw,s.h*.78,.18,0,-s.h*.24,z0+.165,MAT.wl),.07));
    g.add(tilt(vb(sw*1.02,s.h*.84,.014,0,-s.h*.30,z0+.256,MAT.m),.07));
   }else if(s.st==='svtw'){
-   // SVT-40 solid walnut rifle stock: semi-pistol wrist + tapered buttstock + matching steel buttplate
    const sw=s.w*.84;
    g.add(vb(sw,s.h*.68,.09,0,-s.h*.16,z0+.042,MAT.w));
    g.add(tilt(vb(sw,s.h*.82,.18,0,-s.h*.24,z0+.165,MAT.w),.07));
    g.add(tilt(vb(sw*1.02,s.h*.86,.016,0,-s.h*.30,z0+.256,MAT.m),.07));
   }else if(s.st==='akw'||s.st==='akp'||s.st==='akc'){
-   // AK series full-bodied buttstock staying strictly within receiver top & width bounds
    const smat=s.st==='akw'?MAT.w:MAT.b;
    const rmat=s.st==='akw'?MAT.m:MAT.g;
    const sw=s.w*.82;
    if(s.st==='akc'){
-    // AK-12 telescoping polymer stock with cheek rest & aligned rubber buttpad
     g.add(vb(s.w*.64,s.h*.44,.08,0,-s.h*.10,z0+.038,MAT.b));
     g.add(tilt(vb(sw,s.h*.76,.17,0,-s.h*.22,z0+.150,MAT.b),.06));
     g.add(vb(sw*.96,s.h*.20,.11,0,yTop-.014,z0+.135,MAT.g));
     g.add(tilt(vb(sw*1.02,s.h*.80,.018,0,-s.h*.27,z0+.238,MAT.g),.06));
    }else{
-    // AK-47 / AK-103 solid fixed stock flush with receiver rear
     g.add(vb(sw,s.h*.74,.09,0,-s.h*.11,z0+.042,smat));
     g.add(tilt(vb(sw,s.h*.86,.17,0,-s.h*.22,z0+.158,smat),.07));
     g.add(tilt(vb(sw*1.02,s.h*.88,.016,0,-s.h*.28,z0+.246,rmat),.07));
    }
   }else if(s.st==='remw'||s.st==='remp'){
-   // Remington 870 sporting wood or tactical polymer stock with matching recoil pad
    const isWood=s.st==='remw';
    const smat=isWood?MAT.w:MAT.b;
    const sw=s.w*.84;
@@ -904,10 +894,9 @@ function model(w){
   }else if(s.st==='svtw'){
    addGuard(g,-s.h*.42,s.tg!==undefined?s.tg:z0-s.L*.32,MAT.m);
   }else if(s.st==='remw'){
-   // Remington 870 classic wood: trigger guard placed tightly right in front of the stock wrist
    addGuard(g,-s.h*.42,s.tg!==undefined?s.tg:-.052,MAT.m);
   }else{
-   addGuard(g,-s.h*.42,s.gr?s.gz-.026:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b);
+   addGuard(g,-s.h*.42,s.gr?s.gz-.014:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b);
   }
   if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b));
   if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h);
