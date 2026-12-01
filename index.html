@@ -1139,7 +1139,7 @@ function model(w){
    }else{
     g.add(vb(s.w*.94,s.h*.16,s.L*.94,0,yTop+.001,z0-s.L*.47,M(s.rc)));
     addRail(g,yTop+.011,z0-s.L*.02,s.L*.90);
-    g.add(vb(.016,.018,.020,0,yTop+.019,z0-.018,MAT.m));
+    
    }
   }
   const lowL=s.ak?s.L:s.L*.86, lowZ=s.ak?(z0-s.L/2):(z0-s.L*.46);
@@ -1147,7 +1147,15 @@ function model(w){
   g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
   if(s.ak){
    g.add(vb(.009,.018,.038,s.w*.48,yTop-.006,z0-s.L*.34,MAT.s));
-   g.add(tilt(vb(.016,.028,.016,0,yTop+.024,zf-s.hl-.018,MAT.m),-.35));
+   const gbZ=zf-s.hl-.022;
+   g.add(vb(.022,.034,.024,0,.022,gbZ,MAT.m));
+   g.add(vc(.013,.028,0,.028,gbZ+.004,MAT.b,12));
+   const fsZ=tz+.030;
+   g.add(vb(.018,.032,.024,0,.022,fsZ,MAT.m));
+   g.add(vb(.020,.018,.014,0,.042,fsZ,MAT.b));
+   g.add(vb(.004,.016,.014,-.008,.044,fsZ,MAT.m));
+   g.add(vb(.004,.016,.014,.008,.044,fsZ,MAT.m));
+   g.add(vb(.003,.012,.003,0,.043,fsZ,MAT.b));
   }
   g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
   if(s.tube)g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
@@ -1156,12 +1164,13 @@ function model(w){
    else if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
    else if(s.ht==='ak'){
     g.add(vb(.048,.036,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
-    g.add(vb(.044,.026,s.hl*.96,0,.024,zf-s.hl*.48,M(s.hm)));
-    g.add(vb(.052,.058,.016,0,.006,zf-s.hl,MAT.m));
+    g.add(vb(.044,.030,s.hl*.98,0,.028,zf-s.hl*.49,M(s.hm)));
+    g.add(vb(.052,.058,.016,0,.004,zf-s.hl,MAT.m));
    }else{
-    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(.054,.054,s.hl,0,-.004,zf-s.hl/2,M(s.hm)));
+    const hgH=s.ak?.064:.054, hgY=s.ak?.002:-.004;
+    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(.054,hgH,s.hl,0,hgY,zf-s.hl/2,M(s.hm)));
     if(s.ht==='q'){
-     if(s.akRail){addRail(g,.026,zf,s.hl);addRail(g,-.032,zf,s.hl*.85)}
+     if(s.akRail){addRail(g,.034,zf,s.hl);addRail(g,-.032,zf,s.hl*.85)}
      else {g.add(vb(.008,.018,s.hl*.88,s.w*.52,0,zf-s.hl*.44,MAT.b));g.add(vb(.008,.018,s.hl*.82,-s.w*.52,0,zf-s.hl*.41,MAT.b))}
      addVents(g,s.w*.55,0,zf,s.hl,5);
      addVents(g,-s.w*.55,0,zf,s.hl,5);
@@ -1201,7 +1210,7 @@ function model(w){
     g.add(tilt(vb(sw*1.02,s.h*1.45,.018,0,-s.h*.44,z0+.240,MAT.g),.06));
    }else{
     const stk=sideSolid([
-     [-.01,.018],[.08,.010],[.250,.004],[.250,-.102],[.08,-.056],[0,-.042],[-.01,-.042]
+     [-.01,.024],[.08,.014],[.250,.006],[.250,-.098],[.08,-.052],[0,-.028],[-.01,-.028]
     ],[],sw,smat);
     stk.position.z=z0;g.add(stk);
     g.add(vb(sw*1.02,.108,.016,0,-.049,z0+.254,rmat));
