@@ -89,7 +89,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
 const E=id=>document.getElementById(id),V=E('view'),cv=E('c');
 const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)V.classList.add('coarse');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));R.shadowMap.enabled=true;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:!coarse,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));R.shadowMap.enabled=true;
 const S=new THREE.Scene();S.background=new THREE.Color(0x9fb4c6);S.fog=new THREE.Fog(0x9fb4c6,20,70);
 const cam=new THREE.PerspectiveCamera(70,1.6,.08,100);cam.position.set(0,1.65,0);cam.rotation.order='YXZ';S.add(cam);
 S.add(new THREE.HemisphereLight(0xffffff,0x667788,.95));
@@ -105,6 +105,24 @@ const STAND_C={
  pR:box(.08,2.2,.08,.6,1.1,-14.6,0x444444)
 };
 box(10,.9,.3,0,.45,-1.2,0x555a60);
+
+// ---- Арка в конце полигона с логотипом «РУС» ----
+(function(){
+ const sh=new THREE.Shape();
+ sh.moveTo(-5.4,0);sh.lineTo(-4.2,0);sh.lineTo(-4.2,3.0);
+ sh.absellipse(0,3.0,4.2,.8,Math.PI,0,true);
+ sh.lineTo(4.2,0);sh.lineTo(5.4,0);sh.lineTo(5.4,7.6);sh.lineTo(-5.4,7.6);sh.closePath();
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false,curveSegments:28});
+ const arch=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x8d8a80,roughness:.92}));
+ arch.position.set(0,0,-26.4);arch.receiveShadow=true;arch.userData={};S.add(arch);ENV.push(arch);
+ const fz=-25.4;
+ const pan=new THREE.Mesh(new THREE.PlaneGeometry(8.9,3.0),new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.8}));
+ pan.position.set(0,5.5,fz+.006);pan.userData={};S.add(pan);ENV.push(pan);
+ const tex=new THREE.TextureLoader().load('data:image/jpeg;base64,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');tex.anisotropy=4;
+ const lg=new THREE.Mesh(new THREE.PlaneGeometry(8.3,2.6),new THREE.MeshBasicMaterial({map:tex}));
+ lg.position.set(0,5.5,fz+.012);lg.userData={};S.add(lg);ENV.push(lg);
+})();
+
 
 // Target
 const SK=[[0,1.64],[0,1.4],[0,.85],[-.28,1.375],[.28,1.375],[-.28,1.1],[.28,1.1],[-.28,.825],[.28,.825],[-.1,.85],[.1,.85],[-.1,.425],[.1,.425],[-.1,0],[.1,0]];
@@ -179,6 +197,33 @@ const NM={head:'Голова',torso:'Торс',armL:'Лев. рука',armR:'П�
 const BASE={head:{hp:40,armor:60,mit:.6},torso:{hp:100,armor:100,mit:.7},armL:{hp:50,armor:30,mit:.35},armR:{hp:50,armor:30,mit:.35},legL:{hp:60,armor:30,mit:.35},legR:{hp:60,armor:30,mit:.35}};
 let logs=[],marks=[],act=0;
 const HG=new THREE.SphereGeometry(.012,6,6),HM=new THREE.MeshBasicMaterial({color:0x111111}),DG=new THREE.CircleGeometry(.035,10),DM=new THREE.MeshBasicMaterial({color:0x111111,side:THREE.DoubleSide});
+// След пули: клеится на поверхность, в которую попали (двигается вместе с ней), размер зависит от калибра
+const CALR_CLS={pistol:.0065,smg:.006,rifle:.0078,lmg:.0085,sniper:.010,shotgun:.005};
+const CALR={'Desert Eagle':.0095,'Colt M1911':.0075,'M45A1':.0075,'MP7':.005,'Steyr AUG':.0072,'Steyr AUG A3':.0072,'M4A1':.0072,'HK416':.0072,'АК-12':.0072,'M249':.0072,
+ 'АК-47':.0085,'АК-103':.0085,'FN FAL':.0095,'FN SCAR-H':.0095,'HK417':.0095,'ПКМ':.0085,'ПКП Печенег':.0085,
+ 'Мосин-Нагана':.0105,'СВТ-40':.0095,'СВД Драгунова':.0095,'AWM':.0125,'Barrett M82':.021};
+const decalR=()=>CALR[cur.n]||CALR_CLS[cur.cls]||.007;
+const DPG=new THREE.PlaneGeometry(1,1),DMAT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+ const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(8,8,8,1)');g.addColorStop(.46,'rgba(10,10,10,.96)');g.addColorStop(.55,'rgba(60,55,50,.5)');g.addColorStop(1,'rgba(60,55,50,0)');
+ x.fillStyle=g;x.fillRect(0,0,64,64);
+ return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})})();
+const _inv=new THREE.Matrix4(),_p=new THREE.Vector3(),_n=new THREE.Vector3(),_Z=new THREE.Vector3(0,0,1);
+function edgeRoom(o,p,n){ // сколько места до края детали, чтобы след не повис в воздухе
+ const g=o.geometry,pr=g&&g.parameters;if(!pr)return 1;
+ if(g.type==='BoxGeometry'){const hx=pr.width/2,hy=pr.height/2,hz=pr.depth/2,ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+  if(ax>.9)return Math.min(hy-Math.abs(p.y),hz-Math.abs(p.z));
+  if(ay>.9)return Math.min(hx-Math.abs(p.x),hz-Math.abs(p.z));
+  if(az>.9)return Math.min(hx-Math.abs(p.x),hy-Math.abs(p.y));return 1}
+ if(g.type==='PlaneGeometry')return Math.min(pr.width/2-Math.abs(p.x),pr.height/2-Math.abs(p.y));
+ if(g.type==='CircleGeometry')return pr.radius-Math.hypot(p.x,p.y);
+ return 1}
+function stamp(h,r){
+ const o=h.object;if(!h.face)return;
+ _inv.copy(o.matrixWorld).invert();_p.copy(h.point).applyMatrix4(_inv);_n.copy(h.face.normal).normalize();
+ const half=Math.min(r*1.9,Math.max(.003,edgeRoom(o,_p,_n)));
+ const m=new THREE.Mesh(DPG,DMAT);m.scale.setScalar(half*2);
+ m.position.copy(_p).addScaledVector(_n,.002);m.quaternion.setFromUnitVectors(_Z,_n);m.rotateZ(Math.random()*6.283);
+ o.add(m);addMark(m)}
 // ---- Мишень «грудная»: силуэт и кольца 10–5 по макету 1280×1280 ----
 let targetMode='dummy',cHit=0,cBest=0,cBestPt=null;
 const CH_S=1280,CH_RING=[127.5,255,382.5,510,637.5];
@@ -197,7 +242,7 @@ function chestTex(){
 }
 const CHEST=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshBasicMaterial({map:chestTex(),transparent:true,alphaTest:.5,side:THREE.DoubleSide}));m.userData={chest:1};m.visible=false;S.add(m);return m})();
 function placeChest(){CHEST.position.set(0,1.35,targetZ-.12)}
-function chestHit(h,pts){const m=new THREE.Mesh(DG,DM);m.position.copy(h.point);m.position.z+=.004;S.add(m);addMark(m);cHit++;if(pts>cBest){cBest=pts;cBestPt=h.point.clone()}}
+function chestHit(h,pts){stamp(h,decalR());cHit++;if(pts>cBest){cBest=pts;cBestPt=h.point.clone()}}
 function chestShot(){ // очки за выстрел = лучшее попадание среди дробинок
  if(!cHit)return;
  if(R_.on){R_.score+=cBest;R_.per[cur.ci]=(R_.per[cur.ci]||0)+cBest;R_.rings[cBest]=(R_.rings[cBest]||0)+1}
@@ -488,9 +533,10 @@ const MAT={
  rd: new THREE.MeshBasicMaterial({color:0xef4444}),
  br: new THREE.MeshStandardMaterial({color:0xc89d3c,roughness:.28,metalness:.88}),
 };
-function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c||dk);m.position.set(x,y,z);return m}
-function vc(r,l,x,y,z,c,seg=14){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,seg),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
-function vcone(r1,r2,l,x,y,z,c){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,l,14),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
+const GC=new Map();function gc(k,f){let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g}
+function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(gc('b'+w+'|'+h+'|'+d,()=>new THREE.BoxGeometry(w,h,d)),c||dk);m.position.set(x,y,z);return m}
+function vc(r,l,x,y,z,c,seg=14){const m=new THREE.Mesh(gc('c'+r+'|'+l+'|'+seg,()=>new THREE.CylinderGeometry(r,r,l,seg)),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
+function vcone(r1,r2,l,x,y,z,c){const m=new THREE.Mesh(gc('k'+r1+'|'+r2+'|'+l,()=>new THREE.CylinderGeometry(r1,r2,l,14)),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
 function tilt(m,a){m.rotation.x=a;return m}
 function addRail(g,y,z0,len){
  g.add(vb(.021,.007,len,0,y,z0-len/2,MAT.b));
@@ -584,18 +630,19 @@ const SPEC={
  // Snipers
  'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'mosinw',mg:0,gr:0,bolt:1,sg:'s',sc:.21,u:'mosin'},
  'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.36,ht:'t',hm:'w',st:'svtw',mg:'s',ml:.105,mc:'m',mz:-.225,gr:0,tg:-.135,mb:1,sg:'p',u:'svt'},
- 'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1,gr:0,mz:-.225},
- 'AWM':                  {L:.33,h:.058,w:.048,rc:'b',B:.64,br:.015,hl:.21,ht:'t',hm:'od',st:'awm_stock',mg:'s',ml:.085,mc:'b',sg:'s',sc:.28,bolt:1,mb:'awm',bp:1,u:'awm',gr:0,mz:-.180},
+ 'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1,gr:0,mz:-.088,mw:.082,mxw:.034},
+ 'AWM':                  {L:.33,h:.058,w:.048,rc:'b',B:.64,br:.015,hl:.21,ht:'t',hm:'od',st:'awm_stock',mg:'s',ml:.085,mc:'b',sg:'s',sc:.28,bolt:1,mb:'awm',bp:1,u:'awm',gr:0,mz:-.085,mw:.086,mxw:.034},
  'Barrett M82':          {L:.56,h:.092,w:.062,rc:'b',B:.56,br:.022,hl:.36,ht:'q',hm:'b',st:'b50',mg:'s',ml:.08,mc:'b',sg:'s',sc:.32,mb:'barrett',bp:1,gz:-.095,mz:-.255},
  // LMGs
  'ПКМ':                  {L:.48,h:.088,w:.056,rc:'m',B:.38,hl:.20,ht:'t',hm:'w',st:'w',mg:'b',mc:'od',gm:'w',gt:1,bp:1,belt:1,carry:1,gz:-.090,mz:-.240},
  'ПКП Печенег':          {L:.48,h:.090,w:.058,rc:'b',B:.42,hl:.36,ht:'r',hm:'b',st:'p',mg:'b',mc:'b',gm:'g',bp:1,belt:1,carry:1,mb:1,u:'pech',gz:-.090,mz:-.240},
  'M249':                 {L:.48,h:.090,w:.058,rc:'b',B:.36,hl:.22,ht:'q',hm:'b',st:'c',mg:'b',mc:'od',gm:'g',sg:'d',bp:1,belt:1,carry:1,mb:1,u:'m249',gz:-.090,mz:-.240},
 };
-function mgz(g,t,ml,z,c,h){const y=-h*.32;
+function mgz(g,t,ml,z,c,h,mw,mxw){const y=-h*.32;
  if(t==='s'){
-  g.add(vb(.028,ml+.012,.056,0,y-ml/2,z,c));
-  g.add(vb(.031,.010,.060,0,y-ml-.004,z,MAT.b));
+  const dz=mw||.056,dx=mxw||.028;
+  g.add(vb(dx,ml+.012,dz,0,y-ml/2,z,c));
+  g.add(vb(dx+.003,.010,dz+.004,0,y-ml-.004,z,MAT.b));
  }else if(t==='c'){
   g.add(tilt(vb(.028,ml*.58+.010,.052,0,y-ml*.26,z-ml*.02,c),.14));
   g.add(tilt(vb(.028,ml*.54+.010,.052,0,y-ml*.74,z-ml*.17,c),.48));
@@ -609,6 +656,31 @@ function addGuard(g,yb,zr,m){
  g.add(vb(.010,.028,.008,0,yb-.009,zf,m));
  g.add(vb(.010,.028,.008,0,yb-.009,zr,m));
  g.add(vb(.010,.006,.052,0,yb-.021,zf+.022,m));
+}
+// Скоба со спуском, вплотную прижатая к пистолетной рукояти ложи (zr — задняя стойка скобы у рукояти)
+function rifleGuard(g,zr,yT,yB){
+ const zf=zr-.042,hh=yT-yB,ym=(yT+yB)/2;
+ g.add(vb(.009,hh,.009,0,ym,zr,MAT.b));
+ g.add(vb(.009,hh,.007,0,ym,zf,MAT.b));
+ g.add(vb(.009,.006,zr-zf+.008,0,yB,(zr+zf)/2,MAT.b));
+ g.add(tilt(vb(.005,.022,.006,0,yB+.017,zr-.017,MAT.s),.32));
+}
+// Плоский профиль в плоскости (z,y), выдавленный по X, с круглыми отверстиями
+function sideSolid(pts,holes,wd,mat){
+ const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+ holes.forEach(([cz,cy,r])=>{const hp=new THREE.Path();hp.absarc(cz,cy,r,0,Math.PI*2,true);sh.holes.push(hp)});
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:wd,bevelEnabled:false,curveSegments:24});
+ geo.translate(0,0,-wd/2);geo.rotateY(-Math.PI/2);
+ return new THREE.Mesh(geo,mat)}
+// Цевьё СВД: деревянное, полностью закрывает ствол сверху, с продолговатыми прорезями
+function svdFore(g,s,zf){
+ const hl=s.hl,zc=zf-hl/2;
+ g.add(vb(.048,.040,hl,0,-.011,zc,MAT.w));
+ g.add(vb(.040,.032,hl*.92,0,.016,zc-hl*.02,MAT.w));
+ g.add(vb(.046,.044,.010,0,-.004,zf-hl+.003,MAT.m));
+ for(let i=0;i<5;i++){const z=zf-.040-i*.047;
+  g.add(vb(.003,.012,.030,.0245,-.011,z,MAT.b));
+  g.add(vb(.003,.012,.030,-.0245,-.011,z,MAT.b));}
 }
 function extraParts(g,s,z0,zf,tz,yTop){
  const u=s.u;if(!u)return;
@@ -631,9 +703,6 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.052,.040,s.L*1.02,0,-s.h*.25,z0-s.L*.50,MAT.od));
   g.add(vb(.050,.036,s.hl,0,-.016,zf-s.hl/2,MAT.od));
   g.add(vcone(.014,.024,.032,0,-.016,zf-s.hl-.016,MAT.od));
-  // Вентиляционные пазы на коротком цевье (3 аккуратных окна, как на фото)
-  addVents(g,.026,-.015,zf-.015,s.hl*.82,3);
-  addVents(g,-.026,-.015,zf-.015,s.hl*.82,3);
   // Планка Пикатинни сверху чёрного ресивера
   g.add(vb(.020,.010,s.L*.86,0,yTop+.005,z0-s.L*.45,MAT.b));
   // Длинный свободно вывешенный толстый чёрный ствол
@@ -804,7 +873,8 @@ function model(w){
   g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.m,14));
   if(s.tube)g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
   if(s.hl&&s.u!=='awm'){
-   if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
+   if(s.st==='svd')svdFore(g,s,zf);
+   else if(s.ht==='p')g.add(vb(.050,.048,s.hl,0,-.022,zf-s.B*.48,M(s.hm)));
    else if(s.ht==='ak'){
     g.add(vb(.048,.034,s.hl,0,-.012,zf-s.hl/2,M(s.hm)));
     g.add(vb(.042,.024,s.hl*.88,0,.026,zf-s.hl*.46,M(s.hm)));
@@ -897,22 +967,14 @@ function model(w){
    g.add(vb(.040,.018,.105,0,.018,z0+.135,MAT.g));
    g.add(vb(.038,.008,.095,0,.010,z0+.135,MAT.m));
   }else if(s.st==='awm_stock'){
-   // Фирменный приклад Accuracy International (AWM / L96A1) с вырезом thumbhole и интегрированной рукоятью
-   // Монолитная шейка ложи, соединяющая ствольную коробку с прикладом
-   g.add(vb(.048,.044,.050,0,-s.h*.22,z0+.020,MAT.od));
-   // Интегрированная пистолетная рукоять
-   g.add(tilt(vb(.044,.084,.042,0,-.048,z0+.044,MAT.od),-.24));
-   // Верхний гребень приклада над окном thumbhole
-   g.add(vb(.046,.028,.225,0,-.006,z0+.132,MAT.od));
-   // Нижняя перемычка от низа пистолетной рукояти к пятке приклада (замыкает окно thumbhole)
-   g.add(tilt(vb(.044,.024,.190,0,-.076,z0+.142,MAT.od),.04));
-   // Задний массив приклада
-   g.add(vb(.048,.094,.068,0,-.039,z0+.224,MAT.od));
-   // Регулируемый затыльник (чёрная проставка + резиновый тыльник)
-   g.add(vb(.050,.096,.014,0,-.039,z0+.264,MAT.b));
-   g.add(vb(.050,.096,.014,0,-.039,z0+.278,MAT.g));
-   // Компактный чёрный подщёчник, плотно лежащий прямо на гребне приклада (без воздуха!)
-   g.add(vb(.048,.013,.098,0,.013,z0+.152,MAT.b));
+   // Ложа Accuracy International: единый профиль с КРУГЛЫМ небольшим отверстием под большой палец, выше и длиннее прежней
+   const stk=sideSolid([[-.03,-.004],[0,.006],[.12,.010],[.268,.008],[.268,-.108],[.19,-.102],[.082,-.098],[.050,-.098],[.030,-.040],[.022,-.026],[-.03,-.026]],[[.150,-.040,.021]],.046,MAT.od);
+   stk.position.z=z0;g.add(stk);
+   // Задняя пластина: чёрная проставка + резиновый тыльник на всю высоту ложи
+   g.add(vb(.048,.118,.014,0,-.050,z0+.275,MAT.b));
+   g.add(vb(.050,.118,.014,0,-.050,z0+.289,MAT.g));
+   // Подщёчник — плотно на гребне ложи
+   g.add(vb(.046,.013,.098,0,.0165,z0+.152,MAT.b));
   }else if(s.st==='th'){
    g.add(vb(.040,.070,.26,0,-.022,z0+.13,MAT.od));
    g.add(vb(.028,.034,.06,0,-.018,z0+.05,MAT.b));
@@ -933,11 +995,13 @@ function model(w){
    addGuard(g,-s.h*.42,s.tg!==undefined?s.tg:z0-s.L*.32,MAT.m);
   }else if(s.st==='remw'){
    addGuard(g,-s.h*.42,s.tg!==undefined?s.tg:-.052,MAT.m);
+  }else if(s.u==='awm'||s.st==='svd'){
+   rifleGuard(g,z0+(s.u==='awm'?.034:.014),-.022,-.052);
   }else{
    addGuard(g,-s.h*.42,s.gr?s.gz-.014:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b);
   }
   if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b));
-  if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h);
+  if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h,s.mw,s.mxw);
   if(s.belt){
    for(let b=0;b<5;b++)g.add(vb(.012,.008,.026,.042,.015-b*.011,s.mz-.015+b*.004,MAT.br));
   }
@@ -1017,12 +1081,12 @@ function pellet(sp){
  RC.set(cam.position,d);let h=null;for(const x of RC.intersectObjects(rayList(),false)){if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;h=x;break}if(!h)return;
  const o=h.object,part=o.userData.part;
  if(o.userData.chest){chestHit(h,chestScore(h.uv.x*CH_S,(1-h.uv.y)*CH_S));return}
- if(!part){const n=h.face.normal.clone().transformDirection(o.matrixWorld),m=new THREE.Mesh(DG,DM);m.position.copy(h.point).addScaledVector(n,.01);m.lookAt(h.point.clone().add(n));S.add(m);addMark(m);return}
- const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);addMark(b);tg.rag.poke(h.point,d,impPow*1.35);return}
+ if(!part){stamp(h,decalR());return}
+ const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){stamp(h,decalR());tg.rag.poke(h.point,d,impPow*1.35);return}
  const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;let real=w.dmg;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
  if(p.armor>0){real*=1-p.mit*(1-w.pen);p.armor=Math.max(0,p.armor-w.dmg*.6);if(p.armor===0)armorGone[part]=1}
  real=Math.round(real);p.hp=Math.max(0,p.hp-real);
- const b=new THREE.Mesh(HG,HM);b.position.copy(o.worldToLocal(h.point.clone()));o.add(b);addMark(b);
+ stamp(h,decalR());
  if(part==='heart'||part==='head'){shotCrit++;if(critPart!=='heart')critPart=part}
  agg[part]=(agg[part]||0)+real;aggPt[part]=h.point.clone();
 }
