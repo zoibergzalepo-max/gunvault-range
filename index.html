@@ -10,32 +10,33 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:960px;margin:0 auto;padding:8px}
-#view{position:relative;width:100%;aspect-ratio:16/10;max-height:68vh;border-radius:10px;overflow:hidden;background:#222;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:relative;width:100%;aspect-ratio:16/10;max-height:68vh;border-radius:10px;overflow:hidden;background:#1a1c20;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #c{width:100%;height:100%;display:block}
-#cross{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;--g:4px;will-change:transform;transform:translateZ(0)}
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 62%,rgba(0,0,0,.38) 100%)}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;--g:4px;will-change:transform;transform:translateZ(0);z-index:2}
 #cross span{position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #cross .l,#cross .r{width:6px;height:1.5px;top:-0.75px}#cross .t,#cross .b{width:1.5px;height:6px;left:-0.75px}
 #cross .l{left:calc(-6px - var(--g))}#cross .r{left:var(--g)}#cross .t{top:calc(-6px - var(--g))}#cross .b{top:var(--g)}
 #cross.hit span{background:#ef4444}
 #cross.ads span{display:none}
-#cross.ads:before{content:"";position:absolute;width:calc(var(--g)*2);height:calc(var(--g)*2);left:calc(var(--g)*-1);top:calc(var(--g)*-1);border:1.5px solid rgba(255,255,255,.78);box-shadow:0 0 3px rgba(0,0,0,.6);border-radius:50%}
+#cross.ads:before{content:"";position:absolute;width:calc(var(--g)*2);height:calc(var(--g)*2);left:calc(var(--g)*-1);top:calc(var(--g)*-1);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 4px rgba(0,0,0,.7);border-radius:50%}
 #cross.ads.hit:before{border-color:#ef4444}
-#scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 0,transparent 36%,#000 37%)}
-#scope:before,#scope:after{content:"";position:absolute;background:#000;left:50%;top:50%}
+#scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 0,transparent 35%,rgba(0,0,0,.85) 36.5%,#000 38%);z-index:3}
+#scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85);left:50%;top:50%}
 #scope:before{width:1px;height:74%;transform:translate(-50%,-50%)}#scope:after{height:1px;width:74%;transform:translate(-50%,-50%)}
 #scope.on{display:block}
-#fl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.f{position:absolute;font-weight:800;font-size:20px;text-shadow:0 0 3px #000,0 0 3px #000;transform:translate(-50%,-50%);animation:fy 1s forwards}
+#fl{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.f{position:absolute;font-weight:800;font-size:20px;text-shadow:0 1px 4px #000,0 0 2px #000;transform:translate(-50%,-50%);animation:fy 1s forwards}
 .f.big{font-size:30px;animation-duration:1.8s}
 @keyframes fy{to{margin-top:-60px;opacity:0}}
-#rbar{position:absolute;left:50%;bottom:14%;width:50%;transform:translateX(-50%);height:24px;background:rgba(0,0,0,.6);border-radius:6px;display:none;overflow:hidden}
+#rbar{position:absolute;left:50%;bottom:14%;width:50%;transform:translateX(-50%);height:24px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);border-radius:6px;display:none;overflow:hidden;z-index:3;border:1px solid rgba(255,255,255,.15)}
 #rbar i{position:absolute;left:0;top:0;bottom:0;background:#fb923c;width:0}
 #rbar span{position:absolute;inset:0;text-align:center;line-height:24px;color:#fff;font-size:13px;font-weight:700}
-#hint{position:absolute;left:0;right:0;top:8px;text-align:center;color:#fff;font-size:13px;text-shadow:0 0 3px #000;pointer-events:none}
-.tb{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(220,38,38,.55);color:#fff;font-weight:800;display:none;touch-action:none;min-width:0;flex:none;cursor:pointer}
+#hint{position:absolute;left:0;right:0;top:8px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;z-index:2}
+.tb{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(220,38,38,.55);backdrop-filter:blur(4px);color:#fff;font-weight:800;display:none;touch-action:none;min-width:0;flex:none;cursor:pointer;z-index:3}
 #fb{right:14px;bottom:14px;width:84px;height:84px;font-size:14px}
 #sb{right:112px;bottom:22px;width:58px;height:58px;font-size:12px;background:rgba(30,30,30,.6)}
-#ib{display:block;left:14px;bottom:22px;width:62px;height:62px;font-size:12px;background:rgba(30,30,30,.62);z-index:2}
+#ib{display:block;left:14px;bottom:22px;width:62px;height:62px;font-size:12px;background:rgba(30,30,30,.62);z-index:3}
 #ib.on{background:rgba(194,65,12,.85);border-color:#fff}
 .coarse #fb,.coarse #sb{display:block}
 .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
@@ -59,9 +60,9 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 .part.dead b{color:var(--bad)}
 #log{font-size:13px;min-height:84px;line-height:1.45}
 #log div:first-child{font-weight:700}
-#rh{position:absolute;right:10px;top:8px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 0 3px #000;pointer-events:none}
-#ov{position:absolute;inset:0;background:rgba(10,10,10,.8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;z-index:5}
-#ov h2{margin:0}#ov button{padding:12px 22px;border-radius:10px;border:0;background:var(--ac);color:#fff;font-size:16px;font-weight:700}
+#rh{position:absolute;right:10px;top:8px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 3px #000;pointer-events:none;z-index:2}
+#ov{position:absolute;inset:0;background:rgba(10,10,10,.82);backdrop-filter:blur(4px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;z-index:5}
+#ov h2{margin:0}#ov button{padding:12px 22px;border-radius:10px;border:0;background:var(--ac);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 </style></head><body>
 <div class="wrap">
 <div id="view"><canvas id="c"></canvas><div id="scope"></div>
@@ -89,22 +90,205 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
 const E=id=>document.getElementById(id),V=E('view'),cv=E('c');
 const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)V.classList.add('coarse');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:!coarse,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));R.shadowMap.enabled=true;
-const S=new THREE.Scene();S.background=new THREE.Color(0x9fb4c6);S.fog=new THREE.Fog(0x9fb4c6,20,70);
-const cam=new THREE.PerspectiveCamera(70,1.6,.08,100);cam.position.set(0,1.65,0);cam.rotation.order='YXZ';S.add(cam);
-S.add(new THREE.HemisphereLight(0xffffff,0x667788,.95));
-const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(4,9,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-20,near:1,far:30});sun.target.position.set(0,0,-12);S.add(sun,sun.target);
-const ENV=[];function box(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,z);m.receiveShadow=true;m.userData={};S.add(m);ENV.push(m);return m}
-box(10,.1,44,0,-.05,-20,0x6b6f73);box(.4,3,44,-5.2,1.5,-20,0x8a8a82);box(.4,3,44,5.2,1.5,-20,0x8a8a82);box(10.8,5,.6,0,2.5,-27,0x7a6a58);
-const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x5a7a4a}));grass.rotation.x=-Math.PI/2;grass.position.y=-.11;S.add(grass);
-for(let z=-5;z>=-20;z-=5)box(10,.01,.12,0,.005,z,0xe5e5e5);
+
+// ---- 1. Улучшенный рендерер с ACES Filmic тональной компрессией и мягкими тенями ----
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:!coarse,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));
+R.shadowMap.enabled=true;
+R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;
+R.toneMappingExposure=1.08;
+R.outputEncoding=THREE.sRGBEncoding;
+
+const S=new THREE.Scene();
+
+// ---- 2. Процедурная карта окружения (для реалистичных бликов на металле оружия) ----
+(function createEnvMap(){
+ const c=document.createElement('canvas');c.width=256;c.height=128;
+ const ctx=c.getContext('2d');
+ const g=ctx.createLinearGradient(0,0,0,128);
+ g.addColorStop(0,'#3b6998');
+ g.addColorStop(0.45,'#a6c8e0');
+ g.addColorStop(0.50,'#e8dcc8');
+ g.addColorStop(0.55,'#5e6358');
+ g.addColorStop(1,'#2c302e');
+ ctx.fillStyle=g;ctx.fillRect(0,0,256,128);
+ ctx.fillStyle='rgba(255,250,235,0.95)';
+ ctx.beginPath();ctx.arc(180,28,14,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,0.35)';
+ ctx.fillRect(20,36,70,8);ctx.fillRect(110,22,55,6);
+ const tex=new THREE.CanvasTexture(c);
+ tex.mapping=THREE.EquirectangularReflectionMapping;
+ tex.encoding=THREE.sRGBEncoding;
+ S.environment=tex;
+ S.background=tex;
+})();
+S.fog=new THREE.FogExp2(0x9cb4c9,0.014);
+
+const cam=new THREE.PerspectiveCamera(70,1.6,.08,120);cam.position.set(0,1.65,0);cam.rotation.order='YXZ';S.add(cam);
+
+// ---- 3. Освещение: тёплое солнце + холодный свет неба + контровой свет ----
+const hemi=new THREE.HemisphereLight(0xdbeafe,0x4b5348,0.85);
+S.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff4e0,1.35);
+sun.position.set(6,13,5);
+sun.castShadow=true;
+sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
+sun.shadow.bias=-0.0005;
+sun.shadow.normalBias=0.02;
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-28,near:1,far:42});
+sun.target.position.set(0,0,-14);
+S.add(sun,sun.target);
+
+const rimLight=new THREE.DirectionalLight(0x93c5fd,0.45);
+rimLight.position.set(-5,6,-24);
+S.add(rimLight);
+
+const muzzleLight=new THREE.PointLight(0xffaa33,0,5.5,1.8);
+cam.add(muzzleLight);
+muzzleLight.position.set(0.15,-0.05,-0.75);
+
+// ---- 4. Процедурные текстуры для окружения ----
+function makeTex(type,rx=1,ry=1){
+ const c=document.createElement('canvas');c.width=256;c.height=256;
+ const ctx=c.getContext('2d');
+ if(type==='bakelite'){
+  ctx.fillStyle='#6e2314';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<1800;i++){
+   ctx.fillStyle=Math.random()>.5?'rgba(40,10,5,.25)':'rgba(155,65,30,.22)';
+   ctx.fillRect(Math.random()*256,Math.random()*256,4,16);
+  }
+  ctx.strokeStyle='rgba(30,8,4,.4)';ctx.lineWidth=2;
+  for(let x=-256;x<512;x+=14){
+   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+256,256);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+256,0);ctx.lineTo(x,256);ctx.stroke();
+  }
+ }else if(type==='wood'){
+  ctx.fillStyle='#78441e';ctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=2){
+   ctx.fillStyle=y%4===0?'rgba(45,20,6,.28)':'rgba(165,98,42,.2)';
+   ctx.fillRect(0,y,256,2);
+  }
+ }else if(type==='metal'){
+  ctx.fillStyle='#3b4048';ctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y++){
+   ctx.fillStyle=Math.random()>.5?'rgba(255,255,255,.04)':'rgba(0,0,0,.08)';
+   ctx.fillRect(0,y,256,1);
+  }
+ }else if(type==='concrete'){
+  ctx.fillStyle='#686c70';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<6000;i++){
+   const v=95+Math.random()*35|0;
+   ctx.fillStyle=`rgba(${v},${v},${v+2},0.25)`;
+   ctx.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*3,2+Math.random()*3);
+  }
+  ctx.strokeStyle='rgba(35,38,40,0.45)';ctx.lineWidth=2;
+  ctx.strokeRect(1,1,254,254);
+  ctx.beginPath();ctx.moveTo(0,128);ctx.lineTo(256,128);ctx.stroke();
+ }else if(type==='wall'){
+  ctx.fillStyle='#8c897e';ctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=32){
+   ctx.fillStyle='rgba(40,38,34,0.3)';ctx.fillRect(0,y,256,2);
+   const off=(y/32)%2===0?0:32;
+   for(let x=off;x<256;x+=64)ctx.fillRect(x,y,2,32);
+  }
+  for(let i=0;i<3500;i++){
+   ctx.fillStyle=Math.random()>.5?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.08)';
+   ctx.fillRect(Math.random()*256,Math.random()*256,3,3);
+  }
+ }else if(type==='grass'){
+  ctx.fillStyle='#4a6b3b';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<7000;i++){
+   ctx.fillStyle=Math.random()>.5?'rgba(98,136,68,0.35)':'rgba(44,68,32,0.35)';
+   ctx.fillRect(Math.random()*256,Math.random()*256,2,5);
+  }
+ }else if(type==='sandbag'){
+  ctx.fillStyle='#8f8267';ctx.fillRect(0,0,256,256);
+  ctx.strokeStyle='rgba(60,52,38,0.22)';ctx.lineWidth=1;
+  for(let i=0;i<256;i+=4){
+   ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,256);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(256,i);ctx.stroke();
+  }
+ }
+ const tx=new THREE.CanvasTexture(c);
+ tx.wrapS=tx.wrapT=THREE.RepeatWrapping;
+ if(rx!==1||ry!==1)tx.repeat.set(rx,ry);
+ tx.anisotropy=4;
+ return tx;
+}
+const TX_BAK=makeTex('bakelite'),TX_WOOD=makeTex('wood'),TX_MET=makeTex('metal');
+const TX_CONC=makeTex('concrete',5,22),TX_WALL=makeTex('wall',14,2),TX_GRASS=makeTex('grass',45,45),TX_BAG=makeTex('sandbag',2,1);
+
+// ---- 5. Построение детализированного полигона ----
+const ENV=[];
+function box(w,h,d,x,y,z,c,matOverride){
+ const mat=matOverride||new THREE.MeshStandardMaterial({color:c,roughness:.85});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=y>0.2;m.userData={};
+ S.add(m);ENV.push(m);return m;
+}
+const floorMat=new THREE.MeshStandardMaterial({map:TX_CONC,bumpMap:TX_CONC,bumpScale:0.015,roughness:0.88,metalness:0.05});
+const wallMat=new THREE.MeshStandardMaterial({map:TX_WALL,bumpMap:TX_WALL,bumpScale:0.02,roughness:0.9,metalness:0.05});
+const backWallMat=new THREE.MeshStandardMaterial({map:TX_WOOD,color:0x6e5a47,roughness:0.92});
+
+box(10,.1,44,0,-.05,-20,0x6b6f73,floorMat);
+box(.4,3.2,44,-5.2,1.6,-20,0x8a8a82,wallMat);
+box(.4,3.2,44,5.2,1.6,-20,0x8a8a82,wallMat);
+box(10.8,5,.6,0,2.5,-27,0x7a6a58,backWallMat);
+
+for(let z=-2;z>=-24;z-=3){
+ box(.16,.24,1.4,-4.92,.12,z,z%6===0?0xd97706:0x27272a);
+ box(.16,.24,1.4,4.92,.12,z,z%6===0?0xd97706:0x27272a);
+}
+const pillarMat=new THREE.MeshStandardMaterial({color:0x374151,roughness:0.5,metalness:0.6});
+const lampGlow=new THREE.MeshBasicMaterial({color:0xfff7ed});
+for(let z=-4;z>=-22;z-=6){
+ box(.22,3.4,.22,-4.9,1.7,z,0x374151,pillarMat);
+ box(.22,3.4,.22,4.9,1.7,z,0x374151,pillarMat);
+ box(10.2,.18,.18,0,3.45,z,0x374151,pillarMat);
+ [-2.5,2.5].forEach(lx=>{
+  box(.7,.08,.22,lx,3.34,z,0x1f2937);
+  const bulb=new THREE.Mesh(new THREE.PlaneGeometry(.62,.14),lampGlow);
+  bulb.rotation.x=Math.PI/2;bulb.position.set(lx,3.295,z);S.add(bulb);
+ });
+}
+
+box(10,.88,.32,0,.44,-1.2,0x4b5563,floorMat);
+box(10.1,.06,.38,0,.90,-1.2,0x334155);
+const bagMat=new THREE.MeshStandardMaterial({map:TX_BAG,bumpMap:TX_BAG,bumpScale:0.015,roughness:0.95});
+for(let row=0;row<2;row++){
+ for(let bx=-4.3;bx<=4.3;bx+=0.85){
+  if(Math.abs(bx)<1.1&&row===1)continue;
+  const bag=new THREE.Mesh(new THREE.BoxGeometry(.78,.22,.42),bagMat);
+  bag.position.set(bx+(row%2?.2:0),1.03+row*.20,-1.22);
+  bag.rotation.y=(Math.random()-.5)*.08;
+  bag.castShadow=true;bag.receiveShadow=true;
+  S.add(bag);ENV.push(bag);
+ }
+}
+
+const tireMat=new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:0.85});
+const tireGeo=new THREE.TorusGeometry(.36,.14,10,18);
+for(let tx=-4.2;tx<=4.2;tx+=0.85){
+ for(let ty=0;ty<3;ty++){
+  const tire=new THREE.Mesh(tireGeo,tireMat);
+  tire.position.set(tx+(ty%2?.15:0),.42+ty*.62,-26.3);
+  tire.castShadow=true;tire.receiveShadow=true;
+  S.add(tire);ENV.push(tire);
+ }
+}
+
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({map:TX_GRASS,roughness:0.95}));
+grass.rotation.x=-Math.PI/2;grass.position.y=-.11;grass.receiveShadow=true;S.add(grass);
+
+for(let z=-5;z>=-20;z-=5){
+ box(9.6,.012,.14,0,.006,z,0xd97706);
+}
 const STAND_C={
- base:box(1.4,.06,.5,0,.03,-14.2,0x444444),
- pL:box(.08,2.2,.08,-.6,1.1,-14.6,0x444444),
- pR:box(.08,2.2,.08,.6,1.1,-14.6,0x444444)
+ base:box(1.4,.06,.5,0,.03,-14.2,0x33363a),
+ pL:box(.08,2.2,.08,-.6,1.1,-14.6,0x33363a),
+ pR:box(.08,2.2,.08,.6,1.1,-14.6,0x33363a)
 };
-box(10,.9,.3,0,.45,-1.2,0x555a60);
 
 // ---- Арка в конце полигона с логотипом «РУС» ----
 (function(){
@@ -112,17 +296,16 @@ box(10,.9,.3,0,.45,-1.2,0x555a60);
  sh.moveTo(-5.4,0);sh.lineTo(-4.2,0);sh.lineTo(-4.2,3.0);
  sh.absellipse(0,3.0,4.2,.8,Math.PI,0,true);
  sh.lineTo(4.2,0);sh.lineTo(5.4,0);sh.lineTo(5.4,7.6);sh.lineTo(-5.4,7.6);sh.closePath();
- const geo=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false,curveSegments:28});
- const arch=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x8d8a80,roughness:.92}));
- arch.position.set(0,0,-26.4);arch.receiveShadow=true;arch.userData={};S.add(arch);ENV.push(arch);
- const fz=-25.4;
- const pan=new THREE.Mesh(new THREE.PlaneGeometry(8.9,3.0),new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.8}));
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:true,bevelThickness:0.04,bevelSize:0.04,bevelSegments:2,curveSegments:28});
+ const arch=new THREE.Mesh(geo,wallMat);
+ arch.position.set(0,0,-26.4);arch.receiveShadow=true;arch.castShadow=true;arch.userData={};S.add(arch);ENV.push(arch);
+ const fz=-25.36;
+ const pan=new THREE.Mesh(new THREE.PlaneGeometry(8.9,3.0),new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.6}));
  pan.position.set(0,5.5,fz+.006);pan.userData={};S.add(pan);ENV.push(pan);
  const tex=new THREE.TextureLoader().load('data:image/jpeg;base64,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');tex.anisotropy=4;
  const lg=new THREE.Mesh(new THREE.PlaneGeometry(8.3,2.6),new THREE.MeshBasicMaterial({map:tex}));
  lg.position.set(0,5.5,fz+.012);lg.userData={};S.add(lg);ENV.push(lg);
 })();
-
 
 // Target
 const SK=[[0,1.64],[0,1.4],[0,.85],[-.28,1.375],[.28,1.375],[-.28,1.1],[.28,1.1],[-.28,.825],[.28,.825],[-.1,.85],[.1,.85],[-.1,.425],[.1,.425],[-.1,0],[.1,0]];
@@ -151,9 +334,9 @@ const CL=0x4b5563,AR=0x667558,TGS=[];
 let targetZ=-14;
 function makeStand(x,z){
  return {
-  base:box(1.4,.06,.5,x,.03,z+.2,0x444444),
-  pL:box(.08,2.2,.08,x-.6,1.1,z-.2,0x444444),
-  pR:box(.08,2.2,.08,x+.6,1.1,z-.2,0x444444)
+  base:box(1.4,.06,.5,x,.03,z+.2,0x33363a),
+  pL:box(.08,2.2,.08,x-.6,1.1,z-.2,0x33363a),
+  pR:box(.08,2.2,.08,x+.6,1.1,z-.2,0x33363a)
  };
 }
 function placeStand(st,x,z){
@@ -164,7 +347,7 @@ function placeStand(st,x,z){
 STAND_C.base.visible=false;STAND_C.pL.visible=false;STAND_C.pR.visible=false;
 const ST_MID=makeStand(0,-14),ST_L=makeStand(-3,-5),ST_R=makeStand(3,-5);
 function makeTarget(px,pz,armored=true){const TG=new THREE.Group();TG.position.set(px,0,pz);S.add(TG);const PM={head:[],torso:[],armL:[],armR:[],legL:[],legR:[]},ALL=[];
-function add(part,geo,x,y,z,o={}){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:o.c||CL,roughness:.7}));m.position.set(x,y,z);m.castShadow=true;m.userData={part,a:o.a,c:o.c||CL,only:o.only,bone:o.bone};TG.add(m);PM[part].push(m);ALL.push(m);return m}
+function add(part,geo,x,y,z,o={}){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:o.c||CL,roughness:.55,metalness:o.a?0.25:0.05}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.userData={part,a:o.a,c:o.c||CL,only:o.only,bone:o.bone};TG.add(m);PM[part].push(m);ALL.push(m);return m}
 const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 const aLeg=armored?AR:null,aArm=armored?AR:null,aTorso=armored?AR:null,aHead=armored?0x55604a:null;
 add('legL',B(.15,.425,.17),-.1,.6375,0,{a:aLeg,bone:'thL'});add('legL',B(.15,.425,.17),-.1,.2125,0,{a:aLeg,bone:'shL'});add('legR',B(.15,.425,.17),.1,.6375,0,{a:aLeg,bone:'thR'});add('legR',B(.15,.425,.17),.1,.2125,0,{a:aLeg,bone:'shR'});
@@ -172,7 +355,7 @@ add('torso',B(.42,.55,.24),0,1.125,0,{bone:'torso'});add('torso',B(.46,.4,.28),0
 add('armL',B(.1,.275,.12),-.28,1.2375,0,{a:aArm,bone:'uaL'});add('armL',B(.1,.275,.12),-.28,.9625,0,{a:aArm,bone:'laL'});add('armR',B(.1,.275,.12),.28,1.2375,0,{a:aArm,bone:'uaR'});add('armR',B(.1,.275,.12),.28,.9625,0,{a:aArm,bone:'laR'});
 add('head',new THREE.SphereGeometry(.1,20,14),0,1.64,0,{c:0xd4a373,bone:'head'});
 add('head',new THREE.SphereGeometry(.118,20,12,0,6.283,0,1.75),0,1.655,0,{a:aHead,only:1,bone:'head'});
-const heart=new THREE.Mesh(new THREE.CircleGeometry(.055,24),new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:.55}));heart.position.set(.09,1.2,.1415);heart.userData={part:'heart'};TG.add(heart);ALL.push(heart);ALL.forEach(m=>m.userData.tgt=TGS.length);heart.userData.bone='torso';const tt={G:TG,PM,ALL,armored,bx:px,dz:pz};tt.rag=makeRag(tt);TGS.push(tt);return tt}
+const heart=new THREE.Mesh(new THREE.CircleGeometry(.055,24),new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:.65}));heart.position.set(.09,1.2,.1415);heart.userData={part:'heart'};TG.add(heart);ALL.push(heart);ALL.forEach(m=>m.userData.tgt=TGS.length);heart.userData.bone='torso';const tt={G:TG,PM,ALL,armored,bx:px,dz:pz};tt.rag=makeRag(tt);TGS.push(tt);return tt}
 makeTarget(0,-14,true);makeTarget(-3,-5,false);makeTarget(3,-5,false);
 
 function applyTargetZ(z){
@@ -196,8 +379,6 @@ function applyTargetZ(z){
 const NM={head:'Голова',torso:'Торс',armL:'Лев. рука',armR:'Прав. рука',legL:'Лев. нога',legR:'Прав. нога'};
 const BASE={head:{hp:40,armor:60,mit:.6},torso:{hp:100,armor:100,mit:.7},armL:{hp:50,armor:30,mit:.35},armR:{hp:50,armor:30,mit:.35},legL:{hp:60,armor:30,mit:.35},legR:{hp:60,armor:30,mit:.35}};
 let logs=[],marks=[],act=0;
-const HG=new THREE.SphereGeometry(.012,6,6),HM=new THREE.MeshBasicMaterial({color:0x111111}),DG=new THREE.CircleGeometry(.035,10),DM=new THREE.MeshBasicMaterial({color:0x111111,side:THREE.DoubleSide});
-// След пули: клеится на поверхность, в которую попали (двигается вместе с ней), размер зависит от калибра
 const CALR_CLS={pistol:.0065,smg:.006,rifle:.0078,lmg:.0085,sniper:.010,shotgun:.005};
 const CALR={'Desert Eagle':.0095,'Colt M1911':.0075,'M45A1':.0075,'MP7':.005,'Steyr AUG':.0072,'Steyr AUG A3':.0072,'M4A1':.0072,'HK416':.0072,'АК-12':.0072,'M249':.0072,
  'АК-47':.0085,'АК-103':.0085,'FN FAL':.0095,'FN SCAR-H':.0095,'HK417':.0095,'ПКМ':.0085,'ПКП Печенег':.0085,
@@ -208,7 +389,7 @@ const DPG=new THREE.PlaneGeometry(1,1),DMAT=(()=>{const c=document.createElement
  x.fillStyle=g;x.fillRect(0,0,64,64);
  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})})();
 const _inv=new THREE.Matrix4(),_p=new THREE.Vector3(),_n=new THREE.Vector3(),_Z=new THREE.Vector3(0,0,1);
-function edgeRoom(o,p,n){ // сколько места до края детали, чтобы след не повис в воздухе
+function edgeRoom(o,p,n){
  const g=o.geometry,pr=g&&g.parameters;if(!pr)return 1;
  if(g.type==='BoxGeometry'){const hx=pr.width/2,hy=pr.height/2,hz=pr.depth/2,ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
   if(ax>.9)return Math.min(hy-Math.abs(p.y),hz-Math.abs(p.z));
@@ -224,10 +405,11 @@ function stamp(h,r){
  const m=new THREE.Mesh(DPG,DMAT);m.scale.setScalar(half*2);
  m.position.copy(_p).addScaledVector(_n,.002);m.quaternion.setFromUnitVectors(_Z,_n);m.rotateZ(Math.random()*6.283);
  o.add(m);addMark(m)}
+
 // ---- Мишень «грудная»: силуэт и кольца 10–5 по макету 1280×1280 ----
 let targetMode='dummy',cHit=0,cBest=0,cBestPt=null;
 const CH_S=1280,CH_RING=[127.5,255,382.5,510,637.5];
-function chestScore(u,v){ // очки по точке попадания; null — мимо силуэта (прозрачные углы)
+function chestScore(u,v){
  if(v<460&&(u<346||u>934))return null;
  const r=Math.hypot(u-640,v-640);let k=10;for(const R0 of CH_RING){if(r<R0)return k;k--}return 5;
 }
@@ -240,10 +422,10 @@ function chestTex(){
  [[640,630,10],[495,790,9],[410,870,8],[315,955,7],[235,1048,6],[145,1135,5]].forEach(([px,py,t])=>{x.save();x.translate(px*k,py*k);x.rotate(-.7);x.fillText(t,0,0);x.restore()});
  x.restore();const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
 }
-const CHEST=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshBasicMaterial({map:chestTex(),transparent:true,alphaTest:.5,side:THREE.DoubleSide}));m.userData={chest:1};m.visible=false;S.add(m);return m})();
+const CHEST=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshStandardMaterial({map:chestTex(),transparent:true,alphaTest:.5,side:THREE.DoubleSide,roughness:0.75}));m.userData={chest:1};m.visible=false;S.add(m);return m})();
 function placeChest(){CHEST.position.set(0,1.35,targetZ-.12)}
 function chestHit(h,pts){stamp(h,decalR());cHit++;if(pts>cBest){cBest=pts;cBestPt=h.point.clone()}}
-function chestShot(){ // очки за выстрел = лучшее попадание среди дробинок
+function chestShot(){
  if(!cHit)return;
  if(R_.on){R_.score+=cBest;R_.per[cur.ci]=(R_.per[cur.ci]||0)+cBest;R_.rings[cBest]=(R_.rings[cBest]||0)+1}
  popup(String(cBest),cBestPt,cBest>=9?'#fde047':'#e5e7eb',cBest===10);
@@ -412,7 +594,7 @@ function actSound(w){const t=(a,f,v,d=.03)=>setTimeout(()=>snd(d,f,v),a);
  if(ACT_BOLT.has(w.n)){t(550,2200,.32);t(800,1100,.38,.045);t(1150,1700,.34);t(1400,2600,.3)}
  else if(ACT_PUMP.has(w.n)){t(380,1500,.4,.04);t(560,2300,.38)}
  else if(w.cls==='pistol'&&!w.auto)t(40,3000,.12,.02)}
-function casing(w){ // звон гильзы о бетон: у быстрых автоматов не на каждый выстрел
+function casing(w){
  if(w.cls==='launcher'||w.sup||(w.delay<120&&Math.random()>.3))return;
  const d=ACT_BOLT.has(w.n)?950:ACT_PUMP.has(w.n)?700:330+Math.random()*130,hull=w.cls==='shotgun';
  setTimeout(()=>snd(hull?.05:.04,hull?2600:5200+Math.random()*1600,hull?.1:.07),d)}
@@ -485,53 +667,45 @@ let cur=WS[0],rel=null,nextShot=0,bloom=0,adsBloom=0,kick=0,vmk=0,flash=0,scoped
 let inspect=false,inspP=0,inspYaw=.65,inspPitch=-.12,inspZoom=1;
 const VM=new THREE.Group();cam.add(VM);
 
-function makeTex(type){
- const c=document.createElement('canvas');c.width=128;c.height=128;
+// ---- 6. Объёмная дульная вспышка ----
+const fl=(()=>{
+ const g=new THREE.Group();
+ const c=document.createElement('canvas');c.width=c.height=64;
  const ctx=c.getContext('2d');
- if(type==='bakelite'){
-  ctx.fillStyle='#6e2314';ctx.fillRect(0,0,128,128);
-  for(let i=0;i<900;i++){
-   ctx.fillStyle=Math.random()>.5?'rgba(40,10,5,.25)':'rgba(155,65,30,.22)';
-   ctx.fillRect(Math.random()*128,Math.random()*128,3,12);
-  }
-  ctx.strokeStyle='rgba(30,8,4,.45)';ctx.lineWidth=1.5;
-  for(let x=-128;x<256;x+=10){
-   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+128,128);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(x+128,0);ctx.lineTo(x,128);ctx.stroke();
-  }
- }else if(type==='wood'){
-  ctx.fillStyle='#78441e';ctx.fillRect(0,0,128,128);
-  for(let y=0;y<128;y+=2){
-   ctx.fillStyle=y%4===0?'rgba(45,20,6,.28)':'rgba(165,98,42,.2)';
-   ctx.fillRect(0,y,128,2);
-  }
- }else if(type==='metal'){
-  ctx.fillStyle='#3b4048';ctx.fillRect(0,0,128,128);
-  for(let y=0;y<128;y++){
-   ctx.fillStyle=Math.random()>.5?'rgba(255,255,255,.04)':'rgba(0,0,0,.08)';
-   ctx.fillRect(0,y,128,1);
-  }
+ const gr=ctx.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,240,1)');
+ gr.addColorStop(0.25,'rgba(255,215,90,0.95)');
+ gr.addColorStop(0.6,'rgba(255,110,20,0.45)');
+ gr.addColorStop(1,'rgba(255,80,0,0)');
+ ctx.fillStyle=gr;ctx.fillRect(0,0,64,64);
+ const tex=new THREE.CanvasTexture(c);
+ const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+ for(let i=0;i<3;i++){
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(.18,.18),mat);
+  p.rotation.z=i*Math.PI/3;
+  g.add(p);
  }
- const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return tx;
-}
-const TX_BAK=makeTex('bakelite'),TX_WOOD=makeTex('wood'),TX_MET=makeTex('metal');
+ const sideP=new THREE.Mesh(new THREE.PlaneGeometry(.24,.10),mat);
+ sideP.rotation.y=Math.PI/2;sideP.position.z=-.06;
+ g.add(sideP);
+ g.visible=false;
+ return g;
+})();
 
 const dk=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.5});
-const mm=new THREE.MeshBasicMaterial({color:0xffd24a});
-const fl=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mm);fl.visible=false;
 const MAT={
- w:  new THREE.MeshStandardMaterial({map:TX_WOOD,color:0xa86432,roughness:.62,metalness:.06}),
- wl: new THREE.MeshStandardMaterial({map:TX_WOOD,color:0xc98249,roughness:.58,metalness:.05}),
- bak:new THREE.MeshStandardMaterial({map:TX_BAK,color:0x9e3822,roughness:.48,metalness:.08}),
- b:  new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:.52,metalness:.28}),
- m:  new THREE.MeshStandardMaterial({map:TX_MET,color:0x606670,roughness:.30,metalness:.78}),
- s:  new THREE.MeshStandardMaterial({color:0xb8c0c8,roughness:.20,metalness:.90}),
- t:  new THREE.MeshStandardMaterial({color:0x9c8860,roughness:.55,metalness:.20}),
- od: new THREE.MeshStandardMaterial({color:0x4d5940,roughness:.60,metalness:.15}),
- g:  new THREE.MeshStandardMaterial({color:0x202225,roughness:.88,metalness:.05}),
- gl: new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.1,metalness:.1,transparent:true,opacity:.35}),
+ w:  new THREE.MeshStandardMaterial({map:TX_WOOD,bumpMap:TX_WOOD,bumpScale:.004,color:0xa86432,roughness:.58,metalness:.06}),
+ wl: new THREE.MeshStandardMaterial({map:TX_WOOD,bumpMap:TX_WOOD,bumpScale:.004,color:0xc98249,roughness:.54,metalness:.05}),
+ bak:new THREE.MeshStandardMaterial({map:TX_BAK,bumpMap:TX_BAK,bumpScale:.004,color:0x9e3822,roughness:.44,metalness:.1}),
+ b:  new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:.45,metalness:.38}),
+ m:  new THREE.MeshStandardMaterial({map:TX_MET,bumpMap:TX_MET,bumpScale:.003,color:0x606670,roughness:.28,metalness:.82}),
+ s:  new THREE.MeshStandardMaterial({color:0xc8d0d8,roughness:.18,metalness:.92}),
+ t:  new THREE.MeshStandardMaterial({color:0x9c8860,roughness:.52,metalness:.22}),
+ od: new THREE.MeshStandardMaterial({color:0x4d5940,roughness:.58,metalness:.16}),
+ g:  new THREE.MeshStandardMaterial({color:0x202225,roughness:.85,metalness:.06}),
+ gl: new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.08,metalness:.15,transparent:true,opacity:.42,reflectivity:.9}),
  rd: new THREE.MeshBasicMaterial({color:0xef4444}),
- br: new THREE.MeshStandardMaterial({color:0xc89d3c,roughness:.28,metalness:.88}),
+ br: new THREE.MeshStandardMaterial({color:0xd4a843,roughness:.24,metalness:.92}),
 };
 const GC=new Map();function gc(k,f){let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g}
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(gc('b'+w+'|'+h+'|'+d,()=>new THREE.BoxGeometry(w,h,d)),c||dk);m.position.set(x,y,z);return m}
@@ -596,7 +770,6 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false){
  }
 }
 const SPEC={
- // Pistols
  'Макаров ПМ':           {pm:'pm', L:.162,h:.038,w:.026,gh:.074,sm:'m',fm:'m',gm:'bak',trig:1,ham:1},
  'ПММ':                  {pm:'pmm',L:.168,h:.042,w:.029,gh:.078,sm:'b',fm:'m',gm:'g',mx:.018,trig:1,ham:1},
  'Colt M1911':           {L:.21,h:.044,w:.030,gh:.084,sm:'s',fm:'m',gm:'w',br:.012,trig:1,ham:1},
@@ -605,13 +778,11 @@ const SPEC={
  'Glock 18':             {glk:18,L:.204,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',mx:.068,trig:1,rail:1,comp:1},
  'Desert Eagle':         {L:.25,h:.062,w:.042,gh:.092,sm:'s',fm:'s',gm:'g',br:.025,trig:1,ham:1,rail:1},
  'АПС Стечкин':          {L:.22,h:.046,w:.030,gh:.088,sm:'m',fm:'b',gm:'bak',st:1,trig:1,ham:1,sel:1},
- // SMGs
  'Uzi':                  {L:.26,h:.066,w:.048,rc:'b',B:.11,hl:.09,ht:'b',hm:'g',st:'f',mg:'s',ml:.19,mz:-.12,gr:0,sg:'p',u:'uzi',tg:-0.15},
  'Micro Uzi':            {L:.19,h:.064,w:.046,rc:'b',B:.07,st:0,mg:'s',ml:.15,mz:-.09,gr:0,sg:'p',tg:-0.12},
  'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'p',u:'mp5'},
  'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'d',u:'mp5'},
  'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.095,gr:0,fg:1,sg:'d',tg:-0.12},
- // Assault & Battle Rifles
  'АК-47':                {L:.36,h:.064,w:.044,rc:'m',B:.34,hl:.22,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mc:'m',gm:'bak',gt:1,ak:1,akCover:'classic',gz:-.052,mz:-.190},
  'АК-103':               {L:.36,h:.064,w:.044,rc:'b',B:.34,hl:.22,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.052,mz:-.190},
  'АК-12':                {L:.38,h:.066,w:.044,rc:'b',B:.34,hl:.23,ht:'q',hm:'b',st:'akc',mg:'c',ml:.18,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.052,mz:-.190},
@@ -622,18 +793,15 @@ const SPEC={
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'Steyr AUG':            {z0:.21,L:.54,h:.076,w:.048,rc:'od',B:.20,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'s',sc:.18},
  'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'d',mb:1},
- // Shotguns
  'Remington 870':        {L:.30,h:.058,w:.044,rc:'m',B:.42,hl:.24,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.052,tube:1},
  'Remington 870 Tactical':{L:.30,h:.058,w:.044,rc:'b',B:.40,hl:.24,ht:'p',hm:'g',st:'remp',mg:0,gr:1,gm:'g',gz:-.058,sg:'d',tube:1},
  'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.055,heat:1,tube:1},
  'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.055,sg:'d',tube:1},
- // Snipers
  'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'mosinw',mg:0,gr:0,bolt:1,sg:'s',sc:.21,u:'mosin'},
  'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.36,ht:'t',hm:'w',st:'svtw',mg:'s',ml:.105,mc:'m',mz:-.225,gr:0,tg:-.135,mb:1,sg:'p',u:'svt'},
  'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1,gr:0,mz:-.088,mw:.082,mxw:.034},
  'AWM':                  {L:.33,h:.058,w:.048,rc:'b',B:.64,br:.015,hl:.21,ht:'t',hm:'od',st:'awm_stock',mg:'s',ml:.085,mc:'b',sg:'s',sc:.28,bolt:1,mb:'awm',bp:1,u:'awm',gr:0,mz:-.085,mw:.086,mxw:.034},
  'Barrett M82':          {L:.56,h:.092,w:.062,rc:'b',B:.56,br:.022,hl:.36,ht:'q',hm:'b',st:'b50',mg:'s',ml:.08,mc:'b',sg:'s',sc:.32,mb:'barrett',bp:1,gz:-.095,mz:-.255},
- // LMGs
  'ПКМ':                  {L:.48,h:.088,w:.056,rc:'m',B:.38,hl:.20,ht:'t',hm:'w',st:'w',mg:'b',mc:'od',gm:'w',gt:1,bp:1,belt:1,carry:1,gz:-.090,mz:-.240},
  'ПКП Печенег':          {L:.48,h:.090,w:.058,rc:'b',B:.42,hl:.36,ht:'r',hm:'b',st:'p',mg:'b',mc:'b',gm:'g',bp:1,belt:1,carry:1,mb:1,u:'pech',gz:-.090,mz:-.240},
  'M249':                 {L:.48,h:.090,w:.058,rc:'b',B:.36,hl:.22,ht:'q',hm:'b',st:'c',mg:'b',mc:'od',gm:'g',sg:'d',bp:1,belt:1,carry:1,mb:1,u:'m249',gz:-.090,mz:-.240},
@@ -657,7 +825,6 @@ function addGuard(g,yb,zr,m){
  g.add(vb(.010,.028,.008,0,yb-.009,zr,m));
  g.add(vb(.010,.006,.052,0,yb-.021,zf+.022,m));
 }
-// Скоба со спуском, вплотную прижатая к пистолетной рукояти ложи (zr — задняя стойка скобы у рукояти)
 function rifleGuard(g,zr,yT,yB){
  const zf=zr-.042,hh=yT-yB,ym=(yT+yB)/2;
  g.add(vb(.009,hh,.009,0,ym,zr,MAT.b));
@@ -665,14 +832,12 @@ function rifleGuard(g,zr,yT,yB){
  g.add(vb(.009,.006,zr-zf+.008,0,yB,(zr+zf)/2,MAT.b));
  g.add(tilt(vb(.005,.022,.006,0,yB+.017,zr-.017,MAT.s),.32));
 }
-// Плоский профиль в плоскости (z,y), выдавленный по X, с круглыми отверстиями
 function sideSolid(pts,holes,wd,mat){
  const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
  holes.forEach(([cz,cy,r])=>{const hp=new THREE.Path();hp.absarc(cz,cy,r,0,Math.PI*2,true);sh.holes.push(hp)});
  const geo=new THREE.ExtrudeGeometry(sh,{depth:wd,bevelEnabled:false,curveSegments:24});
  geo.translate(0,0,-wd/2);geo.rotateY(-Math.PI/2);
  return new THREE.Mesh(geo,mat)}
-// Цевьё СВД: деревянное, полностью закрывает ствол сверху, с продолговатыми прорезями
 function svdFore(g,s,zf){
  const hl=s.hl,zc=zf-hl/2;
  g.add(vb(.048,.040,hl,0,-.011,zc,MAT.w));
@@ -698,14 +863,10 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.014,.014,.05,0,yTop+.008,zf+.07,MAT.m));
   g.add(vc(.016,.015,0,.022,tz+.01,MAT.m,12));
  }else if(u==='awm'){
-  // Цельная оливковая ложа-шасси Accuracy International (L96A1 / AWM):
-  // нижняя часть под чёрной ствольной коробкой + короткое вывешенное цевьё
   g.add(vb(.052,.040,s.L*1.02,0,-s.h*.25,z0-s.L*.50,MAT.od));
   g.add(vb(.050,.036,s.hl,0,-.016,zf-s.hl/2,MAT.od));
   g.add(vcone(.014,.024,.032,0,-.016,zf-s.hl-.016,MAT.od));
-  // Планка Пикатинни сверху чёрного ресивера
   g.add(vb(.020,.010,s.L*.86,0,yTop+.005,z0-s.L*.45,MAT.b));
-  // Длинный свободно вывешенный толстый чёрный ствол
   g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.b,16));
  }else if(u==='svt'){
   g.add(vc(.011,.14,0,.032,zf-.08,MAT.m,12));
@@ -745,24 +906,19 @@ function model(w){
   const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,sel:0},S);
   if(p.pm){
    const isPMM=p.pm==='pmm';
-   // Rounded top slide + flat lower slide body with clean flat muzzle face (no cone)
    g.add(vc(p.w*.50,p.L,0,p.h*.24,-p.L/2,M(p.sm),18));
    g.add(vb(p.w,p.h*.46,p.L,0,0,-p.L/2,M(p.sm)));
-   // Short exposed barrel crown & bore at the muzzle (matching real PM/PMM)
    g.add(vc(.0062,p.L+.008,0,p.h*.16,-p.L/2-.004,MAT.s,14));
    g.add(vc(.0042,.004,0,p.h*.16,-p.L-.007,MAT.b,12));
-   // Ejection port, safety lever & rear serrations
    g.add(vb(p.w*.45,.006,.034,.005,p.h*.44,-p.L*.45,MAT.b));
    g.add(vb(.004,.012,.024,-p.w*.52,p.h*.16,-.018,MAT.s));
    for(let k=0;k<6;k++)g.add(vb(p.w*1.03,p.h*.48,.003,0,.004,-.008-k*.006,MAT.b));
-   // Frame under the slide extending to the muzzle
    g.add(vb(p.w*.82,p.h*.32,p.L*.96,0,-p.h*.26,-p.L*.48,M(p.fm)));
    const ga=-.22,gy=-p.h*.30-p.gh/2,gz=-.018;
    const gripW=isPMM?p.w*1.26:p.w*1.02;
    const gripD=isPMM?.046:.037;
    g.add(tilt(vb(p.w*.84,p.gh,.034,0,gy,gz,M(p.fm)),ga));
    g.add(tilt(vb(gripW,p.gh*.88,gripD,0,gy,gz+.002,M(p.gm)),ga));
-   // Trigger guard integrated flush into the front of the grip & bottom of the frame, with trigger inside
    const guardRearZ=gz-gripD*.44;
    addGuard(g,-p.h*.38,guardRearZ,M(p.fm));
    g.add(tilt(vb(.0045,.017,.005,0,-p.h*.48,guardRearZ-.019,MAT.s),.32));
@@ -949,31 +1105,20 @@ function model(w){
    g.add(vc(.006,.21,-.016,.004,z0+.105,MAT.m,10));
    g.add(vb(.036,.076,.015,0,-.014,z0+.21,MAT.b));
   }else if(s.st==='svd'){
-   // Монолитный рамочный приклад СВД с интегрированной пистолетной шейкой и щекой (без зазоров)
-   // Плавный переход-шейка от ствольной коробки
    g.add(vb(.034,.054,.045,0,-.016,z0+.018,MAT.w));
-   // Интегрированная пистолетная рукоять
    g.add(tilt(vb(.034,.082,.040,0,-.048,z0+.032,MAT.w),-.26));
-   // Верхняя тяга рамки (вплотную к задней части коробки и затыльнику)
    g.add(tilt(vb(.034,.022,.235,0,.001,z0+.122,MAT.w),-.04));
-   // Нижняя тяга рамки (соединяет низ рукояти и нижний край затыльника без разрыва)
    g.add(tilt(vb(.034,.022,.215,0,-.074,z0+.132,MAT.w),.06));
-   // Центральная вертикальная перемычка рамки
    g.add(vb(.032,.076,.022,0,-.038,z0+.145,MAT.w));
-   // Затыльник приклада + резиновый тыльник (единый по всей высоте от верха до низа)
    g.add(vb(.038,.098,.024,0,-.038,z0+.240,MAT.w));
    g.add(vb(.040,.100,.014,0,-.038,z0+.256,MAT.b));
-   // Кожаная щека приклада, сидящая плотно на верхней тяге без зазора
    g.add(vb(.040,.018,.105,0,.018,z0+.135,MAT.g));
    g.add(vb(.038,.008,.095,0,.010,z0+.135,MAT.m));
   }else if(s.st==='awm_stock'){
-   // Ложа Accuracy International: единый профиль с КРУГЛЫМ небольшим отверстием под большой палец, выше и длиннее прежней
    const stk=sideSolid([[-.03,-.004],[0,.006],[.12,.010],[.268,.008],[.268,-.108],[.19,-.102],[.082,-.098],[.050,-.098],[.030,-.040],[.022,-.026],[-.03,-.026]],[[.150,-.040,.021]],.046,MAT.od);
    stk.position.z=z0;g.add(stk);
-   // Задняя пластина: чёрная проставка + резиновый тыльник на всю высоту ложи
    g.add(vb(.048,.118,.014,0,-.050,z0+.275,MAT.b));
    g.add(vb(.050,.118,.014,0,-.050,z0+.289,MAT.g));
-   // Подщёчник — плотно на гребне ложи
    g.add(vb(.046,.013,.098,0,.0165,z0+.152,MAT.b));
   }else if(s.st==='th'){
    g.add(vb(.040,.070,.26,0,-.022,z0+.13,MAT.od));
@@ -1021,7 +1166,6 @@ function model(w){
   }
   let t2=tz;
   if(s.mb==='awm'){
-   // Фирменный двухкамерный дульный тормоз-компенсатор AWM / L96A1
    g.add(vb(.032,.028,.062,0,.014,t2-.031,MAT.b));
    addVents(g,.017,.014,t2-.004,.052,2);addVents(g,-.017,.014,t2-.004,.052,2);
    t2-=.062;
@@ -1070,20 +1214,75 @@ E('d_rng').addEventListener('input',e=>applyTargetZ(parseFloat(e.target.value)))
 E('d_near').onclick=()=>applyTargetZ(targetZ+1.5);
 E('d_far').onclick=()=>applyTargetZ(targetZ-1.5);
 
+// ---- 7. Новые визуальные эффекты: трассеры, искры при попадании и вылет гильз ----
+let tracers=[],sparks=[],shells=[];
+const TR_MAT=new THREE.MeshBasicMaterial({color:0xffdf7a,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending});
+const SP_GEO=new THREE.BoxGeometry(.014,.014,.045);
+const SP_MAT=new THREE.MeshBasicMaterial({color:0xffb703,blending:THREE.AdditiveBlending});
+const SH_GEO=new THREE.CylinderGeometry(.004,.004,.022,8);
+
+function spawnTracer(endPt){
+ if(scoped&&(cur.cls==='sniper'||cur.sn))return;
+ const start=new THREE.Vector3();
+ fl.getWorldPosition(start);
+ const dist=start.distanceTo(endPt);
+ if(dist<0.6)return;
+ const len=Math.min(1.4,dist*0.35);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(.003,.005,len,6),TR_MAT.clone());
+ m.geometry.rotateX(Math.PI/2);
+ const dir=endPt.clone().sub(start).normalize();
+ m.position.copy(start).addScaledVector(dir,len*0.5+0.1);
+ m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
+ S.add(m);
+ tracers.push({m,dir,dist,traveled:len*0.5+0.1,speed:95});
+}
+
+function spawnImpactSparks(pt,nrm,isTarget){
+ const cnt=isTarget?4:7;
+ for(let i=0;i<cnt;i++){
+  const m=new THREE.Mesh(SP_GEO,SP_MAT.clone());
+  if(isTarget)m.material.color.setHex(0xef4444);
+  m.position.copy(pt);
+  const v=new THREE.Vector3(Math.random()-.5,Math.random()*.7+.15,Math.random()-.5).normalize().addScaledVector(nrm,0.85).multiplyScalar(2.5+Math.random()*5);
+  m.lookAt(pt.clone().add(v));
+  S.add(m);
+  sparks.push({m,v,t:0,life:180+Math.random()*140});
+ }
+}
+
+function spawnShell(w){
+ if(w.cls==='launcher'||ACT_BOLT.has(w.n)||ACT_PUMP.has(w.n))return;
+ const p=new THREE.Vector3();
+ VM.localToWorld(p.set(.03,.015,-.12));
+ const isShotgun=w.cls==='shotgun';
+ const m=new THREE.Mesh(SH_GEO,isShotgun?MAT.rd:MAT.br);
+ if(isShotgun)m.scale.set(2.1,1.8,2.1);
+ m.position.copy(p);
+ const right=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion);
+ const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);
+ const v=right.multiplyScalar(1.3+Math.random()*0.7).addScaledVector(up,1.1+Math.random()*0.5);
+ S.add(m);
+ shells.push({m,v,w:new THREE.Vector3(Math.random()*18,Math.random()*18,Math.random()*18),t:0});
+}
+
 // Shooting
 let RAYL=null;const rayList=()=>RAYL||(RAYL=[...(targetMode==='dummy'?TGS.flatMap(t=>t.ALL):[CHEST]),...ENV.filter(m=>m.visible)]);
 function addMark(m){marks.push(m);if(marks.length>200){const x=marks.shift();x.parent&&x.parent.remove(x)}}
 const RC=new THREE.Raycaster();let shotCrit,critPart,agg,aggPt,armorGone,shotTg;
 function popup(txt,pt,col,big){const v=pt.clone().project(cam);if(v.z>1)return;const fl0=E('fl');while(fl0.children.length>18)fl0.removeChild(fl0.firstChild);const d=document.createElement('div');d.className='f'+(big?' big':'');d.textContent=txt;d.style.color=col;d.style.left=(v.x*.5+.5)*100+'%';d.style.top=(-v.y*.5+.5)*100+'%';d.onanimationend=()=>d.remove();E('fl').appendChild(d)}
-function pellet(sp){
+function pellet(sp,isFirst){
  const d=new THREE.Vector3();cam.getWorldDirection(d);const r=new THREE.Vector3().crossVectors(d,cam.up).normalize(),u=new THREE.Vector3().crossVectors(r,d).normalize();
  const a=Math.random()*6.283,rad=Math.sqrt(Math.random())*sp;d.addScaledVector(r,Math.cos(a)*rad).addScaledVector(u,Math.sin(a)*rad).normalize();
- RC.set(cam.position,d);let h=null;for(const x of RC.intersectObjects(rayList(),false)){if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;h=x;break}if(!h)return;
+ RC.set(cam.position,d);let h=null;for(const x of RC.intersectObjects(rayList(),false)){if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;h=x;break}
+ if(!h){if(isFirst)spawnTracer(cam.position.clone().addScaledVector(d,45));return}
+ if(isFirst)spawnTracer(h.point);
+ const nrm=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):new THREE.Vector3(0,1,0);
  const o=h.object,part=o.userData.part;
- if(o.userData.chest){chestHit(h,chestScore(h.uv.x*CH_S,(1-h.uv.y)*CH_S));return}
- if(!part){stamp(h,decalR());return}
- const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){stamp(h,decalR());tg.rag.poke(h.point,d,impPow*1.35);return}
+ if(o.userData.chest){stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);chestHit(h,chestScore(h.uv.x*CH_S,(1-h.uv.y)*CH_S));return}
+ if(!part){stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);return}
+ const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){stamp(h,decalR());spawnImpactSparks(h.point,nrm,true);tg.rag.poke(h.point,d,impPow*1.35);return}
  const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;let real=w.dmg;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
+ spawnImpactSparks(h.point,nrm,p.armor<=0);
  if(p.armor>0){real*=1-p.mit*(1-w.pen);p.armor=Math.max(0,p.armor-w.dmg*.6);if(p.armor===0)armorGone[part]=1}
  real=Math.round(real);p.hp=Math.max(0,p.hp-real);
  stamp(h,decalR());
@@ -1120,9 +1319,12 @@ function fire(){
  const n=performance.now(),w=cur;if(n<nextShot)return;
  if(rel){if(rel.shell&&w.inMag>0)rel=null;else return}
  if(w.inMag<=0){snd(.03,3000,.3);nextShot=n+300;startReload();return}
- w.inMag--;if(R_.on)R_.shots++;nextShot=n+w.delay;kick+=w.rc*(scoped?.5:1);vmk=1;flash=50;playWeaponShot(w);actSound(w);casing(w);
+ w.inMag--;if(R_.on)R_.shots++;nextShot=n+w.delay;kick+=w.rc*(scoped?.5:1);vmk=1;flash=55;
+ fl.rotation.z=Math.random()*6.28;fl.scale.setScalar(0.85+Math.random()*0.4);
+ muzzleLight.intensity=2.8;
+ playWeaponShot(w);actSound(w);casing(w);spawnShell(w);
  const sp=getSpread(w);shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};cHit=0;cBest=0;cBestPt=null;
- if(w.rpg)launch(sp);else{for(let i=0;i<w.pel;i++)pellet(sp);chestShot()}
+ if(w.rpg)launch(sp);else{for(let i=0;i<w.pel;i++)pellet(sp,i===0);chestShot()}
  bloom=Math.min(bloom+w.bl,w.mb);
  const adsKick=(w.bl*1.65+w.rc*.0028);
  adsBloom=Math.min(adsBloom+adsKick,w.sp*1.15+w.mb*.35);
@@ -1192,6 +1394,35 @@ function loop(n){
  bloom=Math.max(0,bloom-dt*.00003);
  adsBloom=Math.max(0,adsBloom-dt*.000065);
  kick*=Math.exp(-dt*.008);vmk*=Math.exp(-dt*.015);TGS.forEach(t=>t.sway*=Math.exp(-dt*.004));
+ muzzleLight.intensity*=Math.exp(-dt*.06);
+
+ tracers=tracers.filter(tr=>{
+  const step=tr.speed*dt/1000;
+  tr.traveled+=step;
+  tr.m.position.addScaledVector(tr.dir,step);
+  if(tr.traveled>=tr.dist){S.remove(tr.m);tr.m.geometry.dispose();tr.m.material.dispose();return false}
+  return true;
+ });
+
+ sparks=sparks.filter(sp=>{
+  sp.t+=dt;const s=dt/1000;
+  sp.v.y-=14*s;
+  sp.m.position.addScaledVector(sp.v,s);
+  sp.m.material.opacity=Math.max(0,1-sp.t/sp.life);
+  if(sp.t>=sp.life){S.remove(sp.m);sp.m.material.dispose();return false}
+  return true;
+ });
+
+ shells=shells.filter(sh=>{
+  sh.t+=dt;const s=dt/1000;
+  sh.v.y-=9.8*s;
+  sh.m.position.addScaledVector(sh.v,s);
+  sh.m.rotation.x+=sh.w.x*s;sh.m.rotation.y+=sh.w.y*s;
+  if(sh.m.position.y<0.012){sh.m.position.y=0.012;sh.v.y*=-0.42;sh.v.x*=0.6;sh.v.z*=0.6;sh.w.multiplyScalar(0.5)}
+  if(sh.t>1600){S.remove(sh.m);return false}
+  return true;
+ });
+
  rockets=rockets.filter(r=>{const st=60*dt/1000;RC.set(r.m.position,r.d);RC.far=st;const h=RC.intersectObjects(rayList(),false)[0];RC.far=Infinity;
   if(h){explode(h.point,h);S.remove(r.m);return false}r.m.position.addScaledVector(r.d,st);r.life-=dt;
   if(r.life<=0||r.m.position.y<0){explode(r.m.position.clone());S.remove(r.m);return false}return true});
