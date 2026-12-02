@@ -82,7 +82,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 <div class="dist-bar">
  <span>Дистанция мишеней:</span>
  <button type="button" id="d_near" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">− Бл.</button>
- <input type="range" id="d_rng" min="-100" max="-3" step="0.5" value="-14">
+ <input type="range" id="d_rng" min="-300" max="-3" step="0.5" value="-14">
  <button type="button" id="d_far" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">+ Даль</button>
  <span class="dist-val" id="d_val">14.0 м</span>
 </div>
@@ -138,7 +138,7 @@ const S=new THREE.Scene();
 })();
 S.fog=new THREE.FogExp2(0x758899,0.016);
 
-const cam=new THREE.PerspectiveCamera(70,1.6,.08,120);cam.position.set(0,1.52,0);cam.rotation.order='YXZ';S.add(cam);
+const cam=new THREE.PerspectiveCamera(70,1.6,.08,400);cam.position.set(0,1.52,0);cam.rotation.order='YXZ';S.add(cam);
 
 // ---- 3. Освещение: тёплое солнце + холодный свет неба + контровой свет ----
 const hemi=new THREE.HemisphereLight(0xa3bdd9,0x2b3029,0.45);
@@ -432,7 +432,7 @@ function setRangeLen(z){
  const a=Math.abs(z);S.fog.density=a<=18?.016:.016*Math.pow(18/a,.9);
 }
 function applyTargetZ(z){
- targetZ=Math.max(-100,Math.min(-3,z));setRangeLen(targetZ);
+ targetZ=Math.max(-300,Math.min(-3,z));setRangeLen(targetZ);
  const dz=targetZ-(-14);
  TGS.forEach((t,i)=>{
   const nz=t.dz+dz;
@@ -722,7 +722,7 @@ function calcImpact(w){
 }
 
 // ===== БАЛЛИСТИКА v2: калибр, плотность воздуха (давление), навык =====
-const G_=9.80665,T_AIR=288.15,SND=340.3,BAL_MAX=130,HIP_K=1.35;
+const G_=9.80665,T_AIR=288.15,SND=340.3,BAL_MAX=320,HIP_K=1.35;
 let ATM_P=1013.25,ATM_X=1,balCache={},lastBal=null,lastShotT=0;
 // [калибр, масса пули (у дроби — дробины) г, V0 м/с, БК по G1, масса оружия кг, мех. точность оружия (угл. мин)]
 const BAL_DATA={
@@ -1825,7 +1825,7 @@ const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.c
 E('rl').onclick=startReload;E('rs').onclick=respawn;
 E('ib').onclick=()=>toggleInspect();
 E('d_rng').addEventListener('input',e=>applyTargetZ(parseFloat(e.target.value)));
-const stepZ=()=>Math.abs(targetZ)>40?10:Math.abs(targetZ)>18?5:1.5;
+const stepZ=()=>Math.abs(targetZ)>100?25:Math.abs(targetZ)>40?10:Math.abs(targetZ)>18?5:1.5;
 E('d_near').onclick=()=>applyTargetZ(targetZ+stepZ());
 E('d_far').onclick=()=>applyTargetZ(targetZ-stepZ());
 
