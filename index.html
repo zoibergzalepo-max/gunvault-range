@@ -82,7 +82,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 <div class="dist-bar">
  <span>Дистанция мишеней:</span>
  <button type="button" id="d_near" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">− Бл.</button>
- <input type="range" id="d_rng" min="-300" max="-3" step="0.5" value="-14">
+ <input type="range" id="d_rng" min="-100" max="-3" step="0.5" value="-14">
  <button type="button" id="d_far" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">+ Даль</button>
  <span class="dist-val" id="d_val">14.0 м</span>
 </div>
@@ -138,7 +138,7 @@ const S=new THREE.Scene();
 })();
 S.fog=new THREE.FogExp2(0x758899,0.016);
 
-const cam=new THREE.PerspectiveCamera(70,1.6,.08,400);cam.position.set(0,1.52,0);cam.rotation.order='YXZ';S.add(cam);
+const cam=new THREE.PerspectiveCamera(70,1.6,.08,120);cam.position.set(0,1.52,0);cam.rotation.order='YXZ';S.add(cam);
 
 // ---- 3. Освещение: тёплое солнце + холодный свет неба + контровой свет ----
 const hemi=new THREE.HemisphereLight(0xa3bdd9,0x2b3029,0.45);
@@ -256,43 +256,6 @@ function makeTex(type,rx=1,ry=1){
  tx.anisotropy=4;
  return tx;
 }
-function makeM4Tex(type){
- const c=document.createElement('canvas');c.width=256;c.height=256;
- const ctx=c.getContext('2d');
- if(type==='m4rec'){
-  ctx.fillStyle='#24272c';ctx.fillRect(0,0,256,256);
-  for(let i=0;i<5000;i++){
-   const v=32+(Math.random()*16|0);
-   ctx.fillStyle=`rgba(${v},${v+2},${v+5},0.35)`;
-   ctx.fillRect(Math.random()*256,Math.random()*256,2,2);
-  }
-  ctx.strokeStyle='rgba(12,14,16,0.75)';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(0,132);ctx.lineTo(256,132);ctx.stroke();
-  ctx.strokeStyle='rgba(95,102,112,0.35)';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(0,134);ctx.lineTo(256,134);ctx.stroke();
-  ctx.fillStyle='rgba(160,168,178,0.28)';
-  ctx.fillRect(42,156,54,4);ctx.fillRect(42,164,40,3);ctx.fillRect(42,171,48,3);
-  ctx.beginPath();ctx.arc(28,165,9,0,Math.PI*2);ctx.stroke();
- }else if(type==='stanag'){
-  const gr=ctx.createLinearGradient(0,0,256,0);
-  gr.addColorStop(0,'#2c3036');gr.addColorStop(0.5,'#3f444c');gr.addColorStop(1,'#292d33');
-  ctx.fillStyle=gr;ctx.fillRect(0,0,256,256);
-  for(let y=0;y<256;y++){
-   ctx.fillStyle=Math.random()>.5?'rgba(255,255,255,0.03)':'rgba(0,0,0,0.08)';
-   ctx.fillRect(0,y,256,1);
-  }
-  [44,108,172].forEach(rx=>{
-   ctx.fillStyle='rgba(18,20,24,0.65)';ctx.fillRect(rx,12,34,232);
-   ctx.fillStyle='rgba(110,118,128,0.35)';ctx.fillRect(rx+3,14,6,228);
-  });
-  ctx.fillStyle='rgba(20,22,25,0.7)';
-  for(let y=16;y<248;y+=22){ctx.beginPath();ctx.arc(224,y,3.5,0,Math.PI*2);ctx.fill();}
- }
- const tx=new THREE.CanvasTexture(c);
- tx.anisotropy=4;
- return tx;
-}
-const TX_M4REC=makeM4Tex('m4rec'),TX_STANAG=makeM4Tex('stanag');
 const TX_BAK=makeTex('bakelite'),TX_WOOD=makeTex('wood'),TX_MET=makeTex('metal');
 const TX_BLUE=makeTex('blue'),TX_PGRIP=makeTex('pmgrip',1,2),TX_STAR=makeTex('star');
 const TX_CONC=makeTex('concrete',5,22),TX_WALL=makeTex('wall',14,2),TX_GRASS=makeTex('grass',45,45),TX_BAG=makeTex('sandbag',2,1);
@@ -432,7 +395,7 @@ function setRangeLen(z){
  const a=Math.abs(z);S.fog.density=a<=18?.016:.016*Math.pow(18/a,.9);
 }
 function applyTargetZ(z){
- targetZ=Math.max(-300,Math.min(-3,z));setRangeLen(targetZ);
+ targetZ=Math.max(-100,Math.min(-3,z));setRangeLen(targetZ);
  const dz=targetZ-(-14);
  TGS.forEach((t,i)=>{
   const nz=t.dz+dz;
@@ -722,7 +685,7 @@ function calcImpact(w){
 }
 
 // ===== БАЛЛИСТИКА v2: калибр, плотность воздуха (давление), навык =====
-const G_=9.80665,T_AIR=288.15,SND=340.3,BAL_MAX=320,HIP_K=1.35;
+const G_=9.80665,T_AIR=288.15,SND=340.3,BAL_MAX=130,HIP_K=1.35;
 let ATM_P=1013.25,ATM_X=1,balCache={},lastBal=null,lastShotT=0;
 // [калибр, масса пули (у дроби — дробины) г, V0 м/с, БК по G1, масса оружия кг, мех. точность оружия (угл. мин)]
 const BAL_DATA={
@@ -912,8 +875,6 @@ const MAT={
  gl: new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.08,metalness:.15,transparent:true,opacity:.42,reflectivity:.9}),
  rd: new THREE.MeshBasicMaterial({color:0xef4444}),
  br: new THREE.MeshStandardMaterial({color:0xd4a843,roughness:.24,metalness:.92}),
- m4r:new THREE.MeshStandardMaterial({map:TX_M4REC,bumpMap:TX_M4REC,bumpScale:.003,color:0x4b515b,roughness:.42,metalness:.68}),
- m4m:new THREE.MeshStandardMaterial({map:TX_STANAG,bumpMap:TX_STANAG,bumpScale:.005,color:0x585f69,roughness:.36,metalness:.78}),
 };
 MAT.pb=new THREE.MeshStandardMaterial({map:TX_BLUE,bumpMap:TX_BLUE,bumpScale:.0015,color:0xffffff,roughness:.34,metalness:.78});
 MAT.pf=new THREE.MeshStandardMaterial({map:TX_BLUE,color:0xd8d8d8,roughness:.46,metalness:.70});
@@ -936,21 +897,18 @@ function addVents(g,x,y,z0,len,cnt){
 }
 function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
  if(type==='m4carry'){
-  // Цельная съёмная ручка переноски M4A1 (carry handle) на планке Пикатинни
-  addRail(g,yTop,z0-.01,L*.90);
-  const hLen=.165,hZC=z0-L*.42;
-  // Основание ручки переноски
-  g.add(vb(.024,.010,hLen,0,yTop+.008,hZC,MAT.b));
-  // Верхняя перекладина ручки
-  g.add(vb(.018,.009,hLen-.016,0,yTop+.036,hZC,MAT.b));
-  // Передняя и задняя стойки ручки (соединяют основание и верхнюю перекладину)
-  g.add(tilt(vb(.018,.030,.018,0,yTop+.022,hZC+hLen/2-.014,MAT.b),.15));
-  g.add(tilt(vb(.018,.030,.018,0,yTop+.022,hZC-hLen/2+.014,MAT.b),-.18));
-  // Задний узел целика (ушки + барабанчик поправок)
-  g.add(vb(.022,.012,.024,0,yTop+.042,hZC+hLen/2-.018,MAT.b));
-  g.add(vb(.004,.012,.014,-.008,yTop+.048,hZC+hLen/2-.018,MAT.b));
-  g.add(vb(.004,.012,.014,.008,yTop+.048,hZC+hLen/2-.018,MAT.b));
-  g.add(vb(.004,.006,.004,0,yTop+.046,hZC+hLen/2-.018,MAT.m));
+  const zf=z0-L;
+  if(hasPicRail)addRail(g,yTop,z0-.01,L*.78);
+  else g.add(vb(.022,.008,L*.78,0,yTop+.003,z0-L*.39,MAT.b));
+  const hLen=.135,hZC=z0-L*.42;
+  g.add(vb(.016,.009,hLen,0,yTop+.0045,hZC,MAT.b));
+  g.add(vb(.016,.008,hLen,0,yTop+.034,hZC,MAT.b));
+  g.add(vb(.016,.022,.014,0,yTop+.016,hZC+hLen/2-.007,MAT.b));
+  g.add(vb(.016,.022,.014,0,yTop+.016,hZC-hLen/2+.007,MAT.b));
+  g.add(vb(.012,.010,.016,0,yTop+.042,hZC+hLen/2-.016,MAT.m));
+  g.add(vb(.005,.006,.004,0,yTop+.044,hZC+hLen/2-.016,MAT.b));
+  g.add(vb(.008,.010,.012,0,yTop+.041,zf+.06,MAT.m));
+  g.add(vb(.004,.005,.004,0,yTop+.044,zf+.06,MAT.b));
  }else if(type==='p'){
   const zf=z0-L;
   if(s_uzi_mode){
@@ -1024,7 +982,7 @@ const SPEC={
  'АК-47':                {L:.235,h:.064,w:.044,rc:'m',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'m',gm:'bak',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
  'АК-103':               {L:.235,h:.064,w:.044,rc:'b',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
  'АК-12':                {L:.245,h:.068,w:.046,rc:'b',B:.385,hl:.165,gtl:.190,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.066,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.046,mz:-.145,aimY:.076},
- 'M4A1':                 {L:.176,h:.064,w:.044,rc:'m4r',B:.355,hl:.195,ht:'r',hm:'b',st:'m4',mg:'c545',ml:.148,mw:.058,mxw:.025,mc:'m4m',gm:'g',sg:'m4carry',mb:0,u:'m4',gz:-.042,mz:-.136,gr:0,aimY:.076},
+ 'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'m4carry',mb:1,u:'m4',gz:-.055,mz:-.185},
  'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.055,mz:-.185},
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'t',hm:'w',st:'falw',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:'fal',u:'fal',gz:-.060,mz:-.205},
@@ -1155,95 +1113,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
  }else if(u==='mp5'){
   g.add(vc(.018,.006,0,.03,tz+.03,MAT.m,12));g.add(vc(.012,.016,0,yTop+.012,z0-.02,MAT.m,12));
  }else if(u==='m4'){
-  // Скруглённый верхний ресивер (upper) и текстурированный нижний ресивер (lower) вплотную до шахты магазина
-  g.add(vb(s.w*1.02,s.h*.46,s.L*.98,0,0,z0-s.L*.49,MAT.m4r));
-  // Шахта магазина (magwell) с утолщением и скошенным передним торцом строго по переднему обрезу ствольной коробки (zf)
-  g.add(vb(s.w*1.12,s.h*.46,.074,0,-s.h*.32,s.mz,MAT.m4r));
-  g.add(vb(s.w*1.18,.010,.078,0,-s.h*.54,s.mz,MAT.m4r));
-  g.add(tilt(vb(s.w*1.08,.024,.028,0,-s.h*.46,s.mz-.028,MAT.m4r),-.42));
-  // Характерные штифты ресивера (takedown/pivot pins) и рельеф стенки шахты магазина
-  [-.012,-s.L+.014].forEach(pz=>{
-   g.add(vc(.0045,s.w*1.08,0,-.012,z0+pz,MAT.m,10));
-  });
-  g.add(vb(s.w*1.15,.006,.064,0,-.016,s.mz,MAT.m));
-  // Эргономичная пистолетная рукоятка A2 в самом конце ствольной коробки (в sideSolid X = +Z назад, -Z вперёд!)
-  const m4Grip=sideSolid([
-   [-.004,-.018], // верхний упор под бобровый хвост (beavertail) у самого заднего края коробки (z0)
-   [-.044,-.020], // передний верхний стык со спусковой скобой (единое целое со скобой)
-   [-.036,-.042], // выемка под средний палец
-   [-.042,-.049], // анатомический выступ между пальцами (finger groove A2)
-   [-.034,-.056], // выемка под безымянный палец
-   [-.018,-.098], // передний нижний край рукоятки (наклон назад как у оригинала!)
-   [ .018,-.105], // скошенная пятка рукоятки
-   [ .016,-.062], // анатомический изгиб под ладонь (palm swell)
-   [ .004,-.026]  // плавный переход в задний срез ствольной коробки
-  ],[],.033,MAT.g);
-  m4Grip.position.z=z0;
-  g.add(m4Grip);
-  // Боковые текстурированные рифлёные накладки рукоятки
-  const m4GripPanel=sideSolid([
-   [-.008,-.028],
-   [-.036,-.030],
-   [-.014,-.092],
-   [ .013,-.097],
-   [ .012,-.060],
-   [ .001,-.034]
-  ],[],.036,MAT.b);
-  m4GripPanel.position.z=z0;
-  g.add(m4GripPanel);
-  // Пятка пистолетной рукоятки
-  g.add(tilt(vb(.034,.007,.038,0,-.102,z0,MAT.b),.20));
-  // Т-образная рукоятка взведения (charging handle) сзади
-  g.add(vb(.038,.009,.014,0,yTop-.002,z0+.004,MAT.b));
-  g.add(vb(.014,.007,.022,0,yTop-.002,z0-.006,MAT.m));
-  // Досылатель патрона (forward assist) и отражатель гильз справа
-  const fa=vc(.0075,.024,s.w*.54,.012,z0-.032,MAT.m4r,10);fa.rotation.y=.35;g.add(fa);
-  g.add(vc(.009,.007,s.w*.58,.012,z0-.020,MAT.m,10));
-  g.add(vb(.011,.016,.014,s.w*.52,.010,z0-.058,MAT.m4r));
-  // Пылезащитная шторка окна выброса гильз
-  g.add(vb(.004,.015,.052,s.w*.51,-.002,z0-s.L*.48,MAT.m));
-  // Переключатель огня и кнопка сброса магазина
-  g.add(vc(.006,.006,-s.w*.52,-.010,s.gz,MAT.m,10));
-  g.add(vb(.004,.006,.015,-s.w*.54,-.010,s.gz+.006,MAT.m));
-  g.add(vb(.006,.011,.013,s.w*.54,-.014,s.mz+.018,MAT.m));
-  // Зажимные гайки ручки переноски слева
-  [-.038,.038].forEach(dz=>g.add(vc(.007,.008,-s.w*.46,yTop+.008,z0-s.L*.42+dz,MAT.m,10)));
-  // Дельта-кольцо (delta ring) вплотную к ствольной коробке (zf) и передняя чашка цевья
-  g.add(vcone(.026,.031,.022,0,.014,zf-.009,MAT.m));
-  g.add(vc(.029,.008,0,.014,zf-s.hl-.018,MAT.b,16));
-  // Ребристое круглое цевьё M4 вплотную за дельта-кольцом (zf - .018) без зазора
-  g.add(vc(.0275,s.hl,0,.014,zf-.018-s.hl/2,MAT.b,16));
-  for(let k=0;k<10;k++){
-   const rz=zf-.028-k*((s.hl-.020)/9);
-   g.add(vc(.030,.0055,0,.014,rz,MAT.g,16));
-  }
-  // Треугольная стойка мушки (A-frame FSP) на стволе (y = .014)
-  const fsZ=zf-s.hl-.042;
-  g.add(vc(.012,.048,0,.014,fsZ,MAT.b,12));
-  g.add(vb(.014,.014,.050,0,.028,fsZ,MAT.b));
-  g.add(tilt(vb(.009,.036,.009,0,.048,fsZ+.016,MAT.b),-.22));
-  g.add(tilt(vb(.009,.036,.009,0,.048,fsZ-.015,MAT.b),.24));
-  g.add(vb(.012,.009,.026,0,.066,fsZ,MAT.b));
-  g.add(vb(.003,.014,.011,-.007,.074,fsZ,MAT.b));
-  g.add(vb(.003,.014,.011,.007,.074,fsZ,MAT.b));
-  g.add(vb(.0025,.011,.003,0,.074,fsZ,MAT.m));
-  // Антабка под стойкой мушки
-  g.add(vb(.008,.012,.014,0,-.004,fsZ,MAT.m));
-  // Ступенчатый ствол с выемкой под M203 и пламегаситель A2 Birdcage
-  g.add(vc(.009,.045,0,.014,fsZ-.045,MAT.m,12));
-  g.add(vc(.012,.042,0,.014,tz+.022,MAT.m,12));
-  g.add(vc(.0135,.040,0,.014,tz-.018,MAT.b,12));
-  addVents(g,.013,.014,tz-.004,.032,3);
-  addVents(g,-.013,.014,tz-.004,.032,3);
-  // Буферная трубка по оси верхнего ресивера (y = .010) и аккуратный приклад M4
-  g.add(vc(.018,.014,0,.010,z0+.007,MAT.m,14));
-  g.add(vc(.014,.175,0,.010,z0+.088,MAT.b,14));
-  const stkM4=sideSolid([
-   [.055,.028],[.195,.028],[.205,-.078],[.178,-.078],[.148,-.028],[.065,-.006]
-  ],[],.034,MAT.g);
-  stkM4.position.z=z0;g.add(stkM4);
-  g.add(vb(.036,.106,.012,0,-.025,z0+.204,MAT.b));
-  g.add(vb(.018,.016,.070,0,-.022,z0+.115,MAT.b));
+  g.add(vb(.014,.05,.014,0,.036,tz+.02,MAT.m));
  }else if(u==='pech'){
   for(let k=0;k<8;k++)g.add(vb(.042,.050,.005,0,0,zf-.04-k*.04,MAT.m));
  }else if(u==='m249'){
@@ -1540,7 +1410,7 @@ function model(w){
     const hgW = s.ak ? s.w : .054;
     const hgH = s.ak ? (s.h + .008) : .054;
     const hgY = s.ak ? .004 : -.004;
-    if(s.u!=='m4')g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(hgW,hgH,s.hl,0,hgY,zf-s.hl/2,M(s.hm)));
+    g.add(s.ht==='r'?vc(.028,s.hl,0,-.004,zf-s.hl/2,M(s.hm),16):vb(hgW,hgH,s.hl,0,hgY,zf-s.hl/2,M(s.hm)));
     if(s.ht==='q'){
      if(s.akRail){
       // Единая цельная планка Пикатинни от заднего края крышки (z0) до переднего края цевья (zf - s.hl) без стыка и щели
@@ -1728,13 +1598,6 @@ function model(w){
    g.add(tilt(vb(.0045,.020,.006,0,gBot+.015,gRear-.014,MAT.s),.32));
    // Кнопка предохранителя у заднего основания скобы
    g.add(vc(.0032,.015,0,gBot+.016,gRear-.003,MAT.s,10));
-  }else if(s.u==='m4'){
-   // Монолитная спусковая скоба: начинается прямо из передней стенки рукоятки (z0 - .038) и упирается вплотную в шахту магазина (z0 - .098)
-   const gRear=z0-.038, gFront=z0-.098, gTop=-.022, gBot=-.050;
-   g.add(vb(.011,gTop-gBot,.010,0,(gTop+gBot)/2,gRear,MAT.m4r));
-   g.add(vb(.011,gTop-gBot,.010,0,(gTop+gBot)/2,gFront,MAT.m4r));
-   g.add(vb(.011,.007,gRear-gFront+.008,0,gBot,(gRear+gFront)/2,MAT.m4r));
-   g.add(tilt(vb(.005,.022,.006,0,gBot+.016,gRear-.018,MAT.s),.32));
   }else if(s.u==='awm'||s.st==='svd'){
    rifleGuard(g,z0+(s.u==='awm'?.034:.014),-.022,-.052);
   }else{
@@ -1787,7 +1650,7 @@ function model(w){
     l.rotation.z=k*.34;l.rotation.x=.16;g.add(l);
    });
   }
-  tip=s.u==='m4'?(tz-.038):t2;
+  tip=t2;
   g.userData.flY=barrelY;
   if(s.aimY!==undefined){
    g.userData.aimY=s.aimY;
@@ -1825,7 +1688,7 @@ const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.c
 E('rl').onclick=startReload;E('rs').onclick=respawn;
 E('ib').onclick=()=>toggleInspect();
 E('d_rng').addEventListener('input',e=>applyTargetZ(parseFloat(e.target.value)));
-const stepZ=()=>Math.abs(targetZ)>100?25:Math.abs(targetZ)>40?10:Math.abs(targetZ)>18?5:1.5;
+const stepZ=()=>Math.abs(targetZ)>40?10:Math.abs(targetZ)>18?5:1.5;
 E('d_near').onclick=()=>applyTargetZ(targetZ+stepZ());
 E('d_far').onclick=()=>applyTargetZ(targetZ-stepZ());
 
