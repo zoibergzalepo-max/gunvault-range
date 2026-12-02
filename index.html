@@ -20,7 +20,6 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #cross.hit span{background:#ef4444}
 #cross.ads span{display:none}
 #cross.ads:before{content:"";position:absolute;width:calc(var(--g)*1.5);height:calc(var(--g)*1.5);left:calc(var(--g)*-0.75);top:calc(var(--g)*-0.75);border:1.5px solid rgba(255,255,255,.65);box-shadow:0 0 4px rgba(0,0,0,.7);border-radius:50%}
-#cross.ads:after{content:"";position:absolute;width:3.5px;height:3.5px;left:-1.75px;top:-1.75px;background:#ff3b30;box-shadow:0 0 4px #000;border-radius:50%}
 #cross.ads.hit:before{border-color:#ef4444}
 #scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 0,transparent 35%,rgba(0,0,0,.85) 36.5%,#000 38%);z-index:3}
 #scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85);left:50%;top:50%}
@@ -1333,15 +1332,19 @@ function model(w){
    g.add(vb(.036,.076,.11,0,-.018,z0+.16,MAT.b));
    g.add(vb(.038,.080,.016,0,-.019,z0+.218,MAT.g));
   }else if(s.st==='uzi_f'){
-   // Характерный складной стальной приклад Uzi с треугольной фермой и откидным затыльником
-   g.add(vb(.032,.042,.024,0,-.006,z0+.012,MAT.b));
-   g.add(tilt(vb(.026,.012,.145,0,-.008,z0+.082,MAT.m),.08));
-   g.add(tilt(vb(.022,.010,.135,0,-.042,z0+.078,MAT.m),-.34));
-   g.add(vb(.018,.046,.014,0,-.028,z0+.148,MAT.b));
-   g.add(tilt(vb(.024,.012,.115,0,-.020,z0+.205,MAT.m),.06));
-   g.add(tilt(vb(.020,.009,.105,0,-.054,z0+.198,MAT.m),-.28));
-   g.add(vb(.034,.096,.012,0,-.044,z0+.262,MAT.b));
-   g.add(vb(.036,.014,.026,0,-.088,z0+.252,MAT.b));
+   // Складной металлический приклад Uzi (двухзвенная ферма с центральным шарниром и откидным затыльником)
+   g.add(vb(.030,.038,.022,0,-.012,z0+.011,MAT.b));
+   // Переднее звено (верхняя и нижняя направляющие плавно расходятся от шарнира коробки к центральному шарниру)
+   g.add(tilt(vb(.024,.009,.122,0,-.010,z0+.075,MAT.m),.10));
+   g.add(tilt(vb(.020,.008,.125,0,-.037,z0+.075,MAT.m),.24));
+   // Центральный шарнир складывания
+   g.add(vb(.026,.044,.014,0,-.034,z0+.135,MAT.b));
+   // Заднее звено (продолжает линию к затыльнику приклада)
+   g.add(tilt(vb(.022,.009,.115,0,-.024,z0+.192,MAT.m),.14));
+   g.add(tilt(vb(.018,.008,.118,0,-.068,z0+.192,MAT.m),.27));
+   // Откидной плечевой затыльник
+   g.add(vb(.032,.076,.010,0,-.062,z0+.250,MAT.b));
+   g.add(vb(.032,.010,.022,0,-.096,z0+.242,MAT.b));
   }else if(s.st==='f'){
    g.add(vc(.006,.21,.016,.004,z0+.105,MAT.m,10));
    g.add(vc(.006,.21,-.016,.004,z0+.105,MAT.m,10));
