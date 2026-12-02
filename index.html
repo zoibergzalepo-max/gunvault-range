@@ -900,9 +900,9 @@ const SPEC={
  'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'p',u:'mp5'},
  'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'d',u:'mp5'},
  'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.095,gr:0,fg:1,sg:'d',tg:-0.12},
- 'АК-47':                {L:.36,h:.064,w:.044,rc:'m',B:.42,hl:.22,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mw:.068,mxw:.030,mc:'m',gm:'bak',gt:1,mb:1,ak:1,akCover:'classic',gz:-.052,mz:-.305,aimY:.058},
- 'АК-103':               {L:.36,h:.064,w:.044,rc:'b',B:.42,hl:.22,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mw:.068,mxw:.030,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.052,mz:-.305,aimY:.058},
- 'АК-12':                {L:.38,h:.068,w:.046,rc:'b',B:.42,hl:.24,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.064,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.052,mz:-.190,aimY:.076},
+ 'АК-47':                {L:.285,h:.064,w:.044,rc:'m',B:.49,hl:.22,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'m',gm:'bak',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.156,aimY:.058},
+ 'АК-103':               {L:.285,h:.064,w:.044,rc:'b',B:.49,hl:.22,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.156,aimY:.058},
+ 'АК-12':                {L:.300,h:.068,w:.046,rc:'b',B:.49,hl:.24,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.066,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.046,mz:-.158,aimY:.076},
  'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'m4carry',mb:1,u:'m4',gz:-.055,mz:-.185},
  'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.055,mz:-.185},
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
@@ -1152,6 +1152,9 @@ function model(w){
   g.add(vb(s.w*.92,s.h*.42,lowL,0,-s.h*.24,lowZ,M(s.rc)));
   g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
   if(s.ak){
+   // Защёлка магазина вплотную между спусковой скобой и магазином
+   const latchZ=s.mz+(s.mw||.068)*.5+.007;
+   g.add(vb(.012,.018,.010,0,-s.h*.42-.008,latchZ,MAT.b));
    g.add(vb(.009,.018,.038,s.w*.48,yTop-.006,z0-s.L*.34,MAT.s));
    const gbZ=zf-s.hl-.018;
    g.add(vb(.022,.042,.026,0,.008,gbZ,MAT.m));
