@@ -982,7 +982,7 @@ const SPEC={
  'АК-47':                {L:.235,h:.064,w:.044,rc:'m',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'m',gm:'bak',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
  'АК-103':               {L:.235,h:.064,w:.044,rc:'b',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
  'АК-12':                {L:.245,h:.068,w:.046,rc:'b',B:.385,hl:.165,gtl:.190,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.066,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.046,mz:-.145,aimY:.076},
- 'M4A1':                 {L:.33,h:.064,w:.044,rc:'b',B:.28,hl:.20,ht:'r',hm:'b',st:'c',mg:'s',ml:.14,mc:'m',gm:'g',sg:'m4carry',mb:1,u:'m4',gz:-.055,mz:-.185},
+ 'M4A1':                 {L:.31,h:.064,w:.044,rc:'b',B:.30,hl:.185,ht:'r',hm:'b',st:'m4',mg:'c545',ml:.145,mw:.058,mxw:.025,mc:'m',gm:'g',sg:'m4carry',mb:0,u:'m4',gz:-.055,mz:-.185,aimY:.076},
  'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.055,mz:-.185},
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.41,h:.068,w:.046,rc:'m',B:.38,hl:.24,ht:'t',hm:'w',st:'falw',mg:'s',ml:.14,mc:'m',gm:'w',sg:'h',mb:'fal',u:'fal',gz:-.060,mz:-.205},
@@ -1113,7 +1113,59 @@ function extraParts(g,s,z0,zf,tz,yTop){
  }else if(u==='mp5'){
   g.add(vc(.018,.006,0,.03,tz+.03,MAT.m,12));g.add(vc(.012,.016,0,yTop+.012,z0-.02,MAT.m,12));
  }else if(u==='m4'){
-  g.add(vb(.014,.05,.014,0,.036,tz+.02,MAT.m));
+  // Шахта магазина (magwell) с утолщением
+  g.add(vb(s.w*1.08,s.h*.48,.076,0,-s.h*.32,s.mz,MAT.b));
+  g.add(vb(s.w*1.14,.012,.080,0,-s.h*.54,s.mz,MAT.b));
+  // Т-образная рукоятка взведения (charging handle) сзади
+  g.add(vb(.038,.010,.014,0,yTop+.002,z0+.004,MAT.b));
+  g.add(vb(.014,.008,.024,0,yTop+.002,z0-.006,MAT.m));
+  // Досылатель патрона (forward assist) и отражатель гильз справа
+  const fa=vc(.008,.026,s.w*.54,.014,z0-.035,MAT.b,10);fa.rotation.y=.35;g.add(fa);
+  g.add(vc(.010,.008,s.w*.58,.014,z0-.022,MAT.m,10));
+  g.add(vb(.012,.018,.016,s.w*.52,.012,z0-.065,MAT.b));
+  // Пылезащитная шторка окна выброса гильз
+  g.add(vb(.004,.016,.056,s.w*.51,-.002,z0-s.L*.48,MAT.m));
+  // Переключатель огня и кнопка сброса магазина
+  g.add(vc(.006,.006,-s.w*.52,-.010,s.gz,MAT.m,10));
+  g.add(vb(.004,.006,.016,-s.w*.54,-.010,s.gz+.006,MAT.m));
+  g.add(vb(.006,.012,.014,s.w*.54,-.014,s.mz+.018,MAT.m));
+  // Зажимные гайки ручки переноски слева
+  [-.035,.035].forEach(dz=>g.add(vc(.006,.008,-s.w*.45,yTop+.008,z0-s.L*.42+dz,MAT.m,10)));
+  // Дельта-кольцо (delta ring) у ресивера и передняя чашка цевья
+  g.add(vcone(.026,.031,.024,0,-.004,zf-.008,MAT.m));
+  g.add(vc(.029,.008,0,-.004,zf-s.hl-.002,MAT.b,16));
+  // Ребристое круглое цевьё M4 (10 поперечных колец)
+  for(let k=0;k<10;k++){
+   const rz=zf-.024-k*((s.hl-.032)/9);
+   g.add(vc(.0295,.006,0,-.004,rz,MAT.g,16));
+  }
+  // Треугольная стойка мушки (A-frame FSP)
+  const fsZ=zf-s.hl-.032;
+  g.add(vc(.012,.050,0,.014,fsZ,MAT.b,12));
+  g.add(vb(.016,.014,.054,0,.026,fsZ,MAT.b));
+  g.add(tilt(vb(.010,.038,.010,0,.042,fsZ+.018,MAT.b),-.22));
+  g.add(tilt(vb(.010,.038,.010,0,.042,fsZ-.016,MAT.b),.24));
+  g.add(vb(.012,.010,.028,0,.056,fsZ,MAT.b));
+  g.add(vb(.003,.014,.012,-.007,.064,fsZ,MAT.b));
+  g.add(vb(.003,.014,.012,.007,.064,fsZ,MAT.b));
+  g.add(vb(.0025,.011,.003,0,.064,fsZ,MAT.m));
+  // Антабка под стойкой мушки
+  g.add(vb(.008,.012,.014,0,-.004,fsZ,MAT.m));
+  // Ступенчатый ствол с выемкой под M203 и пламегаситель A2 Birdcage
+  g.add(vc(.009,.045,0,.014,fsZ-.045,MAT.m,12));
+  g.add(vc(.012,.042,0,.014,tz+.022,MAT.m,12));
+  g.add(vc(.0135,.040,0,.014,tz-.018,MAT.b,12));
+  addVents(g,.013,.014,tz-.004,.032,3);
+  addVents(g,-.013,.014,tz-.004,.032,3);
+  // Буферная трубка и телескопический приклад M4
+  g.add(vc(.018,.014,0,-.004,z0+.007,MAT.m,14));
+  g.add(vc(.014,.175,0,-.004,z0+.088,MAT.b,14));
+  const stkM4=sideSolid([
+   [.045,.014],[.195,.014],[.205,-.098],[.175,-.098],[.150,-.045],[.055,-.022]
+  ],[],.038,MAT.g);
+  stkM4.position.z=z0;g.add(stkM4);
+  g.add(vb(.040,.114,.014,0,-.042,z0+.205,MAT.b));
+  g.add(vb(.020,.018,.075,0,-.040,z0+.115,MAT.b));
  }else if(u==='pech'){
   for(let k=0;k<8;k++)g.add(vb(.042,.050,.005,0,0,zf-.04-k*.04,MAT.m));
  }else if(u==='m249'){
@@ -1650,7 +1702,7 @@ function model(w){
     l.rotation.z=k*.34;l.rotation.x=.16;g.add(l);
    });
   }
-  tip=t2;
+  tip=s.u==='m4'?(tz-.038):t2;
   g.userData.flY=barrelY;
   if(s.aimY!==undefined){
    g.userData.aimY=s.aimY;
