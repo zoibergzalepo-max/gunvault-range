@@ -916,8 +916,8 @@ const SPEC={
  'Glock 18':             {glk:18,L:.204,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',mx:.068,trig:1,rail:1,comp:1},
  'Desert Eagle':         {L:.25,h:.062,w:.042,gh:.092,sm:'s',fm:'s',gm:'g',br:.025,trig:1,ham:1,rail:1},
  'АПС Стечкин':          {L:.22,h:.046,w:.030,gh:.088,sm:'m',fm:'b',gm:'bak',st:1,trig:1,ham:1,sel:1},
- 'Uzi':                  {L:.31,h:.062,w:.044,rc:'b',B:.115,br:.011,hl:0,st:'uzi_f',mg:'s',ml:.18,mw:.038,mxw:.024,mz:-.135,gr:0,sg:'p',u:'uzi',tg:-0.159,aimY:.046},
- 'Micro Uzi':            {L:.20,h:.058,w:.042,rc:'b',B:.075,br:.010,hl:0,st:0,mg:'s',ml:.14,mw:.036,mxw:.022,mz:-.095,gr:0,sg:'p',u:'microuzi',tg:-0.119,aimY:.044},
+ 'Uzi':                  {L:.31,h:.062,w:.044,rc:'b',B:.115,br:.011,hl:0,st:'uzi_f',mg:'s',ml:.18,mw:.038,mxw:.024,mz:-.135,gr:0,sg:'p',u:'uzi',tg:-0.163,aimY:.046},
+ 'Micro Uzi':            {L:.20,h:.058,w:.042,rc:'b',B:.075,br:.010,hl:0,st:0,mg:'s',ml:.14,mw:.036,mxw:.022,mz:-.095,gr:0,sg:'p',u:'microuzi',tg:-0.121,aimY:.044},
  'MP5':                  {L:.30,h:.058,w:.042,rc:'b',B:.18,hl:.17,ht:'t',hm:'b',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'p',u:'mp5'},
  'MP5SD':                {L:.30,h:.058,w:.042,rc:'b',B:.28,br:.022,hl:.18,ht:'r',hm:'g',st:'c',mg:'c',ml:.16,gr:1,gm:'b',gz:-.055,mz:-.185,sg:'d',u:'mp5'},
  'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.095,gr:0,fg:1,sg:'d',tg:-0.12},
@@ -931,8 +931,8 @@ const SPEC={
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'Steyr AUG':            {z0:.21,L:.54,h:.076,w:.048,rc:'od',B:.20,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'s',sc:.18},
  'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'d',mb:1},
- 'Remington 870':        {L:.215,h:.056,w:.040,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,aimY:.042},
- 'Remington 870 Tactical':{L:.215,h:.056,w:.040,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
+ 'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
+ 'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
  'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.055,heat:1,tube:1},
  'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.055,sg:'d',tube:1},
  'Мосин-Нагана':         {L:.46,h:.056,w:.042,rc:'m',B:.54,hl:.50,ht:'t',hm:'wl',st:'mosinw',mg:0,gr:0,bolt:1,sg:'s',sc:.21,u:'mosin'},
@@ -962,11 +962,11 @@ function mgz(g,t,ml,z,c,h,mw,mxw){const y=-h*.32;
   g.add(vb(.075,.012,.125,.01,y-.002,z,MAT.m));
  }
 }
-function addGuard(g,yb,zr,m){
- const zf=zr-.044;
- g.add(vb(.010,.028,.008,0,yb-.009,zf,m));
- g.add(vb(.010,.028,.008,0,yb-.009,zr,m));
- g.add(vb(.010,.006,.052,0,yb-.021,zf+.022,m));
+function addGuard(g,yb,zr,m,drop=0){
+ const zf=zr-.044,hh=.028+drop;
+ g.add(vb(.010,hh,.008,0,yb-.009-drop/2,zf,m));
+ g.add(vb(.010,hh,.008,0,yb-.009-drop/2,zr,m));
+ g.add(vb(.010,.006,.052,0,yb-.021-drop,zf+.022,m));
 }
 function rifleGuard(g,zr,yT,yB){
  const zf=zr-.042,hh=yT-yB,ym=(yT+yB)/2;
@@ -1188,17 +1188,17 @@ function model(w){
   const s=Object.assign({L:.38,h:.068,w:.048,rc:'m',B:.3,br:.013,hl:0,ht:'b',hm:'b',st:'p',mg:'s',ml:.12,mc:'b',mz:-.215,gr:1,gm:'b',gz:-.082,fg:0,sg:'p',sc:0,mb:0,bp:0,gt:0,z0:0,bolt:0,ak:0,tube:0,heat:0,belt:0,carry:0},S);
   const z0=s.z0,zf=z0-s.L,tz=zf-s.B,yTop=s.h/2;
   if(s.rem){
-   // Обтекаемая ствольная коробка Remington 870: плоский низ + скруглённый верх + плавный скос спереди и сзади
+   // Обтекаемая ствольная коробка Remington 870: шире по высоте (без ступеньки со стволом и магазином)
    const rRec=s.w*.48;
-   g.add(vb(s.w,s.h*.52,s.L*.94,0,-s.h*.08,z0-s.L*.49,M(s.rc)));
-   g.add(vc(rRec,s.L*.86,0,s.h*.16,z0-s.L*.51,M(s.rc),18));
-   g.add(vcone(rRec*.72,rRec,.026,0,s.h*.16,z0-s.L*.94-0.013,M(s.rc)));
-   g.add(vcone(rRec,rRec*.78,.024,0,s.h*.14,z0-s.L*.04,M(s.rc)));
+   g.add(vb(s.w,s.h*.66,s.L*.96,0,-s.h*.06,z0-s.L*.49,M(s.rc)));
+   g.add(vc(rRec,s.L*.90,0,s.h*.22,z0-s.L*.50,M(s.rc),18));
+   g.add(vcone(rRec*.82,rRec,.022,0,s.h*.22,z0-s.L*.95-0.011,M(s.rc)));
+   g.add(vcone(rRec,rRec*.82,.022,0,s.h*.20,z0-s.L*.03,M(s.rc)));
    // Окно выброса гильз и хромированный затвор справа
-   g.add(vb(.005,.018,.066,s.w*.49,.011,z0-s.L*.48,MAT.s));
-   g.add(vb(.006,.004,.068,s.w*.50,.020,z0-s.L*.48,MAT.b));
+   g.add(vb(.005,.018,.066,s.w*.49,.013,z0-s.L*.48,MAT.s));
+   g.add(vb(.006,.004,.068,s.w*.50,.022,z0-s.L*.48,MAT.b));
    // Лоток подавателя снизу ствольной коробки
-   g.add(vb(s.w*.56,.005,.072,0,-s.h*.35,z0-s.L*.52,MAT.s));
+   g.add(vb(s.w*.56,.005,.072,0,-s.h*.395,z0-s.L*.52,MAT.s));
   }else{
    g.add(vb(s.w,s.h*.54,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
   }
@@ -1252,27 +1252,23 @@ function model(w){
    g.add(vc(s.br*1.15,.016,0,barrelY,tz+.046,MAT.b,14));
   }
   if(s.rem){
-   // Казённое утолщение ствола при входе в ствольную коробку
-   g.add(vc(s.br*1.32,.075,0,barrelY,zf-.037,M(s.rc),16));
-   g.add(vcone(s.br*1.04,s.br*1.32,.035,0,barrelY,zf-.092,M(s.rc)));
-   // Подствольный трубчатый магазин (длиной ~0.31 м, заканчивается крышкой с антабкой перед цевьём)
-   const magL = s.st==='remp' ? s.B*.92 : .305;
+   // Казённое утолщение ствола входит ВПРИТЫК внутрь переднего торца ствольной коробки (zf + .018) без зазора
+   g.add(vc(s.br*1.36,.092,0,barrelY,zf-.028,M(s.rc),16));
+   g.add(vcone(s.br*1.04,s.br*1.36,.035,0,barrelY,zf-.091,M(s.rc)));
+   // Соединительная муфта ствола и подствольного магазина
+   g.add(vb(.024,.034,.022,0,.002,zf-.010,M(s.rc)));
+   // Подствольный трубчатый магазин входит впритык в ствольную коробку (zf + .015)
+   const magL = (s.st==='remp' ? s.B*.92 : .305) + .015;
    const magY = -.012;
-   g.add(vc(.0125,magL,0,magY,zf-magL/2,M(s.rc),16));
+   g.add(vc(.0125,magL,0,magY,zf+.015-magL/2,M(s.rc),16));
    // Гайка-колпачок магазина с насечкой
-   g.add(vc(.0142,.022,0,magY,zf-magL-.010,MAT.b,16));
-   g.add(vc(.0125,.006,0,magY,zf-magL-.022,MAT.m,16));
-   // Целик (винтовочного типа на стволе, как на фото Remington 870) и высокая мушка у дульного среза (без лишних выступов между ними)
+   g.add(vc(.0142,.022,0,magY,zf+.015-magL-.010,MAT.b,16));
+   g.add(vc(.0125,.006,0,magY,zf+.015-magL-.022,MAT.m,16));
+   // Только классическая латунная мушка-бусина на дульном срезе (лишние прицелы убраны)
    if(s.st==='remw'){
-    const rsZ = zf - .085;
-    g.add(vb(.012,.007,.026,0,barrelY+s.br*1.15+.002,rsZ,MAT.b));
-    g.add(vb(.016,.009,.005,0,barrelY+s.br*1.15+.007,rsZ-.008,MAT.b));
-    g.add(vb(.004,.005,.006,0,barrelY+s.br*1.15+.008,rsZ-.008,MAT.s));
-    // Основание мушки и сама мушка у дульного среза
-    const fsZ = tz + .024;
-    g.add(vb(.008,.008,.034,0,barrelY+s.br+.003,fsZ,MAT.b));
-    g.add(vb(.0035,.010,.012,0,barrelY+s.br+.010,fsZ-.006,MAT.b));
-    g.add(vc(.0022,.004,0,barrelY+s.br+.014,fsZ-.011,MAT.s,10));
+    const fsZ = tz + .018;
+    g.add(vb(.006,.004,.014,0,barrelY+s.br+.001,fsZ,MAT.b));
+    g.add(vc(.0022,.004,0,barrelY+s.br+.004,fsZ,MAT.br,10));
    }
   }else if(s.tube){
    g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
@@ -1377,50 +1373,47 @@ function model(w){
   }else if(s.st==='remw'||s.st==='remp'){
    const isWood=s.st==='remw';
    const smat=isWood?MAT.w:MAT.b;
-   const sw=s.w*.94;
-   // Цельная ложевая заготовка Remington 870 со скошенными гранями (bevelEnabled) — без наложенных коробок и Z-fighting багов текстур
+   const sw=s.w*.92;
+   // Плавный классический охотничий приклад Remington 870 с кривыми Безье и аккуратной полупистолетной рукояткой
    const sh=new THREE.Shape();
-   const pts=[
-    [-.006,  .018],   // стык со ствольной коробкой сверху
-    [ .032,  .012],   // плавный переход в шейку приклада
-    [ .075, -.002],   // верхняя линия шейки перед гребнем
-    [ .108,  .011],   // подъём на классический гребень приклада
-    [ .290,  .003],   // верхний гребень до пятки приклада
-    [ .302, -.124],   // линия затыльника к нижнему носку
-    [ .135, -.072],   // нижняя линия приклада
-    [ .088, -.056],   // внутренний изгиб за полупистолетной рукояткой
-    [ .064, -.074],   // пятка полупистолетной рукоятки
-    [ .036, -.066],   // передний нижний край рукоятки (вплотную к спусковой скобе)
-    [ .016, -.033],   // подъём к нижней части ствольной коробки
-    [-.006, -.026]    // стык со ствольной коробкой снизу
-   ];
-   pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-   const geo=new THREE.ExtrudeGeometry(sh,{depth:sw-.006,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2,curveSegments:16});
+   sh.moveTo(-.008, .022);
+   sh.bezierCurveTo(.025, .020, .055, .004, .092, .004);     // плавный прогиб шейки сверху
+   sh.bezierCurveTo(.112, .004, .125, .012, .142, .012);     // мягкий подъём на гребень приклада
+   sh.lineTo(.292, .004);                                    // верхняя линия гребня к пятке
+   sh.lineTo(.304, -.122);                                   // срез затыльника
+   sh.lineTo(.145, -.074);                                   // нижний край приклада
+   sh.bezierCurveTo(.115, -.064, .102, -.058, .088, -.064);  // плавная выемка за рукояткой
+   sh.bezierCurveTo(.078, -.069, .072, -.076, .062, -.077);  // плавное закругление пятки рукоятки
+   sh.lineTo(.042, -.072);                                   // торец полупистолетной рукоятки
+   sh.bezierCurveTo(.030, -.069, .020, -.042, .008, -.027);  // плавный передний изгиб рукоятки (оставляет место для скобы!)
+   sh.lineTo(-.008, -.027);
+   sh.closePath();
+   const geo=new THREE.ExtrudeGeometry(sh,{depth:sw-.006,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,curveSegments:24});
    geo.translate(0,0,-(sw-.006)/2);geo.rotateY(-Math.PI/2);
    const stk=new THREE.Mesh(geo,smat);
    stk.position.z=z0;
    g.add(stk);
-   // Чёрная розетка на торце полупистолетной рукоятки (строго ниже контура рукоятки)
-   g.add(tilt(vb(sw*.88,.005,.030,0,-.073,z0+.050,MAT.b),-.26));
-   // Белая декоративная проставка (0.290 -> 0.294) без перекрытия дерева и резины
-   let padStartZ=.290;
+   // Чёрная розетка на торце полупистолетной рукоятки
+   g.add(tilt(vb(sw*.86,.004,.024,0,-.0765,z0+.052,MAT.b),-.24));
+   // Белая декоративная проставка без перекрытия
+   let padStartZ=.292;
    if(isWood){
     const spacer=sideSolid([
-     [ .290,  .003],
-     [ .294,  .0025],
-     [ .306, -.1245],
-     [ .302, -.124]
+     [ .292,  .004],
+     [ .296,  .0035],
+     [ .308, -.1225],
+     [ .304, -.122]
     ],[],sw*1.01,MAT.s);
     spacer.position.z=z0;
     g.add(spacer);
-    padStartZ=.294;
+    padStartZ=.296;
    }
-   // Массивный резиновый затыльник-амортизатор (начинается строго после дерева/проставки)
+   // Резиновый затыльник-амортизатор
    const pad=sideSolid([
-    [ padStartZ,      .0025],
-    [ padStartZ+.020, .001],
-    [ padStartZ+.032,-.127],
-    [ padStartZ+.012,-.1245]
+    [ padStartZ,      .0035],
+    [ padStartZ+.020, .002],
+    [ padStartZ+.032,-.125],
+    [ padStartZ+.012,-.1225]
    ],[],sw*1.03,MAT.g);
    pad.position.z=z0;
    g.add(pad);
@@ -1492,26 +1485,28 @@ function model(w){
   }else if(s.st==='svtw'){
    addGuard(g,-s.h*.42,s.tg!==undefined?s.tg:z0-s.L*.32,MAT.m);
   }else if(s.rem){
-   // Спусковая скоба ВПЛОТНУЮ стыкуется с передним краем полупистолетной рукоятки (z0 + 0.036)
-   const gRear = z0 + .035;
-   const gFront = z0 - .014;
-   const gTop = -s.h*.44;
-   const gBot = -.056;
+   // Аккуратная овальная спусковая скоба Remington 870 строго под ствольной коробкой (не проваливается в рукоятку!)
+   const gRear = z0 + .008;
+   const gFront = z0 - .036;
+   const gTop = -.025;
+   const gBot = -.052;
    const gMidZ = (gRear + gFront)/2;
-   // Задняя стенка скобы примыкает вплотную к рукоятке ложи
-   g.add(tilt(vb(.013,.032,.010,0,(gTop+gBot)/2,gRear-.002,M(s.rc)),-.22));
+   // Задняя дуга скобы (плавно подходит к шейке ложи, не утопая в ней)
+   g.add(tilt(vb(.013,.028,.008,0,(gTop+gBot)/2,gRear-.002,M(s.rc)),-.26));
    // Передняя дуга скобы
-   g.add(tilt(vb(.013,.032,.009,0,(gTop+gBot)/2,gFront+.002,M(s.rc)),.24));
-   // Нижняя дуга скобы
-   g.add(vb(.013,.007,gRear-gFront+.004,0,gBot,gMidZ,M(s.rc)));
+   g.add(tilt(vb(.013,.028,.008,0,(gTop+gBot)/2,gFront+.002,M(s.rc)),.26));
+   // Нижняя перемычка скобы
+   g.add(vb(.013,.006,gRear-gFront-.004,0,gBot,gMidZ,M(s.rc)));
    // Спусковой крючок внутри скобы
-   g.add(tilt(vb(.005,.022,.007,0,gBot+.017,gRear-.016,MAT.s),.30));
-   // Кнопка предохранителя в задней части скобы
-   g.add(vc(.0035,.016,0,gBot+.014,gRear-.004,MAT.s,10));
+   g.add(tilt(vb(.0045,.020,.006,0,gBot+.015,gRear-.014,MAT.s),.32));
+   // Кнопка предохранителя у заднего основания скобы
+   g.add(vc(.0032,.015,0,gBot+.016,gRear-.003,MAT.s,10));
   }else if(s.u==='awm'||s.st==='svd'){
    rifleGuard(g,z0+(s.u==='awm'?.034:.014),-.022,-.052);
   }else{
-   addGuard(g,-s.h*.42,s.gr?s.gz-.014:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b);
+   const uziDrop=(s.u==='uzi'||s.u==='microuzi')?.013:0;
+   addGuard(g,-s.h*.42,s.gr?s.gz-.014:(s.tg!==undefined?s.tg:z0-s.L*.40),MAT.b,uziDrop);
+   if(uziDrop)g.add(tilt(vb(.0045,.020,.006,0,-s.h*.42-.014,s.tg-.016,MAT.s),.30));
   }
   if(s.fg)g.add(vb(.026,.075,.030,0,-s.h/2-.035,zf-.06,MAT.b));
   if(s.mg)mgz(g,s.mg,s.ml,s.mz,M(s.mc),s.h,s.mw,s.mxw);
