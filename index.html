@@ -416,6 +416,42 @@ const TX_DE_GOLD=deagleTex('gold'),TX_DE_BLK=deagleTex('black'),TX_DE_HOG=deagle
 const TX_DE_ENG=deagleTex('engrave'),TX_DE_CAL=deagleTex('cal');
 
 
+
+// --- SPAS-12: фактура ребристого полимера и паркеризованной стали ---
+function spasTex(kind){
+ const c=document.createElement('canvas');
+ c.width=256;c.height=256;
+ const x=c.getContext('2d');
+ if(kind==='rib'){
+  x.fillStyle='#1f2124';x.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=16){
+   const g=x.createLinearGradient(0,y,0,y+16);
+   g.addColorStop(0,'#111214');
+   g.addColorStop(0.25,'#2e3136');
+   g.addColorStop(0.55,'#232529');
+   g.addColorStop(1,'#0e0f11');
+   x.fillStyle=g;x.fillRect(0,y,256,16);
+  }
+  for(let i=0;i<2200;i++){
+   const v=20+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v},${v+2},0.35)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+ }else if(kind==='park'){
+  x.fillStyle='#2a2d32';x.fillRect(0,0,256,256);
+  for(let i=0;i<5500;i++){
+   const v=34+(Math.random()*26|0);
+   x.fillStyle=`rgba(${v},${v+1},${v+3},0.42)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+ }
+ const t=new THREE.CanvasTexture(c);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.anisotropy=4;
+ return t;
+}
+const TX_SPAS_RIB=spasTex('rib'),TX_SPAS_PARK=spasTex('park');
+
 const TX_CONC=makeTex('concrete',5,22),TX_WALL=makeTex('wall',14,2),TX_GRASS=makeTex('grass',45,45),TX_BAG=makeTex('sandbag',2,1);
 
 // ---- 5. Построение детализированного полигона ----
@@ -1073,6 +1109,12 @@ MAT.dehog=new THREE.MeshStandardMaterial({map:TX_DE_HOG,bumpMap:TX_DE_HOG,bumpSc
 MAT.deeng=new THREE.MeshStandardMaterial({map:TX_DE_ENG,transparent:true,roughness:.5,metalness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 MAT.decal=new THREE.MeshStandardMaterial({map:TX_DE_CAL,transparent:true,roughness:.5,metalness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 
+
+MAT.spas_park=new THREE.MeshStandardMaterial({map:TX_SPAS_PARK,bumpMap:TX_SPAS_PARK,bumpScale:.003,color:0x4a4f57,roughness:.48,metalness:.68});
+MAT.spas_poly=new THREE.MeshStandardMaterial({color:0x222428,roughness:.72,metalness:.08});
+MAT.spas_rib=new THREE.MeshStandardMaterial({map:TX_SPAS_RIB,bumpMap:TX_SPAS_RIB,bumpScale:.007,color:0xffffff,roughness:.76,metalness:.06});
+MAT.spas_steel=new THREE.MeshStandardMaterial({color:0x363a40,roughness:.32,metalness:.84});
+
 const GC=new Map();function gc(k,f){let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g}
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(gc('b'+w+'|'+h+'|'+d,()=>new THREE.BoxGeometry(w,h,d)),c||dk);m.position.set(x,y,z);return m}
 function vc(r,l,x,y,z,c,seg=14){const m=new THREE.Mesh(gc('c'+r+'|'+l+'|'+seg,()=>new THREE.CylinderGeometry(r,r,l,seg)),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
@@ -1188,7 +1230,7 @@ const SPEC={
  'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'d',mb:1},
  'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
  'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
- 'SPAS-12':              {L:.34,h:.068,w:.048,rc:'b',B:.36,hl:.24,ht:'p',hm:'b',st:'f',mg:0,gr:1,gm:'g',gz:-.055,heat:1,tube:1},
+ 'SPAS-12':              {L:.255,h:.066,w:.046,rc:'spas_park',B:.38,br:.0125,hl:.235,ht:'none',hm:'spas_poly',st:'none',mg:0,gr:0,sg:'none',u:'spas12',aimY:.056},
  'Benelli M4':           {L:.32,h:.064,w:.046,rc:'b',B:.38,hl:.24,ht:'p',hm:'b',st:'c',mg:0,gr:1,gm:'g',gz:-.055,sg:'d',tube:1},
  'Мосин-Нагана':         {L:.21,h:.036,w:.036,rc:'b',B:.56,br:.0095,hl:0,ht:'none',hm:'wm',st:'mosinw',mg:0,gr:0,bolt:1,sg:'none',u:'mosin',aimY:.058},
  'СВТ-40':               {L:.42,h:.060,w:.044,rc:'m',B:.48,hl:.36,ht:'t',hm:'w',st:'svtw',mg:'s',ml:.105,mc:'m',mz:-.225,gr:0,tg:-.135,mb:1,sg:'p',u:'svt'},
@@ -1834,6 +1876,191 @@ function extraParts(g,s,z0,zf,tz,yTop){
   // Крепёжный штифт приклада
   g.add(vcx(.0032,.0400,0,.0090,z0+.0300,met,12));
   }
+ }else if(u==='spas12'){
+  // === Franchi SPAS-12: точная копия по фото оригинала ===
+  const PK=MAT.spas_park, PL=MAT.spas_poly, RB=MAT.spas_rib, ST=MAT.spas_steel, DK=MAT.b, SLV=MAT.s, RD=MAT.rd;
+  const W=s.w;
+  const recT=.034, recB=-.029;
+  const bY=.015;   // ось канала ствола (верхняя труба)
+  const magY=-.013; // ось подствольного трубчатого магазина (нижняя труба)
+
+  // 1. СТВОЛЬНАЯ КОРОБКА (вплотную к стволу, тепловому кожуху, цевью и рукоятке, без зазоров)
+  g.add(roundLoft([
+   {z:z0+.002, w:W*.96, t:recT-.002, b:recB+.002, n:3.4},
+   {z:z0-.008, w:W,     t:recT,      b:recB,      n:3.4},
+   {z:zf+.006, w:W,     t:recT,      b:recB,      n:3.4},
+   {z:zf-.002, w:W*.96, t:recT-.002, b:recB+.002, n:3.4}
+  ], PK, 40));
+  // Скруглённый задний торец коробки с шарнирным узлом складного приклада
+  g.add(vcx(W*.48, W*.92, 0, .003, z0-.002, PK, 18));
+  [-1,1].forEach(sd=>{
+   g.add(vcx(.0075, .004, sd*(W/2+.0012), .016, z0-.014, ST, 16));
+   g.add(vcx(.0038, .005, sd*(W/2+.0018), .016, z0-.014, SLV, 12));
+  });
+  // Казённая муфта в месте стыка ствола и ствольной коробки (заходит внутрь коробки без щели)
+  g.add(vc(.0165, .042, 0, bY, zf-.004, PK, 18));
+  g.add(vc(.0160, .036, 0, magY, zf-.002, PK, 18));
+  g.add(vb(W*.82, .052, .024, 0, .001, zf-.002, PK));
+
+  // Окно выброса гильз справа, хромированный затвор и изогнутая рукоятка взведения
+  g.add(vb(.0024, .018, .068, W/2+.0006, bY-.001, z0-.128, DK));
+  g.add(vb(.0028, .015, .064, W/2+.0004, bY-.001, z0-.128, SLV));
+  const boltHandle=new THREE.Group();
+  boltHandle.position.set(W/2+.002, bY-.001, z0-.108);
+  boltHandle.add(vcx(.0042, .016, .006, 0, 0, ST, 12));
+  boltHandle.add(tilt(vb(.0065, .016, .010, .013, -.004, .002, PK), .25));
+  g.add(boltHandle);
+
+  // Лоток подавателя снизу коробки (хромированный), кнопка затворной задержки справа и штифты УСМ
+  g.add(vb(W*.52, .004, .076, 0, recB-.0005, z0-.135, SLV));
+  g.add(vb(.004, .014, .026, W/2+.0015, -.016, z0-.158, ST));
+  g.add(vcx(.0055, .004, W/2+.002, -.016, z0-.148, SLV, 12));
+  [-.048, -.084].forEach(pz=>g.add(vcx(.0028, W*1.02, 0, -.012, z0+pz, SLV, 12)));
+
+  // 2. ПЕРФОРИРОВАННЫЙ ТЕПЛОВОЙ КОЖУХ СТВОЛА С ПРОРЕЗЯМИ (вплотную к ствольной коробке)
+  const hsL = .205;
+  const hsRear = zf + .003;
+  const hsFront = hsRear - hsL;
+  g.add(roundLoft([
+   {z:hsRear,  w:W*.92, t:.0325, b:.004, n:3.0},
+   {z:hsFront, w:W*.86, t:.0305, b:.005, n:3.0}
+  ], PK, 36));
+  for(let i=0;i<7;i++){
+   const vz = hsRear - .022 - i*.025;
+   [-1,1].forEach(sd=>{
+    g.add(vb(.0026, .0085, .015, sd*(W*.44), .020, vz, DK));
+    g.add(vb(.0022, .0055, .013, sd*(W*.445), .010, vz, DK));
+   });
+   g.add(vb(.016, .0026, .012, 0, .0318, vz, DK));
+  }
+  g.add(roundLoft([
+   {z:hsFront+.006, w:W*.88, t:.0315, b:.004, n:3.0},
+   {z:hsFront-.002, w:W*.88, t:.0315, b:.004, n:3.0}
+  ], ST, 36));
+
+  // 3. СТВОЛ И ПОДСТВОЛЬНЫЙ ТРУБЧАТЫЙ МАГАЗИН (вплотную к коробке, стянуты хомутом-восьмёркой)
+  const barL = s.B + .010;
+  g.add(vc(.0125, barL, 0, bY, zf+.010-barL/2, ST, 22));
+  g.add(vc(.0142, .034, 0, bY, tz+.017, PK, 22));
+  g.add(vc(.0148, .008, 0, bY, tz+.028, ST, 22));
+  g.add(vc(.0148, .008, 0, bY, tz+.008, ST, 22));
+  g.add(vc(.0092, .004, 0, bY, tz-.0005, DK, 18));
+
+  const magTubeEnd = tz + .016;
+  const magTubeL = (zf + .010) - magTubeEnd;
+  g.add(vc(.0122, magTubeL, 0, magY, zf+.010-magTubeL/2, ST, 22));
+  const clampZ = hsFront - .016;
+  g.add(vc(.0145, .016, 0, bY, clampZ, PK, 18));
+  g.add(vc(.0145, .016, 0, magY, clampZ, PK, 18));
+  g.add(vb(.023, .034, .016, 0, (bY+magY)/2, clampZ, PK));
+  g.add(vcx(.0035, .026, 0, (bY+magY)/2, clampZ, SLV, 10));
+  g.add(vc(.0142, .026, 0, magY, magTubeEnd+.013, PK, 20));
+  g.add(vc(.0150, .007, 0, magY, magTubeEnd+.022, ST, 20));
+  g.add(vc(.0115, .005, 0, magY, magTubeEnd-.001, ST, 18));
+
+  // 4. ФИРМЕННОЕ МАССИВНОЕ РЕБРИСТОЕ ЦЕВЬЁ SPAS-12 (на трубке магазина вплотную к ствольной коробке)
+  const pumpRear = zf - .002;
+  const pumpLen = .238;
+  const pumpFront = pumpRear - pumpLen;
+  PG2.add(roundLoft([
+   {z:pumpRear,       w:.054, t:.009, b:-.042, n:2.8},
+   {z:pumpRear-.025,  w:.056, t:.009, b:-.045, n:2.8},
+   {z:pumpFront+.025, w:.055, t:.008, b:-.043, n:2.8},
+   {z:pumpFront,      w:.050, t:.006, b:-.038, n:2.8}
+  ], RB, 44));
+  PG2.add(roundLoft([
+   {z:pumpRear+.002, w:.052, t:.008, b:-.040, n:2.8},
+   {z:pumpRear-.006, w:.054, t:.009, b:-.042, n:2.8}
+  ], PL, 40));
+  PG2.add(roundLoft([
+   {z:pumpFront+.005, w:.050, t:.006, b:-.038, n:2.8},
+   {z:pumpFront-.003, w:.046, t:.004, b:-.034, n:2.8}
+  ], PL, 40));
+  const nRibs = 16;
+  for(let k=0;k<nRibs;k++){
+   const rz = pumpRear - .016 - k*((pumpLen-.032)/(nRibs-1));
+   PG2.add(roundLoft([
+    {z:rz+.0035, w:.0575, t:.0085, b:-.0462, n:2.8},
+    {z:rz-.0035, w:.0575, t:.0085, b:-.0462, n:2.8}
+   ], PL, 36));
+  }
+  PG2.add(vb(.026, .009, .048, 0, -.045, pumpRear-.035, ST));
+  PG2.add(vb(.016, .006, .022, 0, -.049, pumpRear-.035, SLV));
+  [-1,1].forEach(sd=>{
+   PG2.add(vb(.0028, .007, .040, sd*.019, -.006, zf+.012, SLV));
+  });
+
+  // 5. ПИСТОЛЕТНАЯ РУКОЯТКА, СПУСКОВАЯ СКОБА И ПРЕДОХРАНИТЕЛЬ (вплотную к низу коробки, без щелей)
+  const gripAngle = -.26;
+  const gripTopY = recB + .004;
+  const gripZ = z0 - .038;
+  const gripG = new THREE.Group();
+  gripG.position.set(0, gripTopY, gripZ);
+  gripG.rotation.x = gripAngle;
+  g.add(gripG);
+  gripG.add(roundLoft([
+   {z:0,          w:.034, t:.004, b:-.018, n:2.6},
+   {z:.004,       w:.033, t:-.018,b:-.045, n:2.6},
+   {z:.008,       w:.035, t:-.045,b:-.076, n:2.6},
+   {z:.012,       w:.038, t:-.076,b:-.094, n:2.8}
+  ], PL, 32));
+  for(let k=0;k<8;k++){
+   const gy = -.020 - k*.0085;
+   gripG.add(vb(.0365, .0024, .036, 0, gy, .006, DK));
+  }
+  gripG.add(vb(.039, .007, .044, 0, -.095, .012, ST));
+
+  const gRear = z0 - .055;
+  const gFront = z0 - .102;
+  const gBot = recB - .032;
+  g.add(tilt(vb(.012, .036, .007, 0, (recB+gBot)/2+.002, gRear, PK), -.24));
+  g.add(tilt(vb(.012, .036, .007, 0, (recB+gBot)/2+.002, gFront, PK), .28));
+  g.add(vb(.012, .006, gRear-gFront-.002, 0, gBot, (gRear+gFront)/2, PK));
+  g.add(tilt(vb(.0052, .022, .0065, 0, gBot+.017, gRear-.017, SLV), .32));
+  g.add(vcx(.0055, .004, -W/2-.001, recB+.004, gFront+.006, ST, 12));
+  g.add(tilt(vb(.0035, .005, .016, -W/2-.002, recB+.002, gFront-.002, ST), .35));
+  g.add(vb(.0022, .003, .003, -W/2-.0015, recB+.010, gFront-.004, RD));
+
+  // 6. СКЛАДНОЙ МЕТАЛЛИЧЕСКИЙ ПРИКЛАД SPAS-12 НАД КОРОБКОЙ + СКВОЗНОЕ ПРИЦЕЛИВАНИЕ ЧЕРЕЗ НЕГО
+  const stkRearZ = z0 - .014;
+  const stkFrontZ = zf + .018;
+  const stkTopY = .067;
+  const stkBotY = .043;
+  const stkMidZ = (stkRearZ + stkFrontZ)/2;
+  const stkLen = stkRearZ - stkFrontZ;
+
+  [-1,1].forEach(sd=>{
+   g.add(tilt(vb(.0055, .036, .016, sd*(W*.42), .036, stkRearZ-.008, PK), -.46));
+  });
+  const rearBridgeZ = stkRearZ - .018;
+  g.add(vb(.008, stkTopY-stkBotY, .018, -.016, (stkTopY+stkBotY)/2, rearBridgeZ, PK));
+  g.add(vb(.008, stkTopY-stkBotY, .018,  .016, (stkTopY+stkBotY)/2, rearBridgeZ, PK));
+  g.add(vb(.040, .0055, .018, 0, stkTopY-.002, rearBridgeZ, PK));
+  g.add(vb(.040, .0045, .018, 0, stkBotY+.002, rearBridgeZ, PK));
+
+  [-1,1].forEach(sd=>{
+   const sideX = sd*.0185;
+   g.add(vb(.0042, .0065, stkLen-.018, sideX, stkTopY-.003, stkMidZ-.005, PK));
+   g.add(vb(.0042, .0065, stkLen-.018, sideX, stkBotY+.003, stkMidZ-.005, PK));
+   for(let k=0;k<5;k++){
+    const wz = stkRearZ - .026 - k*((stkLen-.044)/4);
+    g.add(vb(.0042, stkTopY-stkBotY-.006, .012, sideX, (stkTopY+stkBotY)/2, wz, PK));
+   }
+  });
+  g.add(vb(.041, .0045, stkLen-.022, 0, stkTopY+.001, stkMidZ-.005, PK));
+
+  g.add(vb(.042, stkTopY-stkBotY+.004, .024, 0, (stkTopY+stkBotY)/2, stkFrontZ, PK));
+  g.add(vb(.032, .014, .022, 0, (stkBotY+.031)/2, stkFrontZ, ST));
+
+  // 7. ДИОПТРИЧЕСКИЙ ЦЕЛИК И МУШКА НА ЛИНИИ СКВОЗНОГО ПРИЦЕЛИВАНИЯ ЧЕРЕЗ ПРИКЛАД (aimY = 0.056)
+  const aimY = .056;
+  g.add(ringPlate(.0075, .0042, .004, 0, aimY, rearBridgeZ-.004, ST));
+  g.add(vb(.016, .004, .006, 0, stkBotY+.005, rearBridgeZ-.004, ST));
+  const fsZ = stkFrontZ + .004;
+  g.add(vb(.018, .005, .014, 0, stkBotY+.005, fsZ, ST));
+  g.add(vb(.0024, .0085, .003, 0, aimY-.0015, fsZ, SLV));
+  g.add(vb(.0022, .0025, .0025, 0, aimY+.0022, fsZ, RD));
+  g.userData.aimY = aimY;
  }else if(u==='m4'){
   const W=s.w,m4=MAT.m4r,mzW=s.mz;
   // ===== ВЕРХНИЙ РЕСИВЕР: плоский верх, скруглённые рёбра, борта =====
