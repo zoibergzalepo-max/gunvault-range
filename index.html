@@ -1139,6 +1139,48 @@ function svdFore(g,s,zf){
   g.add(vb(.003,.012,.030,.0245,-.011,z,MAT.b));
   g.add(vb(.003,.012,.030,-.0245,-.011,z,MAT.b));}
 }
+
+/* ===== Хелперы для MP5: конусный параллелепипед, профильная экструзия, кольцо с отверстием ===== */
+function loftBox(z1,z2,a,b,mat){
+ const v=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const R=[v(-a.w/2,a.t,z1),v(a.w/2,a.t,z1),v(a.w/2,a.b,z1),v(-a.w/2,a.b,z1)];
+ const F=[v(-b.w/2,b.t,z2),v(b.w/2,b.t,z2),v(b.w/2,b.b,z2),v(-b.w/2,b.b,z2)];
+ const c=new THREE.Vector3();[...R,...F].forEach(q=>c.add(q));c.multiplyScalar(1/8);
+ const pos=[];
+ const tri=(A,B,C)=>pos.push(A.x,A.y,A.z,B.x,B.y,B.z,C.x,C.y,C.z);
+ const quad=(p,q,r,s)=>{
+  const n=new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(q,p),new THREE.Vector3().subVectors(r,p));
+  const m=new THREE.Vector3().add(p).add(q).add(r).add(s).multiplyScalar(.25).sub(c);
+  if(n.dot(m)>=0){tri(p,q,r);tri(p,r,s)}else{tri(p,r,q);tri(p,s,r)}
+ };
+ quad(R[0],R[1],R[2],R[3]);quad(F[0],F[1],F[2],F[3]);
+ quad(R[0],R[1],F[1],F[0]);quad(R[3],R[2],F[2],F[3]);
+ quad(R[0],R[3],F[3],F[0]);quad(R[1],R[2],F[2],F[1]);
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ geo.computeVertexNormals();
+ return new THREE.Mesh(geo,mat);
+}
+function mp5RecProfile(hw,yBot,yArc){
+ const sh=new THREE.Shape();
+ sh.moveTo(-hw,yBot);sh.lineTo(hw,yBot);sh.lineTo(hw,yArc);
+ sh.absarc(0,yArc,hw,0,Math.PI,false);
+ sh.lineTo(-hw,yBot);
+ return sh;
+}
+function xyExtrude(shape,depth,z,mat,bev){
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:depth,bevelEnabled:!!bev,bevelSize:bev||0,bevelThickness:bev||0,bevelSegments:1,curveSegments:20});
+ geo.translate(0,0,-depth/2);
+ const m=new THREE.Mesh(geo,mat);m.position.z=z;return m;
+}
+function ringPlate(ro,ri,depth,x,y,z,mat){
+ const sh=new THREE.Shape();sh.absarc(0,0,ro,0,Math.PI*2,false);
+ const h=new THREE.Path();h.absarc(0,0,ri,0,Math.PI*2,true);sh.holes.push(h);
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:depth,bevelEnabled:false,curveSegments:32});
+ geo.translate(0,0,-depth/2);
+ const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);return m;
+}
+
 function extraParts(g,s,z0,zf,tz,yTop){
  const u=s.u;if(!u)return;
  if(u==='fal'){
@@ -1202,107 +1244,153 @@ function extraParts(g,s,z0,zf,tz,yTop){
   // Антабка снизу слева
   g.add(vc(.006,.008,-s.w*.54,-.018,z0-.018,MAT.m,10));
  }else if(u==='mp5'){
-  const W=s.w, rec=MAT.b, poly=MAT.g, met=MAT.m;
-  // 1. Ствольная коробка MP5 (более широкая и монолитная, Y от -0.024 до +0.031)
-  g.add(vc(W*.46,s.L,0,.011,z0-s.L/2,rec,20));
-  g.add(vb(W*.98,s.h*.54,s.L,0,-.006,z0-s.L/2,rec));
-  // Штампованные продольные рёбра жёсткости и направляющие выдвижного приклада по бокам
-  [-1,1].forEach(sd=>{
-   g.add(vb(.0026,.0045,s.L*.90,sd*(W*.495),.004,z0-s.L*.48,met));
-   g.add(vb(.0024,.0035,s.L*.84,sd*(W*.495),-.007,z0-s.L*.48,met));
-   g.add(vb(.0022,.0030,s.L*.70,sd*(W*.495),.016,z0-s.L*.46,rec));
-  });
-  // Окно выброса гильз справа и затвор
-  g.add(vb(.003,.014,.044,W*.49,.011,z0-s.L*.48,MAT.s));
-  // Усиленный тыльник ствольной коробки (заглушка ресивера, к которой вплотную крепится приклад)
-  g.add(vb(W*1.03,s.h*.88,.024,0,.003,z0+.004,rec));
-  g.add(vc(W*.49,.024,0,.011,z0+.004,rec,20));
+  const W=s.w, rec=MAT.b, poly=MAT.g, met=MAT.m, sil=MAT.s;
+  const hw=W*.49, mwZ=s.mz;
+  // Ресивер заканчивается ровно у переднего края шахты магазина, цевьё стыкуется к нему вплотную
+  const recEnd=mwZ-.030, recL=z0-recEnd;
+  const SIGHT_Y=.046;
 
-  // 2. Нижний блок УСМ (Trigger Housing Navy) + пистолетная рукоятка + скоба и спуск
+  // ===== 1. РЕСИВЕР: штампованный профиль со скруглённым верхом =====
+  g.add(xyExtrude(mp5RecProfile(hw,-.026,.011),recL,z0-recL/2,rec,.0012));
+  // Продольные штампованные рёбра жёсткости по бокам
+  [-1,1].forEach(sd=>{
+   g.add(vb(.0020,.0040,recL*.86,sd*(hw+.0012),.003,z0-recL*.48,met));
+   g.add(vb(.0020,.0030,recL*.80,sd*(hw+.0012),-.012,z0-recL*.46,met));
+   g.add(vb(.0016,.0028,recL*.62,sd*(hw*.80),.026,z0-recL*.44,rec));
+  });
+  // Окно выброса гильз справа, затвор внутри, откидная пылезащитная крышка и дефлектор
+  g.add(vb(.0030,.014,.048,hw+.0012,.012,z0-.095,sil));
+  g.add(vb(.0020,.006,.050,hw+.0024,.0205,z0-.095,met));
+  g.add(vb(.0040,.004,.010,hw+.0030,.0105,z0-.066,rec));
+  g.add(vb(.0014,.0060,.006,hw+.0020,.0085,z0-.120,MAT.b));
+  // Окно упора затворной задержки слева
+  g.add(vb(.0026,.010,.030,-hw-.0010,.010,z0-.110,MAT.b));
+  // Тыльник ресивера и узел крепления приклада
+  g.add(xyExtrude(mp5RecProfile(hw*1.04,-.027,.011),.022,z0+.004,rec,.0016));
+  g.add(vc(.0075,.012,0,.002,z0+.017,met,14));
+  [-1,1].forEach(sd=>g.add(vcx(.0030,.0036,sd*(hw+.0018),.014,z0+.002,met,10)));
+  // Красная метка HK на левой стороне ресивера
+  g.add(vb(.0012,.007,.016,-hw-.0020,.024,z0-.050,MAT.rd));
+  // Передний торец ресивера (ступенька к цевью)
+  g.add(xyExtrude(mp5RecProfile(hw*1.02,-.0265,.011),.0044,recEnd+.0006,met,.0006));
+
+  // ===== 2. НИЖНИЙ БЛОК УСМ + пистолетная рукоятка + скоба =====
   const trigHousing=sideSolid([
-   [-.006,-.012],[-.158,-.012],[-.158,-.027],[-.128,-.036],[-.035,-.036],[-.006,-.022]
+   [-.006,-.012],[-.162,-.012],[-.162,-.027],[-.132,-.037],[-.035,-.037],[-.006,-.023]
   ],[],W*.88,poly);
   trigHousing.position.z=z0;g.add(trigHousing);
-  // Соединительные штифты УСМ и тыльника (с обеих сторон)
   [[-.006,.005],[-.006,-.018],[-.152,-.021]].forEach(([pz,py])=>{
    g.add(vcx(.0038,W*1.06,0,py,z0+pz,met,12));
   });
-  // Эргономичная пистолетная рукоятка MP5 (плотно примыкает к УСМ)
+  // Рукоятка: наклонная, с упором для большого пальца, рифлением и пяткой
   const ga=-.24, gy=-.070, gz=z0-.046;
-  g.add(tilt(vb(.032,.088,.043,0,gy,gz,poly),ga));
-  g.add(tilt(vb(.034,.007,.046,0,gy-.043,gz-.010,rec),ga));
-  // Двусторонний флажок предохранителя / переводчика огня
+  const gripG=new THREE.Group();gripG.position.set(0,gy,gz);gripG.rotation.x=ga;
+  gripG.add(vb(.032,.088,.043,0,0,0,poly));
+  for(let k=-3;k<=3;k++){
+   gripG.add(vb(.0340,.0032,.0020,0,k*.0115,-.0218,MAT.b));
+   gripG.add(vb(.0340,.0032,.0020,0,k*.0115,.0218,MAT.b));
+  }
   [-1,1].forEach(sd=>{
-   g.add(vcx(.0070,.004,sd*(W*.46),-.023,z0-.042,met,12));
-   g.add(tilt(vb(.0036,.0042,.020,sd*(W*.48),-.026,z0-.050,rec),.36));
-   g.add(vb(.0022,.0032,.0032,sd*(W*.47),-.016,z0-.052,MAT.rd));
+   gripG.add(vb(.0020,.050,.026,sd*.0165,.002,0,rec));
+   gripG.add(vb(.0030,.010,.016,sd*.0168,.034,-.004,poly));
   });
-  // Спусковая скоба и изогнутый спусковой крючок внутри неё
+  gripG.add(vb(.036,.007,.047,0,-.0435,-.0100,rec));
+  gripG.add(vb(.012,.004,.010,0,-.0475,.012,met));
+  g.add(gripG);
+  // Двусторонний переводчик огня с цветными метками
+  [-1,1].forEach(sd=>{
+   g.add(vcx(.0070,.004,sd*(hw*.96),-.023,z0-.042,met,14));
+   g.add(tilt(vb(.0036,.0042,.020,sd*(hw*.98),-.026,z0-.050,rec),.36));
+   g.add(vb(.0022,.0032,.0032,sd*(hw*.96),-.016,z0-.052,MAT.rd));
+   g.add(vb(.0016,.0030,.0030,sd*(hw*.96),-.020,z0-.030,MAT.gw));
+   g.add(vb(.0016,.0030,.0030,sd*(hw*.96),-.020,z0-.040,MAT.rd));
+  });
+  // Спусковая скоба и крючок
   const gRear=z0-.064, gFront=z0-.112, gBot=-.058;
   g.add(tilt(vb(.011,.026,.006,0,-.044,gRear,poly),-.25));
   g.add(tilt(vb(.011,.026,.006,0,-.044,gFront,poly),.32));
   g.add(vb(.011,.0055,gRear-gFront-.002,0,gBot,(gRear+gFront)/2,poly));
   g.add(tilt(vb(.0045,.020,.0055,0,-.043,gRear-.018,MAT.s),.30));
 
-  // 3. Приёмная шахта (Magwell) и изогнутый стальной магазин MP5 9×19
-  const mwZ=s.mz;
+  // ===== 3. ШАХТА МАГАЗИНА и изогнутый магазин =====
   const magwell=sideSolid([
    [mwZ+.027,-.010],[mwZ-.027,-.010],[mwZ-.029,-.046],[mwZ+.025,-.046]
   ],[],W*.86,rec);
   g.add(magwell);
-  // Усиленный нижний буртик шахты, рычаг и кнопка сброса магазина
   g.add(vb(W*.92,.006,.058,0,-.046,mwZ-.002,met));
-  g.add(vb(.012,.016,.008,0,-.048,mwZ+.032,met));
-  g.add(vcx(.0058,.005,W*.47,-.035,mwZ+.023,met,12));
-  // Изогнутый магазин MP5 (начинается изнутри шахты без зазора)
+  // Пластинчатая защёлка магазина (paddle) за шахтой + кнопка
+  g.add(vb(.010,.016,.010,0,-.050,mwZ+.034,met));
+  g.add(vb(.006,.014,.012,0,-.058,mwZ+.038,rec));
+  g.add(vcx(.0058,.005,hw*.96,-.035,mwZ+.023,met,12));
+  // Магазин
   const segs=5, segL=s.ml/segs;
   let my=-.043, mz=mwZ-.002, ang=.10;
   for(let i=0;i<segs;i++){
    ang+=.075;
    const cy=my-Math.cos(ang)*segL/2, cz=mz-Math.sin(ang)*segL/2;
    g.add(tilt(vb(s.mxw,segL+.004,s.mw,0,cy,cz,rec),ang));
-   [-1,1].forEach(sd=>g.add(tilt(vb(.0018,segL*.92,.007,sd*(s.mxw/2+.0005),cy,cz,met),ang)));
+   [-1,1].forEach(sd=>{
+    g.add(tilt(vb(.0018,segL*.92,.007,sd*(s.mxw/2+.0005),cy,cz,met),ang));
+    // Контрольные отверстия патронов (witness holes)
+    g.add(tilt(vb(.0010,.0026,.0030,sd*(s.mxw/2+.0012),cy,cz+.002,sil),ang));
+   });
+   // Передняя продольная рёбрышка
+   g.add(tilt(vb(.0050,segL*.9,.0016,0,cy,cz-s.mw/2-.0006,met),ang));
    my-=Math.cos(ang)*segL; mz-=Math.sin(ang)*segL;
   }
   g.add(tilt(vb(s.mxw+.004,.008,s.mw+.005,0,my,mz,poly),ang));
+  g.add(tilt(vb(s.mxw*.5,.004,.006,0,my-.005,mz-s.mw/2-.004,poly),ang));
 
-  // 4. Трубка взведения (Cocking Tube) строго на одном уровне со ствольной коробкой (y = .021)
-  const tubeL=s.hl+.034, tubeY=.021;
-  g.add(vc(.0135,tubeL,0,tubeY,zf-tubeL/2+.014,rec,18));
-  g.add(vc(.0145,.012,0,tubeY,zf-tubeL+.014,met,18));
-  // Паз и левосторонний рычаг заряжания (HK slap handle)
-  const chZ=zf-s.hl+.028;
-  g.add(vb(.003,.005,s.hl*.76,-.0135,tubeY,zf-s.hl*.44,MAT.s));
-  g.add(tilt(vb(.006,.008,.024,-.019,tubeY+.003,chZ,met),.22));
-  g.add(vcx(.0055,.016,-.025,tubeY+.006,chZ-.008,poly,12));
-
-  // 5. Широкое полимерное цевьё MP5 («Tropical» / Wide Forearm):
-  // опускаем на уровень ствольной коробки, придвигаем вплотную к шахте магазина (mwZ-.025) и делаем фирменный скос снизу
-  const hgRearZ=mwZ-.024;
+  // ===== 4. ЦЕВЬЁ: вплотную к ресиверу, сужается и скошено снизу =====
+  const hgRearZ=recEnd+.002;
   const hgFrontZ=zf-s.hl+.010;
   const hgL=hgRearZ-hgFrontZ;
   const hgMidZ=(hgRearZ+hgFrontZ)/2;
-  const forearm=sideSolid([
-   [hgRearZ,.015],[hgFrontZ,.014],[hgFrontZ,-.004],[hgRearZ,-.028]
-  ],[],.048,poly);
-  g.add(forearm);
-  // Скруглённая нижняя грань цевья со скосом под тем же углом (~8.2°)
-  const fgCyl=vc(.0215,hgL*.98,0,-.006,hgMidZ,poly,18);
-  fgCyl.rotation.x=Math.PI/2-.14;
-  g.add(fgCyl);
-  // Боковые продольные выемки (хватовые желоба) под углом вдоль цевья
+  // Основное тело: сзади выше и шире, к дулу сужается; нижняя грань идёт вверх (скос ~7°)
+  g.add(loftBox(hgRearZ,hgFrontZ,
+   {w:.0500,t:.0215,b:-.0320},
+   {w:.0420,t:.0180,b:-.0090},poly));
+  // Верхние скосы (фаски) цевья
+  g.add(loftBox(hgRearZ-.001,hgFrontZ+.001,
+   {w:.0420,t:.0250,b:.0100},
+   {w:.0350,t:.0215,b:.0100},poly));
+  // Нижняя утолщённая «щека» под хват
+  g.add(loftBox(hgRearZ-.004,hgFrontZ+.050,
+   {w:.0360,t:-.0150,b:-.0345},
+   {w:.0300,t:-.0100,b:-.0160},poly));
+  // Хватовые рёбра по бокам (по 5 с каждой стороны, под углом цевья)
   [-1,1].forEach(sd=>{
-   const groove=vb(.0028,.010,hgL*.82,sd*.0245,.003,hgMidZ,rec);
-   groove.rotation.x=-.08;
-   g.add(groove);
+   for(let k=0;k<5;k++){
+    const kz=hgRearZ-.026-k*.0125;
+    const t=(hgRearZ-kz)/hgL;
+    const xw=(.0500+(.0420-.0500)*t)/2+.0004;
+    const yb=-.0320+(.0230)*t;
+    g.add(vb(.0016,(.0215+(.0180-.0215)*t)-yb-.012,.0040,sd*xw,(yb+.0215)/2-.002,kz,MAT.b));
+   }
+   // Продольная вентиляционная прорезь
+   g.add(vb(.0014,.0045,hgL*.55,sd*.0243,.004,hgMidZ+hgL*.10,MAT.b));
   });
-  // Передний поперечный штифт крепления цевья
-  g.add(vcx(.0034,.051,0,.008,hgFrontZ+.010,met,12));
+  // Задняя стыковочная накладка и передняя заглушка цевья
+  g.add(loftBox(hgRearZ+.001,hgRearZ-.004,{w:.0515,t:.0222,b:-.0325},{w:.0515,t:.0222,b:-.0325},rec));
+  g.add(loftBox(hgFrontZ+.005,hgFrontZ,{w:.0425,t:.0182,b:-.0095},{w:.0425,t:.0182,b:-.0095},rec));
+  // Антабка для ремня снизу, штифт крепления цевья
+  g.add(vb(.006,.006,.012,0,-.0125,hgFrontZ+.020,met));
+  g.add(vcx(.0030,.052,0,.0125,hgFrontZ+.012,met,12));
 
-  // 6. Ствол на одном уровне со ствольной коробкой (y = .005) и 3-lug дульный срез
+  // ===== 5. ТРУБКА ВЗВЕДЕНИЯ и ствол =====
+  const tubeY=.0225, tubeL=hgL+.002;
+  g.add(vc(.0115,tubeL,0,tubeY,hgMidZ,rec,20));
+  g.add(vc(.0124,.008,0,tubeY,hgFrontZ+.002,met,20));
+  g.add(vc(.0124,.006,0,tubeY,hgRearZ-.001,met,20));
+  // Рукоятка заряжания (HK slap handle) слева
+  const chZ=hgFrontZ+hgL*.42;
+  g.add(vb(.0030,.0050,hgL*.50,-.0118,tubeY+.002,hgFrontZ+hgL*.50,MAT.s));
+  g.add(tilt(vb(.0060,.0080,.0240,-.0190,tubeY+.002,chZ,met),.22));
+  g.add(vcx(.0055,.0160,-.0260,tubeY+.005,chZ-.008,poly,12));
   const barrelY=.005;
   g.add(vc(.0105,s.B,0,barrelY,zf-s.B/2,met,16));
   g.add(vc(.0125,.022,0,barrelY,tz+.011,rec,16));
+  g.add(vc(.0135,.004,0,barrelY,tz+.024,met,16));
   for(let a=0;a<3;a++){
    const lug=vb(.004,.005,.008,0,barrelY,tz+.014,met);
    lug.rotation.z=a*(Math.PI*2/3);
@@ -1311,33 +1399,57 @@ function extraParts(g,s,z0,zf,tz,yTop){
    g.add(lug);
   }
 
-  // 7. Прицельные приспособления MP5 строго на одной линии прицеливания (центр кольца мушки = центр целика = Y 0.046):
-  // Задний диоптрический барабан на ствольной коробке
-  const rsZ=z0-.036;
-  g.add(vb(.022,.011,.028,0,.032,rsZ,rec));
-  const drum=new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0105,.012,18),met);
-  drum.rotation.x=.35;drum.position.set(0,.041,rsZ);g.add(drum);
-  [-1,1].forEach(sd=>g.add(vb(.003,.014,.016,sd*.011,.040,rsZ,rec)));
-  // Передняя стойка и закрытое кольцо мушки на одном уровне с целиком (центр кольца Y = 0.046)
-  const fsZ=hgFrontZ+.002;
-  g.add(vb(.016,.018,.020,0,tubeY+.012,fsZ,rec));
-  const hood=new THREE.Mesh(new THREE.TorusGeometry(.0105,.0022,12,24),rec);
-  hood.position.set(0,.046,fsZ);g.add(hood);
-  g.add(vb(.0022,.0095,.003,0,.0425,fsZ,MAT.s));
+  // ===== 6. ПРИЦЕЛЬНЫЕ ПРИСПОСОБЛЕНИЯ: настоящий диоптер с отверстием =====
+  // Центр отверстия задника, центр кольца мушки и вершина мушки лежат на одной линии (Y = SIGHT_Y)
+  const rsZ=z0-.040;
+  // Основание задника на ресивере (ниже линии прицеливания, обзор не закрывает)
+  g.add(vb(.020,.0080,.034,0,.0335,rsZ,rec));
+  g.add(vb(.030,.0030,.040,0,.0310,rsZ,met));
+  // Кольцо диоптра: внешний R .0115, отверстие R .0068 (насквозь, видно мушку и цель)
+  g.add(ringPlate(.0115,.0068,.0050,0,SIGHT_Y,rsZ,rec));
+  g.add(ringPlate(.0125,.0112,.0030,0,SIGHT_Y,rsZ+.0030,met));
+  // Барабанчик установки дальности и защитные «уши» по бокам (вне линии обзора)
+  [-1,1].forEach(sd=>{
+   g.add(vb(.0030,.0200,.0140,sd*.0150,.0420,rsZ,rec));
+   g.add(vcx(.0038,.0050,sd*.0155,SIGHT_Y-.001,rsZ,met,12));
+  });
+  // Мушка: защитное кольцо на основании + штырь
+  const fsZ=hgFrontZ+.004;
+  g.add(vb(.014,.0105,.022,0,.0325,fsZ,rec));
+  [-1,1].forEach(sd=>g.add(vb(.0030,.0170,.014,sd*.0100,.0405,fsZ,rec)));
+  const hood=new THREE.Mesh(new THREE.TorusGeometry(.0098,.0022,12,28),rec);
+  hood.position.set(0,SIGHT_Y,fsZ);g.add(hood);
+  g.add(vb(.0020,.0095,.0030,0,.0405,fsZ,MAT.s));
 
-  // 8. Фиксированный полимерный приклад MP5A2 с характерным скосом верхней и нижней линий
+  // ===== 7. ПРИКЛАД MP5A2: уходит вниз под углом =====
   const stk=sideSolid([
-   [.002,.026],[.028,.024],[.215,.008],[.226,-.102],[.196,-.102],[.090,-.042],[.020,-.024],[.002,-.024]
-  ],[],.042,poly);
+   [.002,.025],[.030,.0225],[.130,.0055],[.206,-.0120],[.222,-.0170],[.226,-.0990],
+   [.196,-.1000],[.150,-.0750],[.090,-.0420],[.030,-.0260],[.002,-.0250]
+  ],[],.040,poly);
   stk.position.z=z0;g.add(stk);
-  // Резиновый затыльник приклада
+  // Утолщение шейки приклада и боковые накладки (хват)
+  g.add(loftBox(z0+.004,z0+.110,{w:.0420,t:.0235,b:-.0255},{w:.0440,t:.0020,b:-.0480},poly));
+  [-1,1].forEach(sd=>{
+   g.add(tilt(vb(.0014,.0100,.0600,sd*.0207,-.0045,z0+.110,rec),-.14));
+   g.add(tilt(vb(.0014,.0080,.0420,sd*.0207,-.0310,z0+.095,rec),-.34));
+  });
+  // Резиновый затыльник с рёбрами
   const pad=sideSolid([
-   [.215,.008],[.231,.0065],[.242,-.104],[.226,-.102]
-  ],[],.044,MAT.b);
+   [.222,-.0170],[.236,-.0185],[.241,-.1040],[.226,-.0990]
+  ],[],.042,MAT.b);
   pad.position.z=z0;g.add(pad);
-  // Антабка для ремня сбоку приклада (как на оригинале)
-  g.add(vb(.004,.016,.024,-.022,-.054,z0+.185,met));
-  g.add(vb(.005,.011,.004,-.0235,-.054,z0+.185,rec));
+  for(let k=0;k<6;k++){
+   const py=-.030-k*.0115;
+   g.add(vb(.0430,.0022,.0030,0,py,z0+.2335+(k*.0010),MAT.g));
+  }
+  // Ремённая петля сзади и антабка сбоку
+  g.add(vb(.0220,.0080,.0050,0,-.0640,z0+.2385,MAT.gw));
+  g.add(vb(.0240,.0020,.0036,0,-.0600,z0+.2395,rec));
+  g.add(vb(.0240,.0020,.0036,0,-.0680,z0+.2395,rec));
+  g.add(vb(.0040,.0160,.0240,-.0215,-.0540,z0+.1850,met));
+  g.add(vb(.0050,.0110,.0040,-.0230,-.0540,z0+.1850,rec));
+  // Фиксирующий штифт приклада
+  g.add(vcx(.0032,.0440,0,.0090,z0+.0300,met,12));
  }else if(u==='m4'){
   const W=s.w,m4=MAT.m4r,mzW=s.mz;
   // ===== ВЕРХНИЙ РЕСИВЕР: плоский верх, скруглённые рёбра, борта =====
