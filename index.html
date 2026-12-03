@@ -168,22 +168,22 @@ function makeTex(type,rx=1,ry=1){
  const c=document.createElement('canvas');c.width=256;c.height=256;
  const ctx=c.getContext('2d');
  if(type==='mosinwood'){
-  const gr=ctx.createLinearGradient(0,0,0,256);
-  gr.addColorStop(0,'#7e3214');gr.addColorStop(.5,'#8e3a18');gr.addColorStop(1,'#6d280e');
+  const gr=ctx.createLinearGradient(0,0,256,0);
+  gr.addColorStop(0,'#6e280e');gr.addColorStop(.35,'#8a3816');gr.addColorStop(.7,'#782e11');gr.addColorStop(1,'#66230b');
   ctx.fillStyle=gr;ctx.fillRect(0,0,256,256);
-  for(let y=0;y<256;y++){
-   ctx.fillStyle=y%3===0?'rgba(42,12,4,0.28)':'rgba(175,78,28,0.18)';
-   ctx.fillRect(0,y,256,1.5);
-   if(y%18===0){
-    ctx.strokeStyle='rgba(36,10,3,0.34)';ctx.lineWidth=1.8;
-    ctx.beginPath();ctx.moveTo(0,y);
-    for(let x=0;x<=256;x+=16)ctx.lineTo(x,y+Math.sin(x*0.04+y)*3);
+  for(let x=0;x<256;x++){
+   ctx.fillStyle=x%4===0?'rgba(38,10,3,0.22)':'rgba(168,72,26,0.14)';
+   ctx.fillRect(x,0,1.5,256);
+   if(x%22===0){
+    ctx.strokeStyle='rgba(34,9,2,0.26)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x,0);
+    for(let y=0;y<=256;y+=16)ctx.lineTo(x+Math.sin(y*0.03+x)*3.5,y);
     ctx.stroke();
    }
   }
-  for(let i=0;i<1600;i++){
-   ctx.fillStyle=Math.random()>.5?'rgba(32,8,2,0.16)':'rgba(195,95,40,0.14)';
-   ctx.fillRect(Math.random()*256,Math.random()*256,8+Math.random()*24,1.2);
+  for(let i=0;i<1800;i++){
+   ctx.fillStyle=Math.random()>.5?'rgba(28,7,2,0.14)':'rgba(185,86,34,0.12)';
+   ctx.fillRect(Math.random()*256,Math.random()*256,1.2,12+Math.random()*28);
   }
  }else if(type==='bakelite'){
   ctx.fillStyle='#6e2314';ctx.fillRect(0,0,256,256);
@@ -999,7 +999,7 @@ const MAT={
  t:  new THREE.MeshStandardMaterial({color:0x9c8860,roughness:.52,metalness:.22}),
  od: new THREE.MeshStandardMaterial({color:0x4d5940,roughness:.58,metalness:.16}),
  g:  new THREE.MeshStandardMaterial({color:0x202225,roughness:.85,metalness:.06}),
- gl: new THREE.MeshPhysicalMaterial({color:0x38bdf8,roughness:.08,metalness:.15,transparent:true,opacity:.42,reflectivity:.9}),
+ gl: new THREE.MeshStandardMaterial({color:0x1e3a5f,emissive:0x0c243c,roughness:.12,metalness:.75,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),
  rd: new THREE.MeshBasicMaterial({color:0xef4444}),
  br: new THREE.MeshStandardMaterial({color:0xd4a843,roughness:.24,metalness:.92}),
  m4r:new THREE.MeshStandardMaterial({map:TX_M4REC,bumpMap:TX_M4REC,bumpScale:.003,color:0x4b515b,roughness:.42,metalness:.68}),
@@ -1097,8 +1097,10 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
   g.add(vc(.020,sl,0,yTop+.038,zc,MAT.b,16));
   g.add(vcone(.029,.020,.055,0,yTop+.038,zc-sl/2-.025,MAT.b));
   g.add(vcone(.020,.025,.045,0,yTop+.038,zc+sl/2+.02,MAT.b));
-  g.add(vc(.027,.003,0,yTop+.038,zc-sl/2-.05,MAT.gl,16));
-  g.add(vc(.023,.003,0,yTop+.038,zc+sl/2+.04,MAT.gl,16));
+  const gLensF=new THREE.Mesh(new THREE.CircleGeometry(.026,20),MAT.gl);
+  gLensF.rotation.y=Math.PI;gLensF.position.set(0,yTop+.038,zc-sl/2-.0528);g.add(gLensF);
+  const gLensR=new THREE.Mesh(new THREE.CircleGeometry(.022,20),MAT.gl);
+  gLensR.position.set(0,yTop+.038,zc+sl/2+.0428);g.add(gLensR);
   const tur=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.016,12),MAT.m);
   tur.position.set(0,yTop+.061,zc);g.add(tur);
   const wtur=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.015,12),MAT.m);
@@ -1252,11 +1254,11 @@ function roundLoft(st,mat,N){
  st.forEach(S=>{
   const n=S.n||2.6,a=S.w/2,hb=(S.t-S.b)/2,yc=(S.t+S.b)/2;
   const base=pos.length/3;
-  for(let i=0;i<N;i++){
-   const th=i/N*Math.PI*2,c=Math.cos(th),sn=Math.sin(th);
+  for(let i=0;i<=N;i++){
+   const ii=i%N,th=ii/N*Math.PI*2,c=Math.cos(th),sn=Math.sin(th);
    const x=a*Math.sign(c)*Math.pow(Math.abs(c),2/n);
    const y=yc+hb*Math.sign(sn)*Math.pow(Math.abs(sn),2/n);
-   pos.push(x,y,S.z);uv.push(i/N*.16,S.z);
+   pos.push(x,y,S.z);uv.push(i/N,S.z*2.2);
   }
   rings.push({base,yc,z:S.z,a,hb});
  });
@@ -1270,7 +1272,7 @@ function roundLoft(st,mat,N){
  for(let k=0;k<rings.length-1;k++){
   const r0=rings[k],r1=rings[k+1];
   for(let i=0;i<N;i++){
-   const j=(i+1)%N;
+   const j=i+1;
    const a=r0.base+i,b=r0.base+j,c=r1.base+i,d=r1.base+j;
    const ox=pos[a*3],oy=pos[a*3+1]-r0.yc;
    idx.push(...flip(a,c,d,ox,oy,0),...flip(a,d,b,ox,oy,0));
@@ -1334,19 +1336,21 @@ function extraParts(g,s,z0,zf,tz,yTop){
   const WM=MAT.wm, BL=MAT.b, ST=MAT.s, MT=MAT.m;
   const bY=.014; // ось канала ствола и затвора
   // 1. Ложа (единое цельное деревянное ложе от затыльника приклада до наконечника цевья)
+  // Шейка ложи плавно поднимается до верха казённой части (t = +0.025) и полностью перекрывает тыльную часть ствольной коробки!
   const stockSections=[
-   {z:z0+.306,w:.041,t:-.014,b:-.132,n:3.0}, // пятка приклада (срез под затыльник)
-   {z:z0+.225,w:.040,t:-.008,b:-.104,n:2.8}, // тело приклада
-   {z:z0+.145,w:.037,t:-.002,b:-.076,n:2.6}, // гребень и нижний скос приклада
-   {z:z0+.092,w:.031,t:-.004,b:-.046,n:2.3}, // тонкая прямая шейка ложи (английский приклад)
-   {z:z0+.048,w:.033,t:.002,b:-.034,n:2.4},  // переход шейки к ствольной коробке
-   {z:z0-.010,w:.041,t:.010,b:-.033,n:2.6},  // казённая часть под ствольной коробкой
-   {z:z0-.105,w:.043,t:.011,b:-.034,n:2.6},  // средняя часть над магазинной коробкой
-   {z:zf-.015,w:.041,t:.010,b:-.029,n:2.6},  // переход в цевьё перед коробкой
-   {z:zf-.125,w:.036,t:.009,b:-.021,n:2.5},  // цевьё (первая половина)
-   {z:zf-.265,w:.032,t:.008,b:-.014,n:2.4},  // цевьё (сужение к центру)
-   {z:zf-.395,w:.028,t:.008,b:-.007,n:2.4},  // тонкое длинное цевьё ближе к дулу
-   {z:tz+.076,w:.025,t:.008,b:-.002,n:2.4}   // передний срез цевья перед намушником
+   {z:z0+.306,w:.041,t:-.010,b:-.130,n:3.0}, // пятка приклада (срез под затыльник)
+   {z:z0+.225,w:.040,t:-.003,b:-.102,n:2.8}, // тело приклада
+   {z:z0+.145,w:.037,t:.005,b:-.074,n:2.6}, // гребень и нижний скос приклада
+   {z:z0+.095,w:.032,t:.008,b:-.046,n:2.4}, // тонкая прямая шейка ложи (английский приклад)
+   {z:z0+.052,w:.036,t:.018,b:-.035,n:2.5}, // плавный подъём гребня шейки до верха коробки
+   {z:z0+.018,w:.041,t:.025,b:-.033,n:2.6}, // дерево полностью охватывает и закрывает тыльник ствольной коробки
+   {z:z0-.015,w:.043,t:.022,b:-.033,n:2.6}, // казённая часть ствольной коробки утоплена в ложе
+   {z:z0-.105,w:.044,t:.018,b:-.034,n:2.6}, // средняя часть ложи по бокам ствольной коробки
+   {z:zf-.015,w:.041,t:.015,b:-.029,n:2.6}, // переход в цевьё перед коробкой
+   {z:zf-.125,w:.036,t:.012,b:-.021,n:2.5}, // цевьё (первая половина)
+   {z:zf-.265,w:.032,t:.010,b:-.014,n:2.4}, // цевьё (сужение к центру)
+   {z:zf-.395,w:.028,t:.009,b:-.007,n:2.4}, // тонкое длинное цевьё ближе к дулу
+   {z:tz+.076,w:.025,t:.008,b:-.002,n:2.4}  // передний срез цевья перед намушником
   ];
   g.add(roundLoft(stockSections,WM,44));
 
@@ -1360,12 +1364,12 @@ function extraParts(g,s,z0,zf,tz,yTop){
 
   // Металлический затыльник приклада (стальной, обхватывает пятку)
   g.add(roundLoft([
-   {z:z0+.305,w:.0415,t:-.0135,b:-.1325,n:3.0},
-   {z:z0+.312,w:.0412,t:-.0142,b:-.1345,n:3.0}
+   {z:z0+.305,w:.0415,t:-.0095,b:-.1305,n:3.0},
+   {z:z0+.312,w:.0412,t:-.0102,b:-.1325,n:3.0}
   ],MT,36));
-  g.add(vb(.016,.003,.026,0,-.012,z0+.298,MT));
-  g.add(vc(.0022,.003,0,-.034,z0+.3125,ST,8));
-  g.add(vc(.0022,.003,0,-.112,z0+.3125,ST,8));
+  g.add(vb(.016,.003,.026,0,-.008,z0+.298,MT));
+  g.add(vc(.0022,.003,0,-.032,z0+.3125,ST,8));
+  g.add(vc(.0022,.003,0,-.110,z0+.3125,ST,8));
 
   // Глазки (овальные металлические окантовки ременных прорезей в прикладе и цевье)
   [-1,1].forEach(sd=>{
@@ -1391,16 +1395,16 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vc(.0135,.012,0,.007,tz+.074,BL,20));
 
   // 3. Ствольная коробка (круглая обр. 1891/30 гг.), гранёный патронник, хвостовик
-  const recZ0=z0+.012, recZF=zf+.015, recL=recZ0-recZF;
-  g.add(vc(.0172,recL,0,bY,recZ0-recL/2,BL,24));
-  g.add(vc(.0182,.048,0,bY,recZF-.016,BL,24));
-  g.add(vcone(.0135,.0182,.038,0,bY,recZF-.058,BL));
+  const recZ0=z0+.002, recZF=zf+.015, recL=recZ0-recZF;
+  g.add(vc(.0165,recL,0,bY,recZ0-recL/2,BL,24));
+  g.add(vc(.0180,.048,0,bY,recZF-.016,BL,24));
+  g.add(vcone(.0135,.0180,.038,0,bY,recZF-.058,BL));
   // Ступенчатый сужающийся к дулу ствол винтовки Мосина
   g.add(vcone(.0102,.0135,.26,0,bY,recZF-.205,BL));
   g.add(vcone(.0088,.0102,.24,0,bY,tz+.12,BL));
-  // Хвостовик ствольной коробки сверху на шейке ложи с винтом
-  g.add(vb(.014,.005,.034,0,.013,z0+.026,BL));
-  g.add(vc(.003,.003,0,.016,z0+.034,MT,10));
+  // Хвостовик ствольной коробки сверху на шейке ложи с винтом (вровень с деревом)
+  g.add(tilt(vb(.013,.004,.036,0,.022,z0+.026,BL),-.22));
+  g.add(vc(.0028,.003,0,.021,z0+.034,MT,10));
   // Окно заряжания сверху коробки (с открытым серебристым стеблем затвора)
   g.add(vb(.016,.009,.072,0,.025,z0-.085,ST));
 
@@ -1452,8 +1456,11 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vc(.0165,.022,0,puY,puZ-.112,BL,24));
   g.add(vcone(.0135,.0175,.022,0,puY,puZ+.082,BL));
   g.add(vc(.0175,.020,0,puY,puZ+.102,BL,24));
-  g.add(vc(.0152,.002,0,puY,puZ-.122,MAT.gl,20));
-  g.add(vc(.0160,.002,0,puY,puZ+.111,MAT.gl,20));
+  // Линзы вынесены строго на срез окуляра и объектива без пересечения с корпусом (нет Z-fighting артефактов)
+  const lensF=new THREE.Mesh(new THREE.CircleGeometry(.0148,24),MAT.gl);
+  lensF.rotation.y=Math.PI;lensF.position.set(0,puY,puZ-.1233);g.add(lensF);
+  const lensR=new THREE.Mesh(new THREE.CircleGeometry(.0158,24),MAT.gl);
+  lensR.position.set(0,puY,puZ+.1123);g.add(lensR);
   g.add(vc(.0075,.018,0,puY+.019,puZ-.002,MT,16));
   g.add(vc(.0085,.006,0,puY+.027,puZ-.002,ST,16));
   g.add(vcx(.0075,.018,.019,puY,puZ-.002,MT,16));
