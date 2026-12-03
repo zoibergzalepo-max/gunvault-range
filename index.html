@@ -368,6 +368,53 @@ function glkTex(kind,model){
 }
 const TX_GSTIP=glkTex('stipple'),TX_GSLIDE=glkTex('slide');
 const TX_G17E=glkTex('engrave','17'),TX_G18E=glkTex('engrave','18');
+// --- Desert Eagle L6: полированное 24-каратное золото, матовая чёрная рама, резина Hogue и гравировки ---
+function deagleTex(kind){
+ const c=document.createElement('canvas');
+ if(kind==='gold'){
+  c.width=256;c.height=256;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,256,256);
+  g.addColorStop(0,'#f5c84c');g.addColorStop(.35,'#ffe17d');g.addColorStop(.65,'#d49b27');g.addColorStop(1,'#f2c144');
+  x.fillStyle=g;x.fillRect(0,0,256,256);
+  for(let y=0;y<256;y++){
+   x.fillStyle=Math.random()>.5?'rgba(255,250,210,.06)':'rgba(120,75,10,.05)';
+   x.fillRect(0,y,256,1);
+  }
+ }else if(kind==='black'){
+  c.width=128;c.height=128;const x=c.getContext('2d');
+  x.fillStyle='#1c1e22';x.fillRect(0,0,128,128);
+  for(let i=0;i<2400;i++){
+   const v=22+(Math.random()*18|0);
+   x.fillStyle=`rgba(${v},${v+1},${v+3},.45)`;
+   x.fillRect(Math.random()*128,Math.random()*128,1.5,1.5);
+  }
+ }else if(kind==='hogue'){
+  c.width=128;c.height=128;const x=c.getContext('2d');
+  x.fillStyle='#141517';x.fillRect(0,0,128,128);
+  for(let i=0;i<4200;i++){
+   const r=Math.random();
+   x.fillStyle=r>.5?'rgba(48,50,55,.65)':'rgba(4,4,5,.75)';
+   x.beginPath();x.arc(Math.random()*128,Math.random()*128,.7+Math.random()*.7,0,6.283);x.fill();
+  }
+ }else if(kind==='engrave'){
+  c.width=512;c.height=96;const x=c.getContext('2d');
+  x.clearRect(0,0,512,96);
+  x.fillStyle='rgba(18,16,14,.55)';
+  x.font='bold 24px Arial,sans-serif';x.fillText('DESERT EAGLE PISTOL',42,36);
+  x.font='bold 18px Arial,sans-serif';x.fillText('MAGNUM RESEARCH INC. PILLAGER, MN',42,66);
+ }else if(kind==='cal'){
+  c.width=128;c.height=64;const x=c.getContext('2d');
+  x.clearRect(0,0,128,64);
+  x.fillStyle='rgba(20,16,10,.78)';
+  x.font='bold 34px Arial,sans-serif';x.fillText('.50 AE',14,44);
+ }
+ const t=new THREE.CanvasTexture(c);
+ if(kind==='hogue'||kind==='black'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);}
+ t.anisotropy=4;return t;
+}
+const TX_DE_GOLD=deagleTex('gold'),TX_DE_BLK=deagleTex('black'),TX_DE_HOG=deagleTex('hogue');
+const TX_DE_ENG=deagleTex('engrave'),TX_DE_CAL=deagleTex('cal');
+
 
 const TX_CONC=makeTex('concrete',5,22),TX_WALL=makeTex('wall',14,2),TX_GRASS=makeTex('grass',45,45),TX_BAG=makeTex('sandbag',2,1);
 
@@ -1020,6 +1067,12 @@ MAT.gn=new THREE.MeshStandardMaterial({color:0x7a7d82,roughness:.3,metalness:.9}
 MAT.gw=new THREE.MeshBasicMaterial({color:0xf2f2f2});
 MAT.g17e=new THREE.MeshStandardMaterial({map:TX_G17E,transparent:true,roughness:.4,metalness:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 MAT.g18e=new THREE.MeshStandardMaterial({map:TX_G18E,transparent:true,roughness:.4,metalness:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+MAT.degold=new THREE.MeshStandardMaterial({map:TX_DE_GOLD,bumpMap:TX_DE_GOLD,bumpScale:.0012,color:0xffdf73,roughness:.14,metalness:.96});
+MAT.deblk=new THREE.MeshStandardMaterial({map:TX_DE_BLK,bumpMap:TX_DE_BLK,bumpScale:.0025,color:0x23262b,roughness:.48,metalness:.58});
+MAT.dehog=new THREE.MeshStandardMaterial({map:TX_DE_HOG,bumpMap:TX_DE_HOG,bumpScale:.008,color:0x1b1c1f,roughness:.88,metalness:.04});
+MAT.deeng=new THREE.MeshStandardMaterial({map:TX_DE_ENG,transparent:true,roughness:.5,metalness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+MAT.decal=new THREE.MeshStandardMaterial({map:TX_DE_CAL,transparent:true,roughness:.5,metalness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+
 const GC=new Map();function gc(k,f){let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g}
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(gc('b'+w+'|'+h+'|'+d,()=>new THREE.BoxGeometry(w,h,d)),c||dk);m.position.set(x,y,z);return m}
 function vc(r,l,x,y,z,c,seg=14){const m=new THREE.Mesh(gc('c'+r+'|'+l+'|'+seg,()=>new THREE.CylinderGeometry(r,r,l,seg)),c||MAT.m);m.rotation.x=Math.PI/2;m.position.set(x,y,z);return m}
@@ -1116,7 +1169,7 @@ const SPEC={
  'M45A1':                {c1911:'m45',L:.212,h:.045,w:.030,gh:.084,sm:'t',fm:'t',gm:'g',br:.012,trig:1,ham:1,rail:1},
  'Glock 17':             {glk:17,L:.192,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',trig:1,rail:1},
  'Glock 18':             {glk:18,L:.204,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',mx:.068,trig:1,rail:1,comp:1},
- 'Desert Eagle':         {L:.25,h:.062,w:.042,gh:.092,sm:'s',fm:'s',gm:'g',br:.025,trig:1,ham:1,rail:1},
+ 'Desert Eagle':         {deagle:1,L:.268,h:.058,w:.039,gh:.094,sm:'degold',fm:'deblk',gm:'dehog',br:.025,trig:1,ham:1,rail:1},
  'АПС Стечкин':          {L:.22,h:.046,w:.030,gh:.088,sm:'m',fm:'b',gm:'bak',st:1,trig:1,ham:1,sel:1},
  'Uzi':                  {L:.31,h:.062,w:.044,rc:'b',B:.115,br:.011,hl:0,st:'uzi_f',mg:'s',ml:.18,mw:.038,mxw:.024,mz:-.135,gr:0,sg:'p',u:'uzi',tg:-0.163,aimY:.046},
  'Micro Uzi':            {L:.20,h:.058,w:.042,rc:'b',B:.075,br:.010,hl:0,st:0,mg:'s',ml:.14,mw:.036,mxw:.022,mz:-.095,gr:0,sg:'p',u:'microuzi',tg:-0.121,aimY:.044},
@@ -1904,7 +1957,7 @@ function model(w){
   g.userData.aimX=.042;
   tip=-1.22;
  }else if(w.cls==='pistol'){
-  const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,c1911:0,sel:0},S);
+  const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,c1911:0,deagle:0,sel:0},S);
   const SL=new THREE.Group();g.add(SL);g.userData.actKind='slide';g.userData.slide=SL;g.userData.slideTravel=Math.min(.024,p.L*.10);
   if(p.c1911){
    const isM45=p.c1911==='m45';
@@ -2185,6 +2238,205 @@ function model(w){
    SL.add(vb(.0035,.0090,.0100,0,yTop+.0040,-.0112,MAT.gsd));
    g.userData.aimY=yTop+.007;
    tip=-L-.014;
+  }else if(p.deagle){
+   const GD=MAT.degold, BK=MAT.deblk, HG=MAT.dehog, ST=MAT.s, DK=MAT.b, GW=MAT.gw;
+   const w=p.w, h=p.h, L=p.L;
+   const bY=h*.22;             // ось канала ствола
+   const topY=h*.54;           // верхняя грань ствола и затвора
+   const splitZ=-L*.41;        // граница неподвижного кожуха ствола и отъезжающего назад затвора
+   SL.parent && (g.userData.slideTravel = .044); // длинный ход массивного затвора .50 AE назад
+
+   // ===== 1. НЕПОДВИЖНЫЙ ЗОЛОТОЙ СТВОЛ С КОЖУХОМ И ВЕРХНЕЙ ПЛАНКОЙ ПИКАТИННИ (L6) =====
+   const bLen = L + splitZ;    // длина передней части ствола (~0.158 м)
+   const bMidZ = splitZ - bLen/2;
+   // Характерный трапециевидный/восьмигранный профиль кожуха ствола Desert Eagle
+   g.add(vb(w*.92, h*.44, bLen, 0, bY-.001, bMidZ, GD));
+   g.add(vb(w*.74, h*.16, bLen*.99, 0, bY+h*.25, bMidZ, GD));
+   // Скошенные боковые грани кожуха ствола (фаски)
+   [-1,1].forEach(sd=>{
+    const bev=vb(w*.16, h*.18, bLen*.99, sd*w*.39, bY+h*.21, bMidZ, GD);
+    bev.rotation.z = -sd*.62;
+    g.add(bev);
+    // Глубокие продольные долы (облегчающие фрезерованные вырезы L6 по бокам кожуха)
+    g.add(vb(.0026, h*.22, bLen*.76, sd*(w*.462), bY-.001, bMidZ-.004, BK));
+    g.add(vb(.0016, h*.18, bLen*.72, sd*(w*.465), bY-.001, bMidZ-.004, GD));
+   });
+   // Гравировка ".50 AE" у дульного среза с обеих сторон
+   const calPg=gc('decalpg',()=>new THREE.PlaneGeometry(.024,.011));
+   [-1,1].forEach(sd=>{
+    const cp=new THREE.Mesh(calPg,MAT.decal);
+    cp.rotation.y=sd*Math.PI/2;
+    cp.position.set(sd*(w*.464), bY-.002, -L+.018);
+    g.add(cp);
+   });
+   // Передний наклонный дульный срез (фирменный обратный скос Desert Eagle)
+   const muzCut=vb(w*.90, h*.48, .016, 0, bY+.001, -L+.004, GD);
+   muzCut.rotation.x=-.24;g.add(muzCut);
+   // Канал ствола (.50 AE — крупный калибр 12.7 мм!) и внутренний стальной лейнер
+   g.add(vc(.0092, .018, 0, bY+.002, -L-.002, ST, 18));
+   g.add(vc(.0066, .008, 0, bY+.002, -L-.008, DK, 16));
+   // Газовый поршень / направляющий стержень под стволом на дульном срезе
+   g.add(vc(.0062, .014, 0, -h*.06, -L+.004, GD, 14));
+   g.add(vc(.0035, .006, 0, -h*.06, -L-.002, DK, 12));
+
+   // Верхняя интегрированная планка Пикатинни на стволе (9 поперечных зубцов с прорезями, как на оригинальном фото!)
+   const railLen = bLen - .030;
+   const railZ0 = splitZ - .008;
+   g.add(vb(w*.56, .0045, railLen, 0, topY+.001, railZ0 - railLen/2, GD));
+   const nSlots = 9;
+   for(let i=0;i<nSlots;i++){
+    const rz = railZ0 - .007 - i*(railLen/nSlots);
+    g.add(vb(w*.62, .0045, .0075, 0, topY+.0045, rz, GD));
+    if(i<nSlots-1)g.add(vb(w*.63, .0025, .0035, 0, topY+.0035, rz-.0055, DK));
+   }
+
+   // ===== 2. ПОДВИЖНЫЙ ЗАТВОР (SLIDE) — РАЗЪЕЗЖАЕТСЯ НАЗАД ПРИ ВЫСТРЕЛЕ! =====
+   // В закрытом положении передний торец затвора плотно стыкуется со стволом по линии splitZ
+   const sLen = -splitZ;         // длина подвижной затворной рамы (~0.110 м)
+   const sMidZ = splitZ/2;
+   // Внутренний стальной казённик и личинка поворотного затвора (видны при откате затвора назад!)
+   g.add(vc(.0105, .055, 0, bY, splitZ+.018, ST, 16));
+   g.add(vb(w*.58, h*.36, .060, 0, bY-.004, splitZ+.024, BK));
+   // Два хромированных направляющих стержня возвратных пружин (раскрываются при откате затвора!)
+   [-1,1].forEach(sd=>{
+    g.add(vc(.0032, .072, sd*.009, -h*.04, splitZ+.028, ST, 10));
+   });
+
+   // Корпус подвижного затвора (чёрный матовый с золотыми акцентами, как на фото)
+   SL.add(vb(w*.96, h*.48, sLen, 0, bY-.002, sMidZ, BK));
+   SL.add(vb(w*.76, h*.16, sLen*.98, 0, bY+h*.25, sMidZ, BK));
+   [-1,1].forEach(sd=>{
+    const sBev=vb(w*.16, h*.18, sLen*.98, sd*w*.40, bY+h*.21, sMidZ, BK);
+    sBev.rotation.z = -sd*.62;
+    SL.add(sBev);
+   });
+   // Крупное полуоткрытое окно выброса гильз сверху-справа в передней части затвора
+   SL.add(vb(w*.62, .012, .042, .003, topY-.003, splitZ+.024, DK));
+   SL.add(vc(.0088, .036, 0, bY+.004, splitZ+.024, ST, 14)); // блестящий патронник/зеркало затвора внутри окна
+   // 11 фирменных наклонных насечек затвора сзади (как на фото оригинала!)
+   for(let k=0;k<11;k++){
+    const rib=vb(w*.985, h*.38, .0022, 0, bY-.002, -.012 - k*.0044, DK);
+    rib.rotation.x = -.16;
+    SL.add(rib);
+   }
+   // Двусторонний ЗОЛОТОЙ флажковый предохранитель на задней части затвора (точная копия с фото!)
+   [-1,1].forEach(sd=>{
+    const sfG=new THREE.Group();
+    sfG.position.set(sd*(w*.49), bY+.005, -.024);
+    SL.add(sfG);
+    sfG.add(vcx(.0072, .0045, 0, 0, 0, GD, 16));
+    sfG.add(vcx(.0036, .0058, sd*.0012, 0, 0, BK, 12));
+    const lev=vb(.0042, .0065, .022, sd*.0018, -.002, -.010, GD);
+    lev.rotation.x = .22;
+    sfG.add(lev);
+    sfG.add(vb(.0022, .0030, .0030, sd*.0028, .0075, -.008, MAT.rd)); // красная точка «огонь»
+   });
+
+   // ===== 3. РАБОЧИЕ ПРИЦЕЛЬНЫЕ ПРИСПОСОБЛЕНИЯ (МУШКА НА СТВОЛЕ + ЦЕЛИК НА ЗАТВОРЕ) =====
+   // Высокая чёрная трапециевидная мушка на переднем срезе ствола с белой контрастной точкой
+   const fsZ = -L + .016;
+   const fsBaseY = topY + .003;
+   g.add(vb(.0065, .004, .018, 0, fsBaseY+.001, fsZ, BK));
+   const fsBlade = vb(.0036, .0115, .013, 0, fsBaseY+.0065, fsZ, BK);
+   fsBlade.rotation.x = -.32;
+   g.add(fsBlade);
+   // Контрастная белая вставка на мушке (обращена к стрелку!)
+   g.add(vb(.0024, .0032, .0015, 0, fsBaseY+.0085, fsZ+.0055, GW));
+
+   // Регулируемый целик (rear sight) с чёткой U/П-образной прорезью на заднем конце затвора
+   const rsZ = -.012;
+   const rsBaseY = topY + .002;
+   // Основание целика
+   SL.add(vb(.021, .0055, .013, 0, rsBaseY+.002, rsZ, BK));
+   // Левый и правый гребни целика, образующие точную прицельную прорезь ровно на высоте мушки
+   SL.add(vb(.0072, .0080, .012, -.0068, rsBaseY+.0075, rsZ, BK));
+   SL.add(vb(.0072, .0080, .012, .0068, rsBaseY+.0075, rsZ, BK));
+   // Две белые прицельные точки по краям прорези целика + винт регулировки
+   SL.add(vb(.0022, .0026, .0012, -.0066, rsBaseY+.0082, rsZ+.0062, GW));
+   SL.add(vb(.0022, .0026, .0012, .0066, rsBaseY+.0082, rsZ+.0062, GW));
+   SL.add(vcx(.0024, .003, .0112, rsBaseY+.003, rsZ, GD, 10));
+
+   // ===== 4. НИЖНЯЯ ЧЁРНАЯ РАМА С ПОДСТВОЛЬНОЙ ПЛАНКОЙ ПИКАТИННИ И ГРАВИРОВКОЙ =====
+   // Массивная пылезащитная рама под всем стволом (в чёрном матовом покрытии, как на фото)
+   g.add(vb(w*.88, h*.34, L*.94, 0, -h*.18, -L*.48, BK));
+   // Скошенный подбородок рамы спереди
+   const chin=vb(w*.84, h*.24, .024, 0, -h*.16, -L+.014, BK);
+   chin.rotation.x=.38;g.add(chin);
+   // Гравировка "DESERT EAGLE PISTOL / MAGNUM RESEARCH" на левой и правой стороне рамы
+   const engPg=gc('deengpg',()=>new THREE.PlaneGeometry(.088,.016));
+   [-1,1].forEach(sd=>{
+    const eg=new THREE.Mesh(engPg,MAT.deeng);
+    eg.rotation.y=sd*Math.PI/2;
+    eg.position.set(sd*(w*.442), -h*.16, -L*.64);
+    g.add(eg);
+   });
+   // Нижняя рельса Пикатинни под стволом (7 слотов, как на фото L6)
+   const uRailL = L*.46;
+   const uRailZ0 = -L*.42;
+   g.add(vb(w*.56, .0045, uRailL, 0, -h*.36, uRailZ0 - uRailL/2, BK));
+   for(let i=0;i<7;i++){
+    g.add(vb(w*.60, .0042, .007, 0, -h*.395, uRailZ0 - .008 - i*(uRailL/7), BK));
+   }
+
+   // ===== 5. ЗОЛОТЫЕ ОРГАНЫ УПРАВЛЕНИЯ (КУРОК, СПУСК, ЗАТВОРНАЯ ЗАДЕРЖКА, РАЗБОРКА) =====
+   // Массивный золотой курок сзади рамы
+   const hmG=new THREE.Group();hmG.position.set(0, h*.14, .007);hmG.rotation.x=-.46;g.add(hmG);
+   hmG.add(vb(.0085, .022, .014, 0, .006, 0, GD));
+   hmG.add(tilt(vb(.0095, .007, .016, 0, .018, .004, GD), .32));
+   for(let k=0;k<4;k++)hmG.add(vb(.010, .0015, .0016, 0, .021, -.001+k*.003, DK));
+
+   // Выраженный «бобровый хвост» (beavertail) рамы над рукояткой
+   g.add(tilt(vb(w*.74, .013, .030, 0, -h*.02, .014, BK), -.20));
+   g.add(tilt(vb(w*.58, .009, .016, 0, h*.02, .025, BK), -.34));
+
+   // Характерная угловатая боевая спусковая скоба Desert Eagle с передним упором под палец
+   const ga=-.22, gy=-h*.32-p.gh/2, gz=-.018;
+   const guardRearZ = gz - .020;
+   const guardFrontZ = guardRearZ - .046;
+   g.add(tilt(vb(.013, .032, .007, 0, -h*.46, guardRearZ, BK), -.22));
+   g.add(tilt(vb(.013, .032, .008, 0, -h*.46, guardFrontZ, BK), .16));
+   g.add(vb(.013, .0065, .046, 0, -h*.46-.016, (guardRearZ+guardFrontZ)/2, BK));
+   // Золотой изогнутый спусковой крючок
+   g.add(tilt(vb(.0072, .022, .007, 0, -h*.45, guardRearZ-.016, GD), .30));
+
+   // Золотой рычаг затворной задержки (слева, длинный ребристый)
+   g.add(vcx(.0042, .005, -w*.45-.001, -h*.16, -L*.35, GD, 12));
+   g.add(vb(.0035, .0068, .038, -w*.45-.0022, -h*.15, -L*.27, GD));
+   g.add(vb(.0045, .0095, .010, -w*.45-.0028, -h*.14, -L*.20, GD));
+   // Золотой рычаг разборки (справа, крупный поворотный флажок, хорошо виден на фото!)
+   g.add(vcx(.0055, .005, w*.45+.001, -h*.16, -L*.35, GD, 14));
+   g.add(vb(.0042, .0095, .024, w*.45+.0025, -h*.16, -L*.40, GD));
+   // Золотая кнопка сброса магазина и ось УСМ
+   g.add(vcx(.0052, .005, -w*.45-.002, -h*.40, guardRearZ+.005, GD, 14));
+   g.add(vcx(.0024, w*.92, 0, -h*.18, -.022, GD, 10));
+
+   // ===== 6. ЭРГОНОМИЧНАЯ РЕЗИНОВАЯ РУКОЯТКА HOGUE С ПАЛЬЦЕВЫМИ ВЫЕМКАМИ И ЗОЛОТОЙ ПЯТКОЙ =====
+   g.add(tilt(vb(w*.92, p.gh, .048, 0, gy, gz, BK), ga));
+   const gg=new THREE.Group();gg.position.set(0, gy, gz);gg.rotation.x=ga;g.add(gg);
+   // Обхватывающая чёрная текстурированная накладка Hogue
+   gg.add(vb(w*1.04, p.gh*.88, .046, 0, .001, .002, HG));
+   // 3 выраженных резиновых выступа под пальцы на передней стороне рукоятки (как на фото!)
+   for(let k=0;k<3;k++){
+    const fy = p.gh*.24 - k*.019;
+    gg.add(vcx(.0065, w*.96, 0, fy, -.023, HG, 14));
+    gg.add(vb(w*.94, .009, .008, 0, fy, -.020, HG));
+   }
+   // Задний ребристый упор ладони (backstrap)
+   for(let k=0;k<9;k++){
+    gg.add(vb(w*.86, .0026, .0035, 0, p.gh*.28 - k*.0075, .0255, DK));
+   }
+   // Боковые винты крепления рукоятки (золотые с чёрным центром)
+   [-1,1].forEach(sd=>{
+    gg.add(vcx(.0036, .002, sd*(w*.52+.0005), -p.gh*.06, .002, GD, 14));
+    gg.add(vcx(.0018, .0026, sd*(w*.52+.0008), -p.gh*.06, .002, DK, 10));
+   });
+   // Массивная ЗОЛОТАЯ пятка магазина снизу рукоятки (точная деталь с оригинального фото!)
+   gg.add(vb(w*.98, .009, .052, 0, -p.gh*.50-.003, .001, GD));
+   gg.add(vb(w*.88, .004, .046, 0, -p.gh*.50-.008, .001, BK));
+
+   // Точная линия прицеливания: центр U-образной прорези целика совпадает с вершиной мушки
+   g.userData.aimY = rsBaseY + .0085;
+   tip = -L - .012;
   }else{
    SL.add(vb(p.w,p.h*.72,p.L,0,.005,-p.L/2,M(p.sm)));
    SL.add(vb(p.w*.84,p.h*.28,p.L*.98,0,p.h*.42,-p.L/2,M(p.sm)));
