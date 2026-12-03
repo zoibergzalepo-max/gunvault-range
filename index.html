@@ -242,6 +242,33 @@ function makeTex(type,rx=1,ry=1){
    ctx.beginPath();ctx.moveTo(x+260,0);ctx.lineTo(x+4,256);ctx.stroke();
   }
   ctx.strokeStyle='rgba(28,5,3,.65)';ctx.lineWidth=10;ctx.strokeRect(0,0,256,256);
+ }else if(type==='c1911grip'){
+  ctx.fillStyle='#5c2814';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<2400;i++){
+   ctx.fillStyle=Math.random()>.5?'rgba(28,10,4,.26)':'rgba(138,68,34,.22)';
+   ctx.fillRect(Math.random()*256,Math.random()*256,3,14);
+  }
+  ctx.save();ctx.beginPath();
+  ctx.moveTo(22,18);ctx.lineTo(234,18);ctx.lineTo(234,238);ctx.lineTo(22,238);ctx.closePath();ctx.clip();
+  ctx.strokeStyle='rgba(20,6,2,.72)';ctx.lineWidth=2.4;
+  for(let x=-256;x<512;x+=11){
+   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+256,256);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+256,0);ctx.lineTo(x,256);ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(165,92,48,.34)';ctx.lineWidth=1.1;
+  for(let x=-256;x<512;x+=11){
+   ctx.beginPath();ctx.moveTo(x+3,0);ctx.lineTo(x+259,256);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+259,0);ctx.lineTo(x+3,256);ctx.stroke();
+  }
+  ctx.restore();
+  // Smooth diamonds around grip screw holes (top & bottom)
+  [54,202].forEach(cy=>{
+   ctx.fillStyle='#632b16';
+   ctx.beginPath();ctx.moveTo(128,cy-30);ctx.lineTo(156,cy);ctx.lineTo(128,cy+30);ctx.lineTo(100,cy);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='rgba(25,8,3,.8)';ctx.lineWidth=2;ctx.stroke();
+  });
+  ctx.strokeStyle='rgba(22,7,3,.85)';ctx.lineWidth=10;ctx.strokeRect(0,0,256,256);
+ }
  }else if(type==='star'){
   ctx.strokeStyle='rgba(40,8,4,.85)';ctx.lineWidth=7;ctx.beginPath();ctx.arc(128,128,106,0,6.2832);ctx.stroke();
   ctx.strokeStyle='rgba(190,100,60,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(128,128,101,0,6.2832);ctx.stroke();
@@ -294,7 +321,7 @@ function makeM4Tex(type){
 }
 const TX_M4REC=makeM4Tex('m4rec'),TX_STANAG=makeM4Tex('stanag');
 const TX_BAK=makeTex('bakelite'),TX_WOOD=makeTex('wood'),TX_MET=makeTex('metal');
-const TX_BLUE=makeTex('blue'),TX_PGRIP=makeTex('pmgrip',1,2),TX_STAR=makeTex('star');
+const TX_BLUE=makeTex('blue'),TX_PGRIP=makeTex('pmgrip',1,2),TX_STAR=makeTex('star'),TX_1911G=makeTex('c1911grip',1,1);
 // --- Glock: гравировка на затворе и фактура полимера ---
 function glkTex(kind,model){
  const c=document.createElement('canvas');
@@ -948,6 +975,7 @@ MAT.pf=new THREE.MeshStandardMaterial({map:TX_BLUE,color:0xd8d8d8,roughness:.46,
 MAT.pw=new THREE.MeshStandardMaterial({color:0x8a919a,roughness:.30,metalness:.90});
 MAT.pgr=new THREE.MeshStandardMaterial({map:TX_PGRIP,bumpMap:TX_PGRIP,bumpScale:.006,color:0xffffff,roughness:.46,metalness:.06});
 MAT.pgd=new THREE.MeshStandardMaterial({map:TX_PGRIP,bumpMap:TX_PGRIP,bumpScale:.006,color:0x3a3a3e,roughness:.6,metalness:.04});
+MAT.c1911g=new THREE.MeshStandardMaterial({map:TX_1911G,bumpMap:TX_1911G,bumpScale:.007,color:0xffffff,roughness:.52,metalness:.06});
 MAT.pst=new THREE.MeshStandardMaterial({map:TX_STAR,transparent:true,roughness:.4,metalness:.05,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 MAT.gs=new THREE.MeshStandardMaterial({map:TX_GSLIDE,bumpMap:TX_GSLIDE,bumpScale:.002,color:0x7c8087,roughness:.36,metalness:.72});
 MAT.gsd=new THREE.MeshStandardMaterial({color:0x121316,roughness:.55,metalness:.5});
@@ -1047,8 +1075,8 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
 const SPEC={
  'Макаров ПМ':           {pm:'pm', L:.162,h:.038,w:.026,gh:.074,sm:'m',fm:'m',gm:'bak',trig:1,ham:1},
  'ПММ':                  {pm:'pmm',L:.168,h:.042,w:.029,gh:.078,sm:'b',fm:'m',gm:'g',mx:.018,trig:1,ham:1},
- 'Colt M1911':           {L:.21,h:.044,w:.030,gh:.084,sm:'s',fm:'m',gm:'w',br:.012,trig:1,ham:1},
- 'M45A1':                {L:.21,h:.045,w:.032,gh:.084,sm:'t',fm:'t',gm:'b',br:.012,trig:1,ham:1,rail:1},
+ 'Colt M1911':           {c1911:'classic',L:.212,h:.044,w:.029,gh:.084,sm:'s',fm:'s',gm:'c1911g',br:.012,trig:1,ham:1},
+ 'M45A1':                {c1911:'m45',L:.212,h:.045,w:.030,gh:.084,sm:'t',fm:'t',gm:'g',br:.012,trig:1,ham:1,rail:1},
  'Glock 17':             {glk:17,L:.192,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',trig:1,rail:1},
  'Glock 18':             {glk:18,L:.204,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',mx:.068,trig:1,rail:1,comp:1},
  'Desert Eagle':         {L:.25,h:.062,w:.042,gh:.092,sm:'s',fm:'s',gm:'g',br:.025,trig:1,ham:1,rail:1},
@@ -1712,9 +1740,121 @@ function model(w){
   g.userData.aimX=.042;
   tip=-1.22;
  }else if(w.cls==='pistol'){
-  const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,sel:0},S);
+  const p=Object.assign({L:.18,h:.045,w:.030,gh:.08,sm:'m',fm:'m',gm:'b',br:0,st:0,mx:0,trig:0,ham:0,rail:0,comp:0,pm:0,glk:0,c1911:0,sel:0},S);
   const SL=new THREE.Group();g.add(SL);g.userData.actKind='slide';g.userData.slide=SL;g.userData.slideTravel=Math.min(.024,p.L*.10);
-  if(p.pm){
+  if(p.c1911){
+   const isM45=p.c1911==='m45';
+   const SM=isM45?MAT.t:MAT.s;
+   const FM=isM45?MAT.t:MAT.m;
+   const GM=isM45?MAT.g:MAT.c1911g;
+   const w=p.w,h=p.h,L=p.L;
+   const sTop=h*.52; // верхняя плоскость затвора
+   // ===== ЗАТВОР (SLIDE): скруглённый верх, выемка под затворную задержку, скос впереди, мелкие вертикальные насечки =====
+   SL.add(vb(w,h*.56,L,0,h*.06,-L/2,SM));
+   SL.add(vc(w*.49,L,0,h*.32,-L/2,SM,20));
+   SL.add(vb(w*.54,.0032,L*.96,0,sTop-.0012,-L*.485,SM));
+   // Характерный передний нижний скос затвора 1911 (scallop cut) под пружинную втулку
+   SL.add(vb(w*.92,h*.36,L*.28,0,h*.14,-L*.86,SM));
+   // Дульный срез: втулка ствола (barrel bushing), сам ствол с нарезами и направляющий стержень возвратной пружины снизу
+   g.add(vc(.0078,L*.92,0,h*.22,-L*.54,MAT.s,16));
+   g.add(vc(.0092,.007,0,h*.22,-L-.001,MAT.m,16)); // barrel bushing
+   g.add(vc(.0054,.004,0,h*.22,-L-.003,MAT.b,14)); // дульный канал
+   g.add(vc(.0062,.010,0,-h*.04,-L+.001,MAT.m,14)); // заглушка возвратной пружины (recoil spring plug)
+   // Окно выброса гильз справа + хромированный затвор внутри и экстрактор
+   SL.add(vb(w*.44,.0075,.036,.0055,h*.42,-L*.45,MAT.b));
+   SL.add(vb(.0022,.0045,.032,w*.50+.0003,h*.34,-L*.45,MAT.s));
+   // Характерные мелкие вертикальные насечки затвора сзади (16 частых канавок как на оригинале)
+   for(let k=0;k<16;k++)SL.add(vb(w*1.022,h*.50,.0013,0,h*.09,-.011-k*.0024,MAT.b));
+   if(isM45)for(let k=0;k<9;k++)SL.add(vb(w*1.022,h*.44,.0013,0,h*.12,-L+.022-k*.0024,MAT.b));
+   // Выемки на затворе под рычаг затворной задержки и разборки (слева)
+   SL.add(vb(.0016,.0045,.0065,-w*.50-.0002,-h*.19,-L*.37,MAT.b));
+   SL.add(vb(.0016,.0045,.0055,-w*.50-.0002,-h*.19,-L*.53,MAT.b));
+
+   // ===== ПРИЦЕЛЬНЫЕ ПРИСПОСОБЛЕНИЯ С ЧЁТКОЙ ПРОРЕЗЬЮ В ЦЕЛИКЕ =====
+   // Мушка (blade front sight) на переднем конце затвора
+   const fsZ=-L+.014;
+   SL.add(vb(.0042,.0035,.014,0,sTop+.0012,fsZ,SM));
+   SL.add(tilt(vb(.0028,.0095,.011,0,sTop+.0048,fsZ,SM),-.22));
+   if(isM45)SL.add(vb(.0024,.0026,.0024,0,sTop+.0078,fsZ-.002,MAT.gw));
+   // Целик с ПРОРЕЗЬЮ (left & right ears + base + white dots) — при входе в прицел видна чёткая прорезь и мушка в ней!
+   const rsZ=-.017;
+   const rsBaseY=sTop+.0016;
+   SL.add(vb(.0165,.0032,.011,0,rsBaseY,rsZ,SM));                 // основание целика (дно прорези)
+   SL.add(vb(.0056,.0068,.0105,-.0054,rsBaseY+.0038,rsZ,SM));      // левый гребень целика
+   SL.add(vb(.0056,.0068,.0105,.0054,rsBaseY+.0038,rsZ,SM));       // правый гребень целика
+   // Белые прицельные точки по краям прорези для мгновенного наведения
+   SL.add(vb(.0020,.0024,.0012,-.0052,rsBaseY+.0044,rsZ+.0053,MAT.gw));
+   SL.add(vb(.0020,.0024,.0012,.0052,rsBaseY+.0044,rsZ+.0053,MAT.gw));
+
+   // ===== РАМКА (FRAME) =====
+   // Пылезащитная крышка рамки под стволом (dust cover) — заканчивается на ~65% длины затвора (классический вид 1911!)
+   g.add(vb(w*.92,h*.28,L*.66,0,-h*.22,-L*.35,FM));
+   g.add(vc(w*.45,L*.65,0,-h*.22,-L*.355,FM,16));
+   if(p.rail)addRail(g,-h*.38,-L*.48,L*.32);
+
+   // ===== БОБРОВЫЙ ХВОСТ (BEAVERTAIL) И АВТОМАТИЧЕСКИЙ ПРЕДОХРАНИТЕЛЬ НА РУКОЯТКЕ =====
+   // Характерный изогнутый «бобровый хвост» сзади над рукоятью (как на фото 1911)
+   g.add(tilt(vb(w*.62,.010,.026,0,h*.04,.010,FM),-.18));
+   g.add(tilt(vb(w*.52,.007,.014,0,h*.07,.021,FM),-.32));
+   // Клавиша автоматического рамочного предохранителя (grip safety) на тыльной стороне рукоятки
+   const ga=-.24,gy=-h*.28-p.gh/2,gz=-.017;
+   g.add(tilt(vb(w*.66,p.gh*.54,.010,0,gy+p.gh*.16,gz+.019,SM),ga));
+
+   // ===== КУРОК С НАСЕЧКОЙ (SPUR HAMMER) =====
+   const hmG=new THREE.Group();hmG.position.set(0,h*.14,.006);hmG.rotation.x=-.48;g.add(hmG);
+   hmG.add(vb(.0065,.020,.011,0,.006,0,SM));
+   hmG.add(tilt(vb(.0075,.006,.014,0,.016,.004,SM),.35)); // шпора курка
+   for(let k=0;k<4;k++)hmG.add(vb(.008,.0012,.0015,0,.0185,-.001+k*.0028,MAT.b));
+
+   // ===== СПУСКОВАЯ СКОБА И СПУСКОВОЙ КРЮЧОК =====
+   const guardRearZ=gz-.016;
+   // Округлая спусковая скоба 1911
+   g.add(tilt(vb(.011,.028,.006,0,-h*.42,guardRearZ,FM),-.22));
+   g.add(tilt(vb(.011,.028,.006,0,-h*.42,guardRearZ-.040,FM),.26));
+   g.add(vb(.011,.0055,.038,0,-h*.42-.014,guardRearZ-.020,FM));
+   // Прямой продольно-скользящий спусковой крючок 1911 (short/medium trigger с рифлением)
+   g.add(vb(.0062,.018,.010,0,-h*.42,guardRearZ-.013,SM));
+   for(let k=0;k<4;k++)g.add(vb(.0066,.0016,.0016,0,-h*.36-k*.0038,guardRearZ-.0182,MAT.b));
+
+   // ===== РУКОЯТЬ С РОМБОВИДНОЙ ДЕРЕВЯННОЙ НАСЕЧКОЙ И ВИНТАМИ =====
+   g.add(tilt(vb(w*.92,p.gh,.043,0,gy,gz,FM),ga));
+   // Две накладки (щёчки) по бокам рукоятки (оставляют переднюю и заднюю металлические части рамки открытыми, как на фото!)
+   const gg=new THREE.Group();gg.position.set(0,gy,gz);gg.rotation.x=ga;g.add(gg);
+   [-1,1].forEach(sd=>{
+    gg.add(vb(.0034,p.gh*.86,.035,sd*(w*.46+.0016),0,0,GM));
+    // Два шлицевых винта крепления накладок (верхний и нижний, как на фото 1911)
+    [p.gh*.28,-p.gh*.28].forEach(vy=>{
+     gg.add(vcx(.0026,.0014,sd*(w*.46+.0032),vy,0,MAT.s,12));
+     gg.add(vb(.0008,.0038,.0008,sd*(w*.46+.0038),vy,0,MAT.b));
+    });
+   });
+   // Пенал боевой пружины (mainspring housing) с вертикальным рифлением сзади рукоятки
+   gg.add(vb(w*.74,p.gh*.52,.007,0,-p.gh*.22,.0205,FM));
+   for(let k=0;k<7;k++)gg.add(vb(w*.76,.0018,.0018,0,-p.gh*.04-k*.0065,.024,MAT.b));
+   // Антабка (кольцо для страховочного ремешка) на пятке рукоятки сзади (как на фото!)
+   const lr=new THREE.Mesh(gc('tor1911',()=>new THREE.TorusGeometry(.0036,.0009,8,16)),MAT.s);
+   lr.rotation.y=Math.PI/2;lr.position.set(0,-p.gh*.50-.002,.018);gg.add(lr);
+   // Пятка магазина (flush-fit magazine baseplate)
+   gg.add(vb(w*.84,.0045,.037,0,-p.gh*.50-.002,-.001,MAT.m));
+
+   // ===== МЕЛКИЕ ОРГАНЫ УПРАВЛЕНИЯ СЛЕВА И СПРАВА (как на оригинале) =====
+   // Флажковый предохранитель (thumb safety) слева сзади
+   g.add(vcx(.0046,.004,-w*.50-.0012,-h*.05,-.012,SM,12));
+   g.add(tilt(vb(.0032,.0055,.018,-w*.50-.0026,-h*.03,-.020,SM),.18));
+   // Рычаг затворной задержки (slide stop) слева в центре рамки
+   g.add(vcx(.0036,.004,-w*.50-.0012,-h*.15,-L*.37,SM,12));
+   g.add(vb(.0028,.0048,.026,-w*.50-.0022,-h*.14,-L*.31,SM));
+   g.add(vb(.0036,.0065,.007,-w*.50-.0026,-h*.12,-L*.25,SM));
+   // Ось затворной задержки справа (характерный выступающий пин на правой стороне рамки!)
+   g.add(vcx(.0030,.003,w*.50+.0010,-h*.15,-L*.37,MAT.s,12));
+   // Кнопка сброса магазина (magazine catch) слева у основания скобы
+   g.add(vcx(.0042,.0045,-w*.50-.0018,-h*.38,guardRearZ+.004,SM,14));
+   // Штифты УСМ на рамке
+   [-.014,-.028].forEach(pz=>g.add(vcx(.0016,w*.95,0,-h*.16,pz,MAT.s,10)));
+
+   g.userData.aimY=rsBaseY+.0054;
+   tip=-L-.006;
+  }else if(p.pm){
    const isPMM=p.pm==='pmm';
    const PB=MAT.pb,PF=MAT.pf,PW=MAT.pw,PG=MAT.g;
    const cx=(r,l,x,y,z,m,seg=12)=>{const o=new THREE.Mesh(gc('cx'+r+'|'+l+'|'+seg,()=>new THREE.CylinderGeometry(r,r,l,seg)),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);return o};
