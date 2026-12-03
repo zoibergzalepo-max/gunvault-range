@@ -92,6 +92,8 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
  <span class="dist-val" id="p_val" style="min-width:150px;font-size:12px">1013 гПа</span>
  <button type="button" id="p_mt" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">Горы</button><button type="button" id="p_nm" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">Норма</button><button type="button" id="p_x" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">Эффект ×1</button>
 </div>
+<div class="dist-bar"><span>Температура:</span><input type="range" id="t_rng" min="-30" max="45" step="1" value="15"><span class="dist-val" id="t_val" style="min-width:130px;font-size:12px"></span></div>
+<div class="dist-bar"><span>Ветер:</span><input type="range" id="w_rng" min="0" max="15" step=".5" value="3" title="скорость"><input type="range" id="wd_rng" min="0" max="350" step="10" value="70" title="откуда дует (0° — в лицо, 90° — справа)"><button type="button" id="w_rnd" style="padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-weight:700;cursor:pointer">Случайный</button><span class="dist-val" id="w_val" style="min-width:190px;font-size:12px"></span></div>
 <div class="mut" id="bal"></div>
 <div class="mut" id="tt" style="margin-top:8px"></div><div class="card grid" id="parts" style="margin-top:4px"></div>
 <div class="card" id="log"></div>
@@ -268,7 +270,6 @@ function makeTex(type,rx=1,ry=1){
    ctx.strokeStyle='rgba(25,8,3,.8)';ctx.lineWidth=2;ctx.stroke();
   });
   ctx.strokeStyle='rgba(22,7,3,.85)';ctx.lineWidth=10;ctx.strokeRect(0,0,256,256);
- }
  }else if(type==='star'){
   ctx.strokeStyle='rgba(40,8,4,.85)';ctx.lineWidth=7;ctx.beginPath();ctx.arc(128,128,106,0,6.2832);ctx.stroke();
   ctx.strokeStyle='rgba(190,100,60,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(128,128,101,0,6.2832);ctx.stroke();
@@ -777,8 +778,8 @@ function calcImpact(w){
 }
 
 // ===== БАЛЛИСТИКА v2: калибр, плотность воздуха (давление), навык =====
-const G_=9.80665,T_AIR=288.15,SND=340.3,BAL_MAX=320,HIP_K=1.35;
-let ATM_P=1013.25,ATM_X=1,balCache={},lastBal=null,lastShotT=0;
+const G_=9.80665,T0K=288.15,BAL_MAX=320,HIP_K=1.35;
+let ATM_P=1013.25,ATM_X=1,ATM_T=15,balVer=0,lastBal=null,lastShotT=0;const WIND={s:3,dir:70,on:1},balCache=new Map(),balStdCache=new Map(),lastBK={};
 // [калибр, масса пули (у дроби — дробины) г, V0 м/с, БК по G1, масса оружия кг, мех. точность оружия (угл. мин)]
 const BAL_DATA={
  'Макаров ПМ':['9×18 ПМ',6.1,315,.11,.73,4.5],'ПММ':['9×18 ПММ',5.9,420,.11,.76,4],'АПС Стечкин':['9×18 ПМ',6.1,340,.11,1.22,3.2],
@@ -806,23 +807,36 @@ const hdOf=w=>HANDLE[w.n]||1,hdEff=(w,s)=>hdOf(w)<1?hdOf(w):1+(hdOf(w)-1)*(1-.6*
 const ZERO_D={pistol:15,smg:25,rifle:50,lmg:50,shotgun:25,sniper:100};
 const CD_G1=[[0,.263],[.5,.204],[.7,.204],[.8,.210],[.9,.242],[.95,.303],[1,.380],[1.05,.420],[1.1,.439],[1.2,.459],[1.3,.463],[1.5,.453],[2,.408],[2.5,.364],[3,.332],[4,.297]];
 function cdG1(M){if(M<=0)return CD_G1[0][1];for(let i=1;i<CD_G1.length;i++){if(M<=CD_G1[i][0]){const a=CD_G1[i-1],b=CD_G1[i];return a[1]+(b[1]-a[1])*(M-a[0])/(b[0]-a[0])}}return CD_G1[CD_G1.length-1][1]}
-const RHO0=101325/(287.05*T_AIR),airRho=()=>Math.max(.25,RHO0+(ATM_P*100/(287.05*T_AIR)-RHO0)*ATM_X);
+const RHO0=101325/(287.05*T0K),tK=()=>ATM_T+273.15,sndT=()=>20.05*Math.sqrt(tK()),airRho=()=>Math.max(.25,RHO0+(ATM_P*100/(287.05*tK())-RHO0)*ATM_X);
 function recoilFactor(n,w){const d=BAL_DATA[n];if(!d)return 1;const mom=d[1]*(w.pel||1)/1000*d[2];return Math.max(.55,Math.min(2,Math.sqrt(mom/d[4]/2.4)))}
-function buildBal(d,w,rhoIn){
- const [cal,mg,v0,bc,wk,moa]=d,rho=rhoIn||airRho(),k=rho*Math.PI/(8*bc*703.07),Tt=[0],Vv=[v0];
- let v=v0,t=0,x=0,nx=1;const dt=.001;
- while(nx<=BAL_MAX&&t<12){const dx=v*dt;v=Math.max(30,v-k*v*v*cdG1(v/SND)*dt);x+=dx;t+=dt;while(x>=nx){Tt.push(t);Vv.push(v);nx++}}
- while(Tt.length<=BAL_MAX){Tt.push(Tt[Tt.length-1]+.1);Vv.push(30)}
- const at=(a,q)=>{q=Math.max(0,Math.min(BAL_MAX-.001,q));const i=Math.floor(q);return a[i]+(a[i+1]-a[i])*(q-i)};
- const drop=q=>.5*G_*Math.pow(at(Tt,q),2),zd=ZERO_D[w.cls]||25,tz=drop(zd)/zd;
- return {cal,mg,v0,moa,wk,zd,rho,
-  off:q=>q*tz-drop(q),v:q=>at(Vv,q),t:q=>at(Tt,q),
-  mul:q=>{const r=at(Vv,q)/v0;return Math.max(.25,Math.min(1,r*r))}};
+// высота прицела над осью канала (м): пуля стартует ниже линии прицеливания
+const SIGHT_H={pistol:.025,smg:.045,rifle:.065,lmg:.065,shotgun:.04,sniper:.07};
+const gustK=t=>1+.28*Math.sin(t*.55+1.3)+.16*Math.sin(t*1.37+.2)+.08*Math.sin(t*3.1);
+// поперечный ветер (м/с, «+» = дует справа), порывистый
+const windNow=t=>WIND.on&&WIND.s?WIND.s*gustK(t)*Math.sin(WIND.dir*Math.PI/180):0;
+function atmChanged(){balCache.clear();balVer++}
+// std=true — стандартная атмосфера (15 °C, 1013 гПа, штиль) для сравнения
+function buildBal(d,w,std){
+ const [cal,mg,v00,bc,wk,moa]=d,rho=std?RHO0:airRho(),T=std?T0K:tK(),snd=20.05*Math.sqrt(T),
+  v0=std?v00:v00*(1+.0006*(ATM_T-15)),hw=std||!WIND.on?0:WIND.s*Math.cos(WIND.dir*Math.PI/180),
+  k=rho*Math.PI/(8*bc*703.07),Tt=new Float32Array(BAL_MAX+2),Vv=new Float32Array(BAL_MAX+2);
+ let v=v0,t=0,x=0,nx=1;const dt=.001;Vv[0]=v0;
+ while(nx<=BAL_MAX&&t<12){const dx=v*dt,va=Math.max(30,v+hw);v=Math.max(30,v-k*va*va*cdG1(va/snd)*dt);x+=dx;t+=dt;while(x>=nx&&nx<=BAL_MAX){Tt[nx]=t;Vv[nx]=v;nx++}}
+ for(;nx<=BAL_MAX;nx++){Tt[nx]=Tt[nx-1]+.1;Vv[nx]=30}
+ const at=(a,q)=>{q=Math.max(0,Math.min(BAL_MAX-.001,q));const i=q|0;return a[i]+(a[i+1]-a[i])*(q-i)};
+ const h=SIGHT_H[w.cls]||.05,zd=ZERO_D[w.cls]||25,drop=q=>{const tt=at(Tt,q);return .5*G_*tt*tt},th=(h+drop(zd))/zd,
+  sd=w.cls==='shotgun'?0:.0857; // деривация (спин-дрифт) ≈ 0.0857·t^1.83 м вправо
+ return {cal,mg,v0,moa,wk,zd,rho,hw,
+  off:q=>q*th-h-drop(q),
+  lag:q=>at(Tt,q)-q/v0,
+  spin:q=>sd*Math.pow(at(Tt,q),1.83),
+  v:q=>at(Vv,q),t:q=>at(Tt,q),
+  mul:q=>{const r=at(Vv,q)/v00;return Math.max(.25,Math.min(1,r*r))}};
 }
-function balOf(w){const d=BAL_DATA[w.n];if(!d)return null;const key=w.n+'|'+Math.round(ATM_P*2)+'|'+ATM_X;return balCache[key]||(balCache[key]=buildBal(d,w))}
-function balStd(w){const d=BAL_DATA[w.n];if(!d)return null;const key='std|'+w.n;return balCache[key]||(balCache[key]=buildBal(d,w,RHO0))}
+function balOf(w){const d=BAL_DATA[w.n];if(!d)return null;let b=balCache.get(w.n);if(!b){b=buildBal(d,w,false);balCache.set(w.n,b)}return b}
+function balStd(w){const d=BAL_DATA[w.n];if(!d)return null;let b=balStdCache.get(w.n);if(!b){b=buildBal(d,w,true);balStdCache.set(w.n,b)}return b}
 const mechDisp=w=>(w.moa||3)*.00064;
-function setPressure(p){ATM_P=p;balCache={};const h=44330.77*(1-Math.pow(p/1013.25,.190263));
+function setPressure(p){ATM_P=p;atmChanged();const h=44330.77*(1-Math.pow(p/1013.25,.190263));
  E('p_val').textContent=Math.round(p)+' гПа · '+Math.round(p*.75006)+' мм рт. ст. · ≈'+Math.round(h)+' м';}
 
 // ===== НАВЫК СТРЕЛКА =====
@@ -863,18 +877,20 @@ function updateAim(dt,t){
 }
 let lastSkl='',lastBalTxt='',lastBalKey='';
 function balHud(){
- const bk=cur.n+'|'+ATM_P+'|'+ATM_X+'|'+targetZ+'|'+(SKL.w[cur.n]||0)+'|'+SKL.g;if(bk===lastBalKey)return;lastBalKey=bk;
+ const xw=SKL.w[cur.n]||0;if(lastBK.c===cur&&lastBK.v===balVer&&lastBK.z===targetZ&&lastBK.x===xw&&lastBK.g===SKL.g)return;lastBK.c=cur;lastBK.v=balVer;lastBK.z=targetZ;lastBK.x=xw;lastBK.g=SKL.g;
  const wl=wLvl(cur),xp=SKL.w[cur.n]||0,lo=wl*wl*8,hi=(wl+1)*(wl+1)*8,pct=wl>=50?100:(xp-lo)/(hi-lo)*100;
  const st=Math.max(1,Math.min(5,Math.round((hdOf(cur)-.5)/1.5*5))),sk='Навык: ур. '+wl+' · общий ур. '+gLvl()+' · сложность '+'★'.repeat(st)+'☆'.repeat(5-st)+(DA_TRIG.has(cur.n)?' · тугой спуск':'');
  if(sk!==lastSkl){lastSkl=sk;E('skl').textContent=sk}E('skb').style.width=pct.toFixed(0)+'%';
  const B=balOf(cur),D=Math.abs(targetZ);let tx;
  if(!B)tx=cur.n+': реактивная граната, баллистика не рассчитывается.';
  else{const o=B.off(D),pel=cur.pel>1?cur.pel+' × ':'';
-  tx='Боеприпас: '+B.cal+' · '+pel+B.mg+' г · V₀ '+B.v0+' м/с\nНа '+D.toFixed(0)+' м: V '+B.v(D).toFixed(0)+' м/с ('+Math.round(B.mul(D)*100)+'% энергии), полёт '+Math.round(B.t(D)*1000)+' мс, пуля '+(o>=0?'выше':'ниже')+' линии прицела на '+Math.abs(o*100).toFixed(1)+' см (пристрелка '+B.zd+' м) · ρ воздуха '+B.rho.toFixed(3)+' кг/м³';
+  tx='Боеприпас: '+B.cal+' · '+pel+B.mg+' г · V₀ '+Math.round(B.v0)+' м/с\nНа '+D.toFixed(0)+' м: V '+B.v(D).toFixed(0)+' м/с ('+Math.round(B.mul(D)*100)+'% энергии), полёт '+Math.round(B.t(D)*1000)+' мс, пуля '+(o>=0?'выше':'ниже')+' линии прицела на '+Math.abs(o*100).toFixed(1)+' см (пристрелка '+B.zd+' м) · ρ воздуха '+B.rho.toFixed(3)+' кг/м³ · '+ATM_T+' °C';
   const S0=balStd(cur);
-  if(Math.abs(ATM_P-1013.25)>1||ATM_X!==1){const dv=B.v(D)-S0.v(D),dof=(B.off(D)-S0.off(D))*100;
-   tx+='\nВлияние давления (против 1013 гПа): скорость '+(dv>=0?'+':'')+dv.toFixed(1)+' м/с, пуля бьёт '+(dof>=0?'выше':'ниже')+' на '+Math.abs(dof).toFixed(1)+' см'}
-  else tx+='\nДавление стандартное. Сдвинь ползунок или нажми «Горы», чтобы увидеть влияние.'}
+  if(Math.abs(ATM_P-1013.25)>1||ATM_X!==1||ATM_T!==15){const dv=B.v(D)-S0.v(D),dof=(B.off(D)-S0.off(D))*100;
+   tx+='\nВлияние атмосферы (против 1013 гПа, 15 °C): скорость '+(dv>=0?'+':'')+dv.toFixed(1)+' м/с, пуля бьёт '+(dof>=0?'выше':'ниже')+' на '+Math.abs(dof).toFixed(1)+' см'}
+  else tx+='\nДавление и температура стандартные.';
+  const wcs=WIND.on?WIND.s*Math.sin(WIND.dir*Math.PI/180):0,dr=-wcs*B.lag(D)+B.spin(D);
+  tx+='\nВетер '+WIND.s.toFixed(1)+' м/с, '+WIND.dir+'° (порывы ±30%): снос '+(dr>=0?'вправо ':'влево ')+Math.abs(dr*100).toFixed(1)+' см на '+D.toFixed(0)+' м, из них деривация '+(B.spin(D)*100).toFixed(1)+' см. Смотри флажок и целься в ту сторону, откуда дует.'}
  if(tx!==lastBalTxt){lastBalTxt=tx;E('bal').textContent=tx}
 }
 
@@ -2498,29 +2514,24 @@ const SP_GEO=new THREE.BoxGeometry(.014,.014,.045);
 const SP_MAT=new THREE.MeshBasicMaterial({color:0xffb703,blending:THREE.AdditiveBlending}),SP_MAT_T=new THREE.MeshBasicMaterial({color:0xef4444,blending:THREE.AdditiveBlending});
 const SH_GEO=new THREE.CylinderGeometry(.004,.004,.022,8);
 
+const vTa=new THREE.Vector3(),vTb=new THREE.Vector3(),vTz=new THREE.Vector3(0,0,1),vTc=new THREE.Vector3();
 function spawnTracer(endPt){
- if(scoped&&(cur.cls==='sniper'||cur.sn))return;
- const start=new THREE.Vector3();
- fl.getWorldPosition(start);
- const dist=start.distanceTo(endPt);
- if(dist<0.6)return;
- const len=Math.min(1.4,dist*0.35);
- const m=new THREE.Mesh(TR_GEO,TR_MAT);m.scale.z=len;
- const dir=endPt.clone().sub(start).normalize();
- m.position.copy(start).addScaledVector(dir,len*0.5+0.1);
- m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
- S.add(m);
- tracers.push({m,dir,dist,traveled:len*0.5+0.1,speed:95});
+ if(scoped&&(cur.cls==='sniper'||cur.sn)||tracers.length>24)return;
+ fl.getWorldPosition(vTa);
+ const dist=vTa.distanceTo(endPt);if(dist<0.6)return;
+ const len=Math.min(1.4,dist*0.35),m=new THREE.Mesh(TR_GEO,TR_MAT),dir=vTb.copy(endPt).sub(vTa).normalize();
+ m.scale.z=len;m.position.copy(vTa).addScaledVector(dir,len*0.5+0.1);m.quaternion.setFromUnitVectors(vTz,dir);S.add(m);
+ tracers.push({m,dir:dir.clone(),dist,traveled:len*0.5+0.1,speed:95});
 }
 
+const SPP=[];
 function spawnImpactSparks(pt,nrm,isTarget){
- const cnt=isTarget?4:7;
+ const cnt=isTarget?4:7;if(sparks.length>70)return;
  for(let i=0;i<cnt;i++){
-  const m=new THREE.Mesh(SP_GEO,isTarget?SP_MAT_T:SP_MAT);
-  m.position.copy(pt);
-  const v=new THREE.Vector3(Math.random()-.5,Math.random()*.7+.15,Math.random()-.5).normalize().addScaledVector(nrm,0.85).multiplyScalar(2.5+Math.random()*5);
-  m.lookAt(pt.clone().add(v));
-  S.add(m);
+  const m=SPP.pop()||new THREE.Mesh(SP_GEO,SP_MAT),v=m.userData.v||(m.userData.v=new THREE.Vector3());
+  m.material=isTarget?SP_MAT_T:SP_MAT;m.scale.setScalar(1);m.position.copy(pt);
+  v.set(Math.random()-.5,Math.random()*.7+.15,Math.random()-.5).normalize().addScaledVector(nrm,0.85).multiplyScalar(2.5+Math.random()*5);
+  m.lookAt(vTc.copy(pt).add(v));S.add(m);
   sparks.push({m,v,t:0,life:180+Math.random()*140});
  }
 }
@@ -2546,20 +2557,21 @@ function addMark(m){marks.push(m);if(marks.length>200){const x=marks.shift();x.p
 const RC=new THREE.Raycaster();let shotCrit,critPart,agg,aggPt,armorGone,shotTg;
 function popup(txt,pt,col,big){const v=pt.clone().project(cam);if(v.z>1)return;const fl0=E('fl');while(fl0.children.length>18)fl0.removeChild(fl0.firstChild);const d=document.createElement('div');d.className='f'+(big?' big':'');d.textContent=txt;d.style.color=col;d.style.left=(v.x*.5+.5)*100+'%';d.style.top=(-v.y*.5+.5)*100+'%';d.onanimationend=()=>d.remove();E('fl').appendChild(d)}
 function castRay(d){RC.set(cam.position,d);RC.far=Infinity;for(const x of RC.intersectObjects(rayList(),false)){if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;return x}return null}
+const PD=new THREE.Vector3(),PR=new THREE.Vector3(),PU=new THREE.Vector3(),PD0=new THREE.Vector3(),NRM=new THREE.Vector3(),NRM_Y=new THREE.Vector3(0,1,0);
 function pellet(sp,isFirst){
- const d=new THREE.Vector3();cam.getWorldDirection(d);const r=new THREE.Vector3().crossVectors(d,cam.up).normalize(),u=new THREE.Vector3().crossVectors(r,d).normalize();
+ const d=PD;cam.getWorldDirection(d);const r=PR.crossVectors(d,cam.up).normalize(),u=PU.crossVectors(r,d).normalize();
  const a=Math.random()*6.283,rad=Math.sqrt(Math.random())*sp;d.addScaledVector(r,Math.cos(a)*rad).addScaledVector(u,Math.sin(a)*rad).normalize();
  const B=balOf(cur);let sMul=1,h=castRay(d);
- if(B){const d0=d.clone();let D=h?h.distance:80;
-  for(let k=0;k<3;k++){d.copy(d0);d.y+=B.off(D)/D;d.normalize();h=castRay(d);if(!h)break;const dd=h.distance;if(Math.abs(dd-D)<.04)break;D=dd}
+ if(B){PD0.copy(d);let D=h?h.distance:80;const wc=windNow(performance.now()/1000);
+  for(let k=0;k<3;k++){d.copy(PD0).addScaledVector(r,(B.spin(D)-wc*B.lag(D))/D);d.y+=B.off(D)/D;d.normalize();h=castRay(d);if(!h)break;const dd=h.distance;if(Math.abs(dd-D)<.04)break;D=dd}
   if(h){sMul=B.mul(h.distance);lastBal={D:h.distance,v:B.v(h.distance)}}}
- if(!h){if(isFirst)spawnTracer(cam.position.clone().addScaledVector(d,45));return}
+ if(!h){if(isFirst)spawnTracer(vTc.copy(cam.position).addScaledVector(d,45));return}
  if(isFirst)spawnTracer(h.point);
- const nrm=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):new THREE.Vector3(0,1,0);
+ const nrm=h.face?NRM.copy(h.face.normal).transformDirection(h.object.matrixWorld):NRM_Y;
  const o=h.object,part=o.userData.part;
  if(o.userData.chest){stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);chestHit(h,chestScore(h.uv.x*CH_S,(1-h.uv.y)*CH_S));return}
  if(!part){stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);return}
- const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){stamp(h,decalR());spawnImpactSparks(h.point,nrm,true);tg.rag.poke(h.point,d,impPow*1.35);return}
+ const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){stamp(h,decalR());spawnImpactSparks(h.point,nrm,true);tg.rag.poke(h.point,d.clone(),impPow*1.35);return}
  const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;let real=w.dmg*sMul;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
  spawnImpactSparks(h.point,nrm,p.armor<=0);
  if(p.armor>0){real*=1-p.mit*(1-w.pen*Math.sqrt(sMul));p.armor=Math.max(0,p.armor-w.dmg*sMul*.6);if(p.armor===0)armorGone[part]=1}
@@ -2664,7 +2676,20 @@ const fb=E('fb');fb.addEventListener('pointerdown',e=>{e.preventDefault();firing
 const hbb=E('hb');hbb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();holdBreath(true)});['pointerup','pointercancel','pointerleave'].forEach(t=>hbb.addEventListener(t,()=>holdBreath(false)));
 E('p_rng').addEventListener('input',e=>setPressure(parseFloat(e.target.value)));setPressure(1013);
 E('p_mt').onclick=()=>{E('p_rng').value=700;setPressure(700)};E('p_nm').onclick=()=>{E('p_rng').value=1013;setPressure(1013)};
-E('p_x').onclick=()=>{ATM_X=ATM_X===1?3:1;balCache={};E('p_x').textContent='Эффект ×'+ATM_X};
+E('p_x').onclick=()=>{ATM_X=ATM_X===1?3:1;atmChanged();E('p_x').textContent='Эффект ×'+ATM_X};
+function setTemp(t){ATM_T=t;atmChanged();E('t_val').textContent=t+' °C · звук '+Math.round(sndT())+' м/с'}
+E('t_rng').addEventListener('input',e=>setTemp(+e.target.value));setTemp(15);
+const COMP=['в лицо','справа-спереди','справа','справа-сзади','в спину','слева-сзади','слева','слева-спереди'];
+function setWind(){WIND.s=+E('w_rng').value;WIND.dir=+E('wd_rng').value;atmChanged();E('w_val').textContent=WIND.s.toFixed(1)+' м/с · '+WIND.dir+'° ('+COMP[Math.round(WIND.dir/45)%8]+')'}
+['w_rng','wd_rng'].forEach(i=>E(i).addEventListener('input',setWind));
+E('w_rnd').onclick=()=>{E('w_rng').value=(Math.random()*9+1).toFixed(1);E('wd_rng').value=Math.floor(Math.random()*36)*10;setWind()};setWind();
+// ветровой флажок: показывает направление и силу (с порывами)
+const FLAG=new THREE.Group(),RIB=new THREE.Mesh(new THREE.PlaneGeometry(.9,.28),new THREE.MeshBasicMaterial({color:0xff5a1f,side:THREE.DoubleSide}));
+{const pole=new THREE.Mesh(new THREE.CylinderGeometry(.02,.025,2.4,6),new THREE.MeshStandardMaterial({color:0x777777}));pole.position.y=1.2;
+ RIB.geometry.translate(.45,0,0);RIB.position.y=2.2;FLAG.add(pole,RIB);FLAG.position.set(-3.4,0,-5);S.add(FLAG)}
+function updFlag(t){const sp=WIND.on?WIND.s*gustK(t):0,k=Math.min(1,sp/9);FLAG.rotation.y=-(WIND.dir*Math.PI/180+Math.PI/2);
+ RIB.rotation.z=-(1-k)*1.35+Math.sin(t*(3+sp))*.07*k;RIB.rotation.y=Math.sin(t*(2+sp*.6))*.18*k}
+const RH=E('rh');
 E('sb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(inspect)toggleInspect(false);if(!rel){scoped=!scoped;if(scoped)adsBloom=0}});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Shift'){holdBreath(true);return}if(e.key>='1'&&e.key<='9'&&+e.key<=WS.length)setW(+e.key-1);else if(/^[rк]$/i.test(e.key))startReload();else if(/^[fа]$/i.test(e.key))toggleInspect();else if(e.code==='Space'){e.preventDefault();respawn()}});
 
@@ -2726,7 +2751,7 @@ let last=performance.now();setW(0);respawn();
   sp.v.y-=9.8*dt/1000;
   sp.m.position.addScaledVector(sp.v,dt/1000);
   sp.m.scale.setScalar(Math.max(.01,1-sp.t/sp.life));
-  if(sp.t>=sp.life){S.remove(sp.m);sparks.splice(i,1)}
+  if(sp.t>=sp.life){S.remove(sp.m);SPP.push(sp.m);sparks.splice(i,1)}
  }
  for(let i=shells.length-1;i>=0;i--){
   const sh=shells[i];sh.t+=dt;
@@ -2764,14 +2789,14 @@ let last=performance.now();setW(0);respawn();
  VM.position.set(bx+(ix-bx)*inspP,by+(iy-by)*inspP,bz+(iz-bz)*inspP);
  VM.rotation.set(rx+(inspPitch-rx)*inspP,ry+(inspYaw-ry)*inspP,0);
  VM.scale.setScalar(scCur);
- animAct(cur._m,now,dt);
+ animAct(cur._m,now,dt);updFlag(now/1000);
  TGS.forEach(t=>{if(!t.alive){t.deadT+=dt;t.rag.step();t.rag.apply();if(t.deadT>5000){initTargetStats(t);t.alive=true;t.rag.reset();refresh(t)}}
   else if(t.sway>0){t.sway=Math.max(0,t.sway-dt/1000*.15);t.G.rotation.x=-t.sway}});
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i],st=.05*dt;RC.set(r.m.position,r.d);RC.far=st+.2;const h=RC.intersectObjects(rayList(),false)[0];
   if(h){explode(h.point,h);S.remove(r.m);rockets.splice(i,1)}else{r.m.position.addScaledVector(r.d,st);r.life-=dt;if(r.life<=0){explode(r.m.position);S.remove(r.m);rockets.splice(i,1)}}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;const dur=f.dur||500,p=f.t/dur;f.m.scale.setScalar((f.s0||.3)+p*(f.g||4.5));f.m.material.opacity=(1-p)*(f.o||.9);if(f.up)f.m.position.y+=f.up*dt/1000;if(p>=1){S.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  for(let i=deb.length-1;i>=0;i--){const d=deb[i];d.t+=dt;d.v.y-=9.8*dt/1000;d.m.position.addScaledVector(d.v,dt/1000);d.m.rotation.x+=d.w.x*dt/1000;d.m.rotation.y+=d.w.y*dt/1000;if(d.m.position.y<.03){d.m.position.y=.03;d.v.y*=-.3;d.v.x*=.6;d.v.z*=.6}if(d.t>1800){S.remove(d.m);deb.splice(i,1)}}
- if(R_.on&&!R_.end&&R_.t0){const rem=Math.max(0,R_.dur-(now-R_.t0));E('rh').textContent=R_.score+' очк · '+(rem/1000).toFixed(1)+'с';if(rem<=0)endRound()}
+ if(R_.on&&!R_.end&&R_.t0){const rem=Math.max(0,R_.dur-(now-R_.t0));RH.textContent=R_.score+' очк · '+(rem/1000).toFixed(1)+'с';if(rem<=0)endRound()}
  hud();R.render(S,cam);
 })(last);
 </script></body></html>
