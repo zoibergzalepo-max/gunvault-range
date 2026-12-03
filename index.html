@@ -1879,6 +1879,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
  }else if(u==='spas12'){
   // === Franchi SPAS-12: точная копия по фото оригинала ===
   const PK=MAT.spas_park, PL=MAT.spas_poly, RB=MAT.spas_rib, ST=MAT.spas_steel, DK=MAT.b, SLV=MAT.s, RD=MAT.rd;
+  const PG2=g.userData.pump||g; // цевьё: группа помпы создаётся в model(), здесь берём её из userData
   const W=s.w;
   const recT=.034, recB=-.029;
   const bY=.015;   // ось канала ствола (верхняя труба)
