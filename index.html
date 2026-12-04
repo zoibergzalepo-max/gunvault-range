@@ -2653,52 +2653,53 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vcx(.0075,.048,0,-.042,z0-.014,MET,16));
   g.add(vcx(.0042,.050,0,-.042,z0-.014,BLK,12));
 
-  // Окна выброса гильз в корпусе приклада (строго по контуру стенок roundLoft, без зазоров)
-  // На z = z0 - 0.065 ширина корпуса w = 0.047 -> полуширина = 0.0235 м
+  // Окна выброса гильз в корпусе приклада: утоплены строго по контуру боковых стенок roundLoft (не висят в воздухе!)
+  // На z = z0 - 0.065 ширина корпуса w = 0.047 -> боковая стенка на x = ±0.0235 м
   const ejZ=z0-.065;
   const portFrame=new THREE.Mesh(
-   new THREE.BoxGeometry(.0040,.020,.058),
+   new THREE.BoxGeometry(.0052,.019,.056),
    new THREE.MeshStandardMaterial({color:0x111215,roughness:.75,metalness:.2})
   );
-  portFrame.position.set(.0218,.0035,ejZ);
+  portFrame.position.set(.0210,.0035,ejZ);
   g.add(portFrame);
-  // Углублённая полость окна выброса справа
-  g.add(vb(.0024,.016,.053,.0228,.0035,ejZ,BLK));
+  // Углублённая полость окна выброса справа (утоплена заподлицо со стенкой приклада)
+  g.add(vb(.0024,.0155,.052,.0225,.0035,ejZ,BLK));
   if(g.userData.bolt){
    // Подвижная затворная рама внутри правого окна выброса
-   g.userData.bolt.add(vb(.0022,.0145,.050,.0225,.0035,ejZ,SLV));
+   g.userData.bolt.add(vb(.0024,.014,.048,.0222,.0035,ejZ,SLV));
   }
-  // Заглушка левого окна выброса гильз (симметрично в корпусе приклада на x = -0.0218)
-  const leftCover=vb(.0042,.020,.058,-.0218,.0035,ejZ,PAD);
+  // Заглушка левого окна выброса гильз (утоплена заподлицо в левую стенку приклада x = -0.0210)
+  const leftCover=vb(.0052,.019,.056,-.0210,.0035,ejZ,PAD);
   g.add(leftCover);
-  // Кромка-бортик вокруг заглушки левого окна
-  g.add(vb(.0020,.0215,.060,-.0224,.0035,ejZ,BLK));
+  // Тонкая кромка-бортик вокруг заглушки левого окна, прижатая к стенке
+  g.add(vb(.0022,.0202,.0575,-.0224,.0035,ejZ,BLK));
 
-  // Координаты точки выброса гильз для spawnShell (центр правого окна выброса)
-  g.userData.ejectPos=new THREE.Vector3(.026,.004,ejZ);
+  // Координаты точки выброса гильз для spawnShell: строго из центра правого окна на прикладе
+  g.userData.ejectPos=new THREE.Vector3(.0245,.0035,ejZ);
   g.userData.ejectDir=new THREE.Vector3(1.0,.38,-.06).normalize();
 
   // Фиксатор разборки корпуса (takedown latch) утоплен заподлицо в корпус
   g.add(vb(.004,.010,.018,-.0222,-.038,z0-.165,BLK));
   g.add(vb(.004,.010,.018,.0222,-.038,z0-.165,BLK));
 
-  // 2. ПЛАВНАЯ ЭРГОНОМИЧНАЯ СПУСКОВАЯ СКОБА (CUTLASS GUARD) И ПИСТОЛЕТНАЯ РУКОЯТКА ПО ОРИГИНАЛУ
-  // Внутренняя поверхность скобы и рукоятки имеет плавные скруглённые переходы без острых углов
+  // 2. ПЛАВНАЯ СПУСКОВАЯ СКОБА (CUTLASS GUARD) И БОЛЬШАЯ УДОБНАЯ ВЫЕМКА ПОД РУКУ У ПИСТОЛЕТНОЙ РУКОЯТКИ
   const gSh=new THREE.Shape();
-  gSh.moveTo(z0-.372,-.017);
-  gSh.bezierCurveTo(z0-.364,-.038, z0-.346,-.074, z0-.318,-.096);
-  gSh.bezierCurveTo(z0-.298,-.110, z0-.274,-.113, z0-.244,-.111);
-  gSh.bezierCurveTo(z0-.226,-.110, z0-.208,-.112, z0-.194,-.108);
-  gSh.bezierCurveTo(z0-.202,-.078, z0-.208,-.048, z0-.212,-.020);
-  gSh.lineTo(z0-.372,-.017);
+  gSh.moveTo(z0-.376,-.017);
+  // Плавная дуга передней части скобы с мягким S-образным переходом от цевья вниз
+  gSh.bezierCurveTo(z0-.372,-.042, z0-.358,-.082, z0-.326,-.102);
+  gSh.bezierCurveTo(z0-.302,-.115, z0-.272,-.116, z0-.238,-.113);
+  gSh.bezierCurveTo(z0-.218,-.111, z0-.200,-.112, z0-.184,-.108);
+  gSh.bezierCurveTo(z0-.194,-.078, z0-.202,-.048, z0-.206,-.020);
+  gSh.lineTo(z0-.376,-.017);
   gSh.closePath();
 
+  // Увеличенное внутреннее окно (выемка под кисть и пальцы) перед пистолетной рукояткой
   const gHole=new THREE.Path();
-  gHole.moveTo(z0-.338,-.025);
-  gHole.bezierCurveTo(z0-.326,-.048, z0-.308,-.078, z0-.285,-.090);
-  gHole.bezierCurveTo(z0-.268,-.098, z0-.252,-.098, z0-.240,-.090);
-  gHole.bezierCurveTo(z0-.229,-.082, z0-.227,-.056, z0-.231,-.025);
-  gHole.bezierCurveTo(z0-.265,-.023, z0-.305,-.023, z0-.338,-.025);
+  gHole.moveTo(z0-.348,-.024);
+  gHole.bezierCurveTo(z0-.342,-.054, z0-.324,-.086, z0-.296,-.097);
+  gHole.bezierCurveTo(z0-.274,-.105, z0-.252,-.104, z0-.236,-.095);
+  gHole.bezierCurveTo(z0-.223,-.086, z0-.221,-.056, z0-.225,-.024);
+  gHole.bezierCurveTo(z0-.266,-.022, z0-.310,-.022, z0-.348,-.024);
   gHole.closePath();
   gSh.holes.push(gHole);
 
@@ -2708,18 +2709,19 @@ function extraParts(g,s,z0,zf,tz,yTop){
    bevelSize:.0045,
    bevelThickness:.0045,
    bevelSegments:6,
-   curveSegments:40
+   curveSegments:44
   });
   gGeo.translate(0,0,-.011);gGeo.rotateY(-Math.PI/2);
   g.add(new THREE.Mesh(gGeo,BODY));
 
-  // Мягко скруглённая пистолетная рукоятка с анатомическим изгибом тыльной части
+  // Мягко скруглённая пистолетная рукоятка с выраженной анатомической выемкой под руку и расширенной пяткой
   const pSh=new THREE.Shape();
-  pSh.moveTo(z0-.210,-.020);
-  pSh.lineTo(z0-.244,-.020);
-  pSh.bezierCurveTo(z0-.242,-.052, z0-.236,-.082, z0-.229,-.108);
-  pSh.bezierCurveTo(z0-.218,-.114, z0-.202,-.114, z0-.192,-.108);
-  pSh.bezierCurveTo(z0-.199,-.082, z0-.205,-.052, z0-.210,-.020);
+  pSh.moveTo(z0-.202,-.020);
+  pSh.lineTo(z0-.238,-.020);
+  pSh.bezierCurveTo(z0-.236,-.052, z0-.230,-.082, z0-.222,-.108);
+  pSh.bezierCurveTo(z0-.210,-.115, z0-.192,-.115, z0-.182,-.108);
+  // Анатомическая вогнутая выемка под основание ладони на тыльной стороне рукоятки
+  pSh.bezierCurveTo(z0-.194,-.082, z0-.200,-.052, z0-.202,-.020);
   pSh.closePath();
   const pGeo=new THREE.ExtrudeGeometry(pSh,{
    depth:.024,
@@ -2727,7 +2729,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
    bevelSize:.0048,
    bevelThickness:.0048,
    bevelSegments:6,
-   curveSegments:36
+   curveSegments:40
   });
   pGeo.translate(0,0,-.012);pGeo.rotateY(-Math.PI/2);
   g.add(new THREE.Mesh(pGeo,BODY));
@@ -2736,14 +2738,14 @@ function extraParts(g,s,z0,zf,tz,yTop){
   [-1,1].forEach(sd=>{
    for(let k=0;k<7;k++){
     const ry=-.036-k*.0095;
-    const rz=z0-.219+.20*(-.022-ry);
+    const rz=z0-.212+.20*(-.022-ry);
     g.add(tilt(vb(.0014,.0040,.019,sd*.0168,ry,rz,PAD),.20));
    }
   });
   // Двухступенчатый спусковой крючок Steyr AUG и поперечный предохранитель
-  g.add(vb(.0075,.018,.010,0,-.038,z0-.244,BLK));
-  g.add(vb(.011,.009,.011,0,-.024,z0-.205,BLK));
-  g.add(vb(.0025,.005,.005,-W/2+.004,-.024,z0-.205,MAT.rd));
+  g.add(vb(.0075,.018,.010,0,-.038,z0-.238,BLK));
+  g.add(vb(.011,.009,.011,0,-.024,z0-.198,BLK));
+  g.add(vb(.0025,.005,.005,-W/2+.004,-.024,z0-.198,MAT.rd));
 
   // 3. ПОЛУПРОЗРАЧНЫЙ ВАФЕЛЬНЫЙ МАГАЗИН НА 30 ПАТРОНОВ (В ЗАДНЕЙ ЧАСТИ ПРИКЛАДА)
   const mwZ=z0-.108;
@@ -2783,15 +2785,15 @@ function extraParts(g,s,z0,zf,tz,yTop){
 
   // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: ЧИСТЫЙ СКВОЗНОЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
   if(!isA3){
-   // Steyr AUG A1: полностью сквозной канал прицела Swarovski 1.5× без перекрывающей текстуры/линзы в просвете
+   // Steyr AUG A1: полностью сквозной канал прицела Swarovski 1.5× без перекрывающей текстуры/стойки в просвете
    const scY=.076;
    const scZ0=recRear-.012, scZF=recFront+.008;
    const tubeMid=(scZ0+scZF)/2-.004;
-   // Передняя и задняя литые стойки кронштейна прицела (единое литьё с ресивером)
-   g.add(tilt(vb(.016,.042,.026,0,.050,scZ0-.016,REC),-.24));
-   g.add(tilt(vb(.016,.042,.026,0,.050,scZF+.016,REC),.26));
+   // Передняя и задняя литые стойки кронштейна прицела заканчиваются строго под нижней стенкой трубы (y <= 0.061)
+   g.add(tilt(vb(.016,.026,.024,0,.046,scZ0-.016,REC),-.22));
+   g.add(tilt(vb(.016,.026,.024,0,.046,scZF+.016,REC),.24));
    // Перемычка-мостик под трубой прицела
-   g.add(vb(.013,.010,scZ0-scZF-.024,0,.040,(scZ0+scZF)/2,REC));
+   g.add(vb(.013,.009,scZ0-scZF-.024,0,.039,(scZ0+scZF)/2,REC));
 
    // Полые цилиндрические стенки прицела (openEnded=true), просвет полностью свободен от мешающих плоскостей!
    const addHollowTube=(rOut,rIn,len,zc,mat)=>{
@@ -4237,12 +4239,13 @@ function spawnShell(w){
  m.position.copy(p);
  let v;
  if(ejPos){
-  const wRight=new THREE.Vector3(1,0,0).applyQuaternion(VM.getWorldQuaternion(new THREE.Quaternion()));
-  const wUp=new THREE.Vector3(0,1,0).applyQuaternion(VM.getWorldQuaternion(new THREE.Quaternion()));
-  const wBack=new THREE.Vector3(0,0,1).applyQuaternion(VM.getWorldQuaternion(new THREE.Quaternion()));
-  v=wRight.multiplyScalar(1.55+Math.random()*0.55)
-   .addScaledVector(wUp,0.65+Math.random()*0.35)
-   .addScaledVector(wBack,-0.08+Math.random()*0.22);
+  const qW=VM.getWorldQuaternion(new THREE.Quaternion());
+  const wRight=new THREE.Vector3(1,0,0).applyQuaternion(qW);
+  const wUp=new THREE.Vector3(0,1,0).applyQuaternion(qW);
+  const wBack=new THREE.Vector3(0,0,1).applyQuaternion(qW);
+  v=wRight.multiplyScalar(1.65+Math.random()*0.50)
+   .addScaledVector(wUp,0.62+Math.random()*0.30)
+   .addScaledVector(wBack,-0.04+Math.random()*0.18);
   m.quaternion.copy(VM.getWorldQuaternion(new THREE.Quaternion()));
   m.rotateZ(Math.PI/2);
  }else{
