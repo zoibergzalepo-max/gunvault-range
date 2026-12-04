@@ -1419,8 +1419,8 @@ const SPEC={
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.30,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.125,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
- 'Steyr AUG':            {z0:.22,L:.38,h:.076,w:.048,rc:'aug_od',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.076,fov:34},
- 'Steyr AUG A3':         {z0:.22,L:.38,h:.076,w:.048,rc:'aug_blk',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.078},
+ 'Steyr AUG':            {z0:.22,L:.38,h:.076,w:.048,rc:'aug_od',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.076,fov:36},
+ 'Steyr AUG A3':         {z0:.22,L:.38,h:.076,w:.048,rc:'aug_blk',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.078,fov:44},
  'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
  'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
  'SPAS-12':              {L:.255,h:.066,w:.046,rc:'spas_park',B:.38,br:.0125,hl:.235,ht:'none',hm:'spas_poly',st:'none',mg:0,gr:0,sg:'none',u:'spas12',aimY:.056},
@@ -2647,7 +2647,6 @@ function extraParts(g,s,z0,zf,tz,yTop){
   };
 
   // 1. МОНОЛИТНЫЙ ПОЛИМЕРНЫЙ КОРПУС БУЛЛ-ПАП (от затыльника приклада z0 до переднего среза ложи)
-  // Верхний обтекаемый профиль корпуса ложи (y от -0.032 до +0.024)
   g.add(roundLoft([
    {z:z0+.004, w:.046, t:.022,  b:-.106, n:2.9}, // срез под затыльник приклада
    {z:z0-.065, w:.047, t:.023,  b:-.088, n:2.8}, // зона окна выброса гильз и шахты магазина
@@ -2666,53 +2665,61 @@ function extraParts(g,s,z0,zf,tz,yTop){
    g.add(vb(.045,.0022,.0018,0,.008-k*.019,z0+.0205,BLK));
   }
   // Задний штифт крепления затыльника и антабка (cross-bolt / sling swivel)
-  g.add(vcx(.0075,.052,0,-.042,z0-.014,MET,16));
-  g.add(vcx(.0042,.056,0,-.042,z0-.014,BLK,12));
+  g.add(vcx(.0075,.048,0,-.042,z0-.014,MET,16));
+  g.add(vcx(.0042,.050,0,-.042,z0-.014,BLK,12));
 
-  // Окно выброса гильз справа в прикладе, крышка левого окна и подвижный затвор
+  // Окно выброса гильз справа в прикладе, крышка левого окна и подвижный затвор (утоплены в корпус без висящих в воздухе плоскостей)
   const ejZ=z0-.065;
-  g.add(vb(.0024,.019,.058,W/2+.0003,.004,ejZ,BLK));
+  g.add(vb(.0020,.018,.056,.0228,.004,ejZ,BLK));
   if(g.userData.bolt){
-   g.userData.bolt.add(vb(.0030,.016,.054,W/2+.0005,.004,ejZ,SLV));
+   g.userData.bolt.add(vb(.0022,.015,.052,.0225,.004,ejZ,SLV));
   }
-  // Заглушка левого окна выброса и штифт разборки корпуса (takedown latch) вплотную к корпусу
-  g.add(vb(.0016,.020,.058,-.0236,.004,ejZ,PAD));
-  g.add(vb(.004,.010,.018,-.0232,-.038,z0-.165,BLK));
-  g.add(vb(.004,.010,.018,.0232,-.038,z0-.165,BLK));
+  g.add(vb(.0020,.018,.056,-.0228,.004,ejZ,PAD));
+  // Фиксатор разборки корпуса (takedown latch) утоплен заподлицо в корпус
+  g.add(vb(.004,.010,.018,-.0222,-.038,z0-.165,BLK));
+  g.add(vb(.004,.010,.018,.0222,-.038,z0-.165,BLK));
 
-  // 2. ЛИТАЯ СПУСКОВАЯ СКОБА НА ВСЮ РУКУ (CUTLASS GUARD) И ПИСТОЛЕТНАЯ РУКОЯТКА
-  // Фирменная сплошная защита руки Steyr AUG (передняя стойка идёт вперёд вдоль ствола без изгиба внутрь)
-  const guardOut=[
-   [z0-.305,-.018],
-   [z0-.296,-.042],
-   [z0-.286,-.098],
-   [z0-.278,-.108],
-   [z0-.230,-.108],
-   [z0-.218,-.094],
-   [z0-.218,-.020]
-  ];
-  const guardIn=[
-   [z0-.282,-.026],
-   [z0-.270,-.094],
-   [z0-.234,-.094],
-   [z0-.232,-.026]
-  ];
-  g.add(augBev(guardOut,[guardIn],.030,BODY,.0032,4));
+  // 2. ПЛАВНАЯ ЗАКРЫТАЯ СПУСКОВАЯ СКОБА (CUTLASS GUARD) ВДОЛЬ СТВОЛЬНОЙ КОРОБКИ И ПИСТОЛЕТНАЯ РУКОЯТКА
+  // Передняя стойка идёт вперёд вдоль низа ствольной коробки до z0-.365, а вырез под руку плавный и скруглённый
+  const gSh=new THREE.Shape();
+  gSh.moveTo(z0-.365,-.018);
+  gSh.bezierCurveTo(z0-.352,-.042, z0-.332,-.078, z0-.304,-.098);
+  gSh.bezierCurveTo(z0-.288,-.108, z0-.270,-.110, z0-.246,-.109);
+  gSh.lineTo(z0-.218,-.107);
+  gSh.lineTo(z0-.218,-.020);
+  gSh.lineTo(z0-.365,-.018);
+  gSh.closePath();
 
-  // Сама пистолетная рукоятка (наклонена назад, с рифлением)
-  const gripPts=[
-   [z0-.212,-.022],
-   [z0-.244,-.022],
-   [z0-.228,-.108],
-   [z0-.194,-.112]
-  ];
-  g.add(augBev(gripPts,[],.033,BODY,.0036,4));
+  const gHole=new THREE.Path();
+  gHole.moveTo(z0-.334,-.025);
+  gHole.bezierCurveTo(z0-.318,-.050, z0-.302,-.078, z0-.280,-.091);
+  gHole.bezierCurveTo(z0-.266,-.098, z0-.250,-.097, z0-.236,-.092);
+  gHole.bezierCurveTo(z0-.227,-.087, z0-.225,-.062, z0-.227,-.025);
+  gHole.closePath();
+  gSh.holes.push(gHole);
+
+  const gGeo=new THREE.ExtrudeGeometry(gSh,{depth:.024,bevelEnabled:true,bevelSize:.0032,bevelThickness:.0032,bevelSegments:4,curveSegments:32});
+  gGeo.translate(0,0,-.012);gGeo.rotateY(-Math.PI/2);
+  g.add(new THREE.Mesh(gGeo,BODY));
+
+  // Сама пистолетная рукоятка (плавно переходит из скобы и корпуса)
+  const pSh=new THREE.Shape();
+  pSh.moveTo(z0-.212,-.021);
+  pSh.lineTo(z0-.242,-.021);
+  pSh.bezierCurveTo(z0-.239,-.052, z0-.234,-.082, z0-.227,-.108);
+  pSh.bezierCurveTo(z0-.216,-.112, z0-.202,-.112, z0-.193,-.108);
+  pSh.bezierCurveTo(z0-.201,-.080, z0-.208,-.050, z0-.212,-.021);
+  pSh.closePath();
+  const pGeo=new THREE.ExtrudeGeometry(pSh,{depth:.026,bevelEnabled:true,bevelSize:.0036,bevelThickness:.0036,bevelSegments:4,curveSegments:28});
+  pGeo.translate(0,0,-.013);pGeo.rotateY(-Math.PI/2);
+  g.add(new THREE.Mesh(pGeo,BODY));
+
   // Рифление на боковинах пистолетной рукоятки
   [-1,1].forEach(sd=>{
    for(let k=0;k<7;k++){
     const ry=-.036-k*.0095;
-    const rz=z0-.220+.22*(-.022-ry);
-    g.add(tilt(vb(.0016,.0045,.020,sd*.0168,ry,rz,PAD),.22));
+    const rz=z0-.220+.20*(-.022-ry);
+    g.add(tilt(vb(.0016,.0045,.020,sd*.0166,ry,rz,PAD),.20));
    }
   });
   // Двухступенчатый спусковой крючок Steyr AUG и поперечный предохранитель
@@ -2722,24 +2729,19 @@ function extraParts(g,s,z0,zf,tz,yTop){
 
   // 3. ПОЛУПРОЗРАЧНЫЙ ВАФЕЛЬНЫЙ МАГАЗИН НА 30 ПАТРОНОВ (В ЗАДНЕЙ ЧАСТИ ПРИКЛАДА)
   const mwZ=z0-.108;
-  // Защёлка магазина позади шахты
   g.add(vb(.016,.014,.014,0,-.078,z0-.068,BLK));
   const ang=[.04,.11,.19,.27], sg=s.ml/4;
   let py=-.066, pz=mwZ, la=0;
-  ang.forEach((a,idx)=>{
+  ang.forEach((a)=>{
    const cy=py-Math.cos(a)*sg/2, cz=pz-Math.sin(a)*sg/2;
-   // Полупрозрачный корпус магазина
    g.add(tilt(vb(.025,sg+.003,.058,0,cy,cz,MAG),a));
-   // Латунные патроны, просвечивающие сквозь полупрозрачный магазин
    g.add(tilt(vb(.016,sg*.82,.042,0,cy,cz,BRS),a));
-   // Вафельные рёбра жёсткости на боковинах магазина
    [-1,1].forEach(sd=>{
     [-.016,0,.016].forEach(dz=>g.add(tilt(vb(.0018,sg*.92,.0035,sd*.0132,cy,cz+dz*Math.cos(a),MAG),a)));
     g.add(tilt(vb(.0018,.0035,.058,sd*.0132,cy,cz,MAG),a));
    });
    py-=Math.cos(a)*sg; pz-=Math.sin(a)*sg; la=a;
   });
-  // Крышка дна магазина
   g.add(tilt(vb(.028,.008,.062,0,py-Math.cos(la)*.002,pz-Math.sin(la)*.002,PAD),la));
 
   // 4. МЕТАЛЛИЧЕСКАЯ СТВОЛЬНАЯ КОРОБКА (РЕСИВЕР) И СКЛАДНАЯ РУКОЯТКА ВЗВЕДЕНИЯ СЛЕВА
@@ -2761,40 +2763,53 @@ function extraParts(g,s,z0,zf,tz,yTop){
   chArm.rotation.x=-.35;chArm.rotation.z=.22;
   chG.add(chArm);
 
-  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: ИНТЕГРИРОВАННЫЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
+  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: СКВОЗНОЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
   if(!isA3){
-   // Steyr AUG A1: культовый литой корпус интегрального оптического прицела Swarovski 1.5×
+   // Steyr AUG A1: полый (сквозной!) корпус интегрального прицела Swarovski 1.5× — цель видна сквозь трубу, как в коллиматоре
    const scY=.076;
    const scZ0=recRear-.012, scZF=recFront+.008;
+   const tubeMid=(scZ0+scZF)/2-.004;
    // Передняя и задняя литые стойки кронштейна прицела (единое литьё с ресивером)
-   g.add(tilt(vb(.016,.042,.026,0,.052,scZ0-.016,REC),-.24));
-   g.add(tilt(vb(.016,.042,.026,0,.052,scZF+.016,REC),.26));
+   g.add(tilt(vb(.016,.042,.026,0,.050,scZ0-.016,REC),-.24));
+   g.add(tilt(vb(.016,.042,.026,0,.050,scZF+.016,REC),.26));
    // Перемычка-мостик под трубой прицела
-   g.add(vb(.013,.010,scZ0-scZF-.024,0,.042,(scZ0+scZF)/2,REC));
-   // Основная труба прицела Swarovski (удлинённый корпус с раструбами)
-   const tubeL=scZ0-scZF+.042, tubeMid=(scZ0+scZF)/2-.004;
-   g.add(vc(.0155,tubeL,0,scY,tubeMid,REC,26));
-   // Расширение объектива спереди и окуляра сзади с резиновым наглазником
-   g.add(vcone(.0190,.0155,.026,0,scY,scZF-.026,REC));
-   g.add(vc(.0190,.018,0,scY,scZF-.046,REC,26));
-   g.add(vcone(.0155,.0180,.022,0,scY,scZ0+.016,REC));
-   g.add(vc(.0185,.016,0,scY,scZ0+.032,PAD,26)); // резиновый наглазник окуляра
-   // Линзы прицела (полупрозрачные, чтобы сквозь прицел Swarovski была видна цель)
-   const lF=new THREE.Mesh(new THREE.CircleGeometry(.0165,24),MAT.holoGl);
-   lF.rotation.y=Math.PI;lF.position.set(0,scY,scZF-.0553);g.add(lF);
-   const lR=new THREE.Mesh(new THREE.CircleGeometry(.0155,24),MAT.holoGl);
-   lR.position.set(0,scY,scZ0+.0403);g.add(lR);
-   // Прицельная марка Swarovski (тонкое кольцо с перекрестием внутри трубы)
-   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0035,.0042,24),BLK);
-   retRing.position.set(0,scY,scZF-.020);g.add(retRing);
-   g.add(vb(.029,.0005,.0005,0,scY,scZF-.020,BLK));
-   g.add(vb(.0005,.029,.0005,0,scY,scZF-.020,BLK));
+   g.add(vb(.013,.010,scZ0-scZF-.024,0,.040,(scZ0+scZF)/2,REC));
+
+   // Полые цилиндрические стенки прицела (CylinderGeometry с openEnded=true), чтобы камера смотрела сквозь трубу!
+   const addHollowTube=(rOut,rIn,len,zc,mat)=>{
+    const outer=new THREE.Mesh(new THREE.CylinderGeometry(rOut,rOut,len,28,1,true),mat);
+    outer.rotation.x=Math.PI/2;outer.position.set(0,scY,zc);g.add(outer);
+    const inner=new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,len,28,1,true),BLK);
+    inner.rotation.x=Math.PI/2;inner.position.set(0,scY,zc);inner.material=BLK.clone();inner.material.side=THREE.BackSide;g.add(inner);
+    g.add(ringPlate(rOut,rIn,.0025,0,scY,zc-len/2+.001,mat));
+    g.add(ringPlate(rOut,rIn,.0025,0,scY,zc+len/2-.001,mat));
+   };
+
+   // Центральная полая труба прицела Swarovski
+   const mainL=scZ0-scZF+.022;
+   addHollowTube(.0155,.0132,mainL,tubeMid,REC);
+   // Передний раструб объектива (полый)
+   addHollowTube(.0190,.0162,.034,scZF-.036,REC);
+   // Задний окуляр и резиновый наглазник (полые, не перекрывают обзор!)
+   addHollowTube(.0180,.0152,.024,scZ0+.014,REC);
+   addHollowTube(.0185,.0156,.016,scZ0+.032,PAD);
+
+   // Прозрачная линза объектива с лёгким голубоватым антибликом
+   const lF=new THREE.Mesh(new THREE.CircleGeometry(.0160,28),MAT.holoGl);
+   lF.position.set(0,scY,scZF-.048);g.add(lF);
+
+   // Подсвеченная тонкая кольцевая прицельная марка Swarovski внутри трубы (хорошо видна в режиме прицеливания)
+   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0024,.0030,28),MAT.rd);
+   retRing.position.set(0,scY,scZF-.022);g.add(retRing);
+   const retDot=new THREE.Mesh(new THREE.CircleGeometry(.0006,16),MAT.rd);
+   retDot.position.set(0,scY,scZF-.022);g.add(retDot);
+
    // Барабанчики поправок с защитными колпачками
    g.add(vc(.0065,.012,0,scY+.018,tubeMid-.006,MET,14));
    g.add(vcx(.0065,.012,.018,scY,tubeMid-.006,MET,14));
-   // Аварийные открытые прицельные приспособления сверху трубы прицела Swarovski (характерная фишка AUG A1!)
-   g.add(vb(.005,.006,.012,0,scY+.017,scZF-.042,BLK));
-   g.add(vb(.009,.005,.008,0,scY+.017,scZ0+.018,BLK));
+   // Аварийные открытые прицельные приспособления сверху трубы прицела Swarovski
+   g.add(vb(.005,.005,.012,0,scY+.0165,scZF-.042,BLK));
+   g.add(vb(.009,.004,.008,0,scY+.0165,scZ0+.018,BLK));
    g.userData.aimY=scY;
   }else{
    // Steyr AUG A3: длинная верхняя планка Пикатинни MIL-STD-1913 + боковая планка + коллиматорный прицел
