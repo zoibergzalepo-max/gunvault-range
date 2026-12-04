@@ -1419,8 +1419,8 @@ const SPEC={
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.30,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.125,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
- 'Steyr AUG':            {z0:.235,L:.38,h:.076,w:.046,rc:'aug_od',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.155,mc:'aug_mag',mz:.088,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.066,fov:36},
- 'Steyr AUG A3':         {z0:.235,L:.38,h:.076,w:.046,rc:'aug_blk',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.155,mc:'aug_mag',mz:.088,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.063,fov:44},
+ 'Steyr AUG':            {z0:.235,L:.38,h:.076,w:.046,rc:'aug_od',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.130,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.066,fov:36},
+ 'Steyr AUG A3':         {z0:.235,L:.38,h:.076,w:.046,rc:'aug_blk',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.130,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.063,fov:44},
  'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
  'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
  'SPAS-12':              {L:.255,h:.066,w:.046,rc:'spas_park',B:.38,br:.0125,hl:.235,ht:'none',hm:'spas_poly',st:'none',mg:0,gr:0,sg:'none',u:'spas12',aimY:.056},
@@ -2630,33 +2630,35 @@ function extraParts(g,s,z0,zf,tz,yTop){
 
   // 1. МОНОЛИТНЫЙ ПОЛИМЕРНЫЙ КОРПУС И ПРИКЛАД (БУЛЛ-ПАП)
   g.add(roundLoft([
-   {z:z0+.004,  w:.036, t:.028, b:-.082, n:2.9}, // Срез под затыльник приклада
-   {z:z0-.032,  w:.038, t:.028, b:-.078, n:2.8}, // Задняя часть приклада
-   {z:z0-.078,  w:.038, t:.028, b:-.044, n:2.7}, // Над шахтой магазина
-   {z:z0-.265,  w:.038, t:.028, b:-.044, n:2.7}, // Ствольная коробка
-   {z:z0-.290,  w:.032, t:.025, b:-.024, n:2.5}, // Переход в переднюю часть корпуса
-   {z:z0-.380,  w:.029, t:.024, b:-.022, n:2.5}  // Передний торец корпуса (-0.145)
+   {z:z0+.004,  w:.045,   t:.028, b:-.082, n:2.9}, // Срез под затыльник приклада (+25% ширины)
+   {z:z0-.032,  w:.0475,  t:.028, b:-.078, n:2.8}, // Задняя часть приклада
+   {z:z0-.078,  w:.0475,  t:.028, b:-.044, n:2.7}, // Над шахтой магазина
+   {z:.030,     w:.0475,  t:.028, b:-.044, n:2.7}, // Приклад за пистолетной рукояткой
+   {z:.006,     w:.038,   t:.028, b:-.044, n:2.7}, // Задняя грань рукоятки: дальше к носу прежняя ширина
+   {z:z0-.265,  w:.038,   t:.028, b:-.044, n:2.7}, // Ствольная коробка
+   {z:z0-.290,  w:.032,   t:.025, b:-.024, n:2.5}, // Переход в переднюю часть корпуса
+   {z:z0-.380,  w:.029,   t:.024, b:-.022, n:2.5}  // Передний торец корпуса (-0.145)
   ], BODY, 44));
 
   // Резиновый затыльник приклада (вплотную к заднему торцу z0 + 0.004)
   g.add(roundLoft([
-   {z:z0+.003, w:.0365, t:.0285, b:-.0825, n:2.9},
-   {z:z0+.016, w:.0355, t:.0275, b:-.0835, n:3.1}
+   {z:z0+.003, w:.0456, t:.0285, b:-.0825, n:2.9},
+   {z:z0+.016, w:.0444, t:.0275, b:-.0835, n:3.1}
   ], PAD, 40));
   for(let k=0;k<6;k++){
-   g.add(vb(.034,.0020,.0016,0,.018-k*.017,z0+.0165,BLK));
+   g.add(vb(.043,.0020,.0016,0,.018-k*.017,z0+.0165,BLK));
   }
   // Задняя антабка / штифт разборки приклада
-  g.add(vcx(.0042,.042,0,-.056,z0-.024,MET,14));
+  g.add(vcx(.0042,.052,0,-.056,z0-.024,MET,14));
 
   // Окно выброса гильз справа, заглушка слева и подвижная затворная группа
   const ejZ=z0-.105;
-  g.add(vb(.0035,.018,.056,.0182,.005,ejZ,BLK));
+  g.add(vb(.0035,.018,.056,.0227,.005,ejZ,BLK));
   if(g.userData.bolt){
-   g.userData.bolt.add(vb(.0024,.015,.052,.0186,.005,ejZ,SLV));
+   g.userData.bolt.add(vb(.0024,.015,.052,.0231,.005,ejZ,SLV));
   }
-  g.add(vb(.0035,.018,.056,-.0182,.005,ejZ,PAD));
-  g.userData.ejectPos=new THREE.Vector3(.021,.005,ejZ);
+  g.add(vb(.0035,.018,.056,-.0227,.005,ejZ,PAD));
+  g.userData.ejectPos=new THREE.Vector3(.0255,.005,ejZ);
   g.userData.ejectDir=new THREE.Vector3(1.0,.38,-.06).normalize();
 
   // Врезной металлический ресивер в верхней передней части корпуса (без щелей)
@@ -2671,31 +2673,42 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(tilt(vb(.006,.008,.024,-.022,.022,chZ,MET),.24));
   g.add(vcx(.0055,.018,-.028,.027,chZ-.006,PAD,14));
 
-  // 2. ПИСТОЛЕТНАЯ РУКОЯТКА + СПУСКОВАЯ СКОБА AUG: ОДНА ЦЕЛЬНАЯ ДЕТАЛЬ
-  // Передняя часть скобы уходит вперёд и заканчивается ровно на переднем торце корпуса (z = noseZ),
-  // верх детали утоплен в корпус, поэтому нигде нет зазоров и ничего не висит в воздухе.
-  const gripNoseZ=-.143;
-  const pSh=new THREE.Shape();
-  pSh.moveTo(gripNoseZ,-.010);      // внутри корпуса (передний торец)
-  pSh.lineTo(gripNoseZ,-.034);      // передний нижний угол скобы
-  pSh.lineTo(-.062,-.112);          // диагональ скобы вниз к основанию рукоятки
-  pSh.lineTo(.006,-.112);           // низ рукоятки
-  pSh.lineTo(-.004,-.044);          // задняя грань рукоятки (небольшой наклон вперёд)
-  pSh.lineTo(-.004,-.010);          // внутри корпуса
-  pSh.closePath();
-  const pHole=new THREE.Path();     // окно для пальца
-  pHole.moveTo(-.122,-.034);
-  pHole.lineTo(-.046,-.034);
-  pHole.lineTo(-.056,-.090);
-  pHole.closePath();
-  pSh.holes.push(pHole);
-  const pGeo=new THREE.ExtrudeGeometry(pSh,{
-   depth:.022, bevelEnabled:true, bevelSize:.0024, bevelThickness:.0024, bevelSegments:3
+  // 2. ПИСТОЛЕТНАЯ РУКОЯТКА (эргономичная, тоньше) И ТОНКАЯ СПУСКОВАЯ СКОБА
+  const gripSh=new THREE.Shape();
+  gripSh.moveTo(-.050,-.012);          // верх утоплен в корпус
+  gripSh.lineTo(-.048,-.040);          // передняя грань
+  gripSh.lineTo(-.054,-.058);          // выемка под средний палец
+  gripSh.lineTo(-.052,-.078);
+  gripSh.lineTo(-.057,-.098);          // раструб внизу спереди
+  gripSh.lineTo(-.053,-.112);          // низ рукоятки
+  gripSh.lineTo(.004,-.112);
+  gripSh.lineTo(.009,-.098);           // упор под ладонь
+  gripSh.lineTo(.010,-.080);
+  gripSh.lineTo(.005,-.060);           // плавный изгиб задней грани
+  gripSh.lineTo(-.002,-.040);
+  gripSh.lineTo(-.002,-.012);
+  gripSh.closePath();
+  const gripGeo=new THREE.ExtrudeGeometry(gripSh,{
+   depth:.017, bevelEnabled:true, bevelSize:.0022, bevelThickness:.0022, bevelSegments:3
   });
-  pGeo.translate(0,0,-.011);pGeo.rotateY(-Math.PI/2);
-  g.add(new THREE.Mesh(pGeo,BODY));
-  // Резиновая накладка на основании рукоятки
-  g.add(vb(.025,.004,.066,0,-.1125,-.028,PAD));
+  gripGeo.translate(0,0,-.0085);gripGeo.rotateY(-Math.PI/2);
+  g.add(new THREE.Mesh(gripGeo,BODY));
+  g.add(vb(.0185,.004,.064,0,-.1125,-.0245,PAD)); // резиновая накладка на основании
+
+  // Тонкая скоба: полоса от переднего торца корпуса вниз к рукоятке (половинная толщина)
+  const gzS=-.143, gzE=-.046, gSl=-.85, gYo=-.023, gTh=.009;
+  const gOut=z=>gYo+gSl*(z-gzS);
+  const gSh=new THREE.Shape();
+  gSh.moveTo(gzS,gOut(gzS)+gTh);
+  gSh.lineTo(gzS,gOut(gzS));
+  gSh.lineTo(gzE,gOut(gzE));
+  gSh.lineTo(gzE,gOut(gzE)+gTh);
+  gSh.closePath();
+  const gGeo=new THREE.ExtrudeGeometry(gSh,{
+   depth:.009, bevelEnabled:true, bevelSize:.0012, bevelThickness:.0012, bevelSegments:2
+  });
+  gGeo.translate(0,0,-.0045);gGeo.rotateY(-Math.PI/2);
+  g.add(new THREE.Mesh(gGeo,BODY));
 
   // Предохранитель-кнопка над рукояткой и двухступенчатый спусковой крючок
   g.add(vcx(.0045,.034,0,-.034,-.028,BLK,12));
@@ -2708,7 +2721,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.024,.014,.014,0,-.048,mwZ+.034,BLK));
 
   const magAng=.19; // низ магазина смещён вперёд, к рукоятке (как у оригинального AUG)
-  const magL=s.ml, magD=.050, magW=.023;
+  const magL=s.ml, magD=.054, magW=.028;
   const magCy=-.043-Math.cos(magAng)*magL/2;
   const magCz=mwZ-Math.sin(magAng)*magL/2;
   g.add(tilt(vb(magW,magL,magD,0,magCy,magCz,MAG),magAng));
