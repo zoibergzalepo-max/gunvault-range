@@ -1256,6 +1256,54 @@ MAT.svt_steel=new THREE.MeshStandardMaterial({map:TX_SVT_STEEL,bumpMap:TX_SVT_ST
 MAT.svt_shroud=new THREE.MeshStandardMaterial({map:TX_SVT_STEEL,bumpMap:TX_SVT_STEEL,bumpScale:.0022,color:0x343840,roughness:.42,metalness:.74});
 MAT.svt_bolt=new THREE.MeshStandardMaterial({color:0xd0d6de,roughness:.20,metalness:.92});
 
+// --- Steyr AUG A1 / A3: процедурные материалы полимера, анодированного ресивера и полупрозрачного магазина ---
+function augTex(kind){
+ const c=document.createElement('canvas');c.width=c.height=256;
+ const x=c.getContext('2d');
+ if(kind==='poly_od'){
+  x.fillStyle='#4a583b';x.fillRect(0,0,256,256);
+  for(let i=0;i<5200;i++){
+   const v=62+(Math.random()*28|0);
+   x.fillStyle=`rgba(${v},${v+14},${v-12},0.34)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+ }else if(kind==='poly_blk'){
+  x.fillStyle='#24272c';x.fillRect(0,0,256,256);
+  for(let i=0;i<5200;i++){
+   const v=26+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.36)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+ }else if(kind==='rec'){
+  x.fillStyle='#2a2e35';x.fillRect(0,0,256,256);
+  for(let i=0;i<4800;i++){
+   const v=32+(Math.random()*24|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+6},0.40)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+  for(let i=0;i<60;i++){
+   const yy=Math.random()*256,v=54+(Math.random()*24|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+6},0.14)`;
+   x.fillRect(Math.random()*180,yy,35+Math.random()*65,1);
+  }
+ }
+ const t=new THREE.CanvasTexture(c);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.anisotropy=4;
+ return t;
+}
+const TX_AUG_OD=augTex('poly_od');TX_AUG_OD.repeat.set(22,22);
+const TX_AUG_BLK=augTex('poly_blk');TX_AUG_BLK.repeat.set(22,22);
+const TX_AUG_REC=augTex('rec');TX_AUG_REC.repeat.set(20,20);
+MAT.aug_od=new THREE.MeshStandardMaterial({map:TX_AUG_OD,bumpMap:TX_AUG_OD,bumpScale:.0026,color:0xffffff,roughness:.58,metalness:.06});
+MAT.aug_blk=new THREE.MeshStandardMaterial({map:TX_AUG_BLK,bumpMap:TX_AUG_BLK,bumpScale:.0026,color:0xffffff,roughness:.56,metalness:.07});
+MAT.aug_rec=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x4b515b,roughness:.36,metalness:.76});
+MAT.aug_rec_od=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x556444,roughness:.42,metalness:.62});
+MAT.aug_pad=new THREE.MeshStandardMaterial({color:0x16171a,roughness:.88,metalness:.03});
+MAT.aug_mag=new THREE.MeshStandardMaterial({color:0x8a7d62,roughness:.32,metalness:.08,transparent:true,opacity:.78});
+MAT.aug_brass=new THREE.MeshStandardMaterial({color:0xd8ab44,roughness:.24,metalness:.88});
+
+
 
 const GC=new Map();function gc(k,f){let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g}
 function vb(w,h,d,x,y,z,c){const m=new THREE.Mesh(gc('b'+w+'|'+h+'|'+d,()=>new THREE.BoxGeometry(w,h,d)),c||dk);m.position.set(x,y,z);return m}
@@ -1371,8 +1419,8 @@ const SPEC={
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.30,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.125,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
- 'Steyr AUG':            {z0:.21,L:.54,h:.076,w:.048,rc:'od',B:.20,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'s',sc:.18},
- 'Steyr AUG A3':         {z0:.21,L:.54,h:.076,w:.048,rc:'b', B:.23,st:0,ml:.13,mc:'b',mz:.045,gz:-.115,fg:1,sg:'d',mb:1},
+ 'Steyr AUG':            {z0:.22,L:.38,h:.076,w:.048,rc:'aug_od',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.076},
+ 'Steyr AUG A3':         {z0:.22,L:.38,h:.076,w:.048,rc:'aug_blk',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.078},
  'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
  'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
  'SPAS-12':              {L:.255,h:.066,w:.046,rc:'spas_park',B:.38,br:.0125,hl:.235,ht:'none',hm:'spas_poly',st:'none',mg:0,gr:0,sg:'none',u:'spas12',aimY:.056},
@@ -2574,6 +2622,241 @@ function extraParts(g,s,z0,zf,tz,yTop){
   // Точка прицеливания строго по прицельной марке коллиматора
   g.userData.aimY=optBaseY+.024;
 
+ }else if(u==='aug'){
+  // === Steyr AUG A1 / AUG A3 (австрийская булл-пап штурмовая винтовка) ===
+  const isA3=s.augVar==='a3';
+  const BODY=isA3?MAT.aug_blk:MAT.aug_od;
+  const REC=isA3?MAT.aug_rec:MAT.aug_rec_od;
+  const BLK=MAT.b, MET=MAT.m, SLV=MAT.s, PAD=MAT.aug_pad, MAG=MAT.aug_mag, BRS=MAT.aug_brass;
+  const W=s.w; // 0.048 м
+  const bY=.016; // ось канала ствола
+
+  const augBev=(pts,holes,wd,mat,bv=.0022,segs=4)=>{
+   const sh=new THREE.Shape();
+   pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+   (holes||[]).forEach(h=>{
+    const hp=new THREE.Path();
+    if(h.length===3&&typeof h[0]==='number')hp.absarc(h[0],h[1],h[2],0,Math.PI*2,true);
+    else h.forEach((p,i)=>i?hp.lineTo(p[0],p[1]):hp.moveTo(p[0],p[1]));
+    sh.holes.push(hp);
+   });
+   const d=Math.max(.001,wd-2*bv);
+   const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:segs,curveSegments:28});
+   geo.translate(0,0,-d/2);geo.rotateY(-Math.PI/2);
+   return new THREE.Mesh(geo,mat);
+  };
+
+  // 1. МОНОЛИТНЫЙ ПОЛИМЕРНЫЙ КОРПУС БУЛЛ-ПАП (от затыльника приклада z0 до переднего среза ложи)
+  // Верхний обтекаемый профиль корпуса ложи (y от -0.032 до +0.024)
+  g.add(roundLoft([
+   {z:z0+.004, w:.046, t:.022,  b:-.106, n:2.9}, // срез под затыльник приклада
+   {z:z0-.065, w:.047, t:.023,  b:-.088, n:2.8}, // зона окна выброса гильз и шахты магазина
+   {z:z0-.145, w:.048, t:.024,  b:-.064, n:2.7}, // переход к средней части корпуса
+   {z:z0-.235, w:.047, t:.023,  b:-.034, n:2.6}, // передняя часть ложи за рукояткой
+   {z:z0-.335, w:.044, t:.021,  b:-.026, n:2.5}, // сужение ложи к передней рукоятке
+   {z:zf-.025, w:.039, t:.018,  b:-.022, n:2.4}  // передний носок полимерного корпуса под стволом
+  ], BODY, 44));
+
+  // Резиновый ребристый затыльник приклада Steyr AUG (вплотную к срезу ложи z0+.004)
+  g.add(roundLoft([
+   {z:z0+.003, w:.047, t:.0225, b:-.1065, n:2.9},
+   {z:z0+.020, w:.046, t:.0215, b:-.1085, n:3.0}
+  ], PAD, 44));
+  for(let k=0;k<6;k++){
+   g.add(vb(.045,.0022,.0018,0,.008-k*.019,z0+.0205,BLK));
+  }
+  // Задний штифт крепления затыльника и антабка (cross-bolt / sling swivel)
+  g.add(vcx(.0075,.052,0,-.042,z0-.014,MET,16));
+  g.add(vcx(.0042,.056,0,-.042,z0-.014,BLK,12));
+
+  // Окно выброса гильз справа в прикладе, крышка левого окна и подвижный затвор
+  const ejZ=z0-.065;
+  g.add(vb(.0024,.019,.058,W/2+.0003,.004,ejZ,BLK));
+  if(g.userData.bolt){
+   g.userData.bolt.add(vb(.0030,.016,.054,W/2+.0005,.004,ejZ,SLV));
+  }
+  // Заглушка левого окна выброса и штифт разборки корпуса (takedown latch)
+  g.add(vb(.0022,.020,.058,-W/2-.0002,.004,ejZ,PAD));
+  g.add(vb(.012,.010,.018,-W/2-.0012,-.038,z0-.165,BLK));
+  g.add(vb(.012,.010,.018,W/2+.0012,-.038,z0-.165,BLK));
+
+  // 2. ЛИТАЯ СПУСКОВАЯ СКОБА НА ВСЮ РУКУ (CUTLASS GUARD) И ПИСТОЛЕТНАЯ РУКОЯТКА
+  // Фирменная сплошная защита руки Steyr AUG (идёт от нижней части ложи вниз и назад к рукоятке)
+  const guardOut=[
+   [z0-.260,-.016],
+   [z0-.276,-.026],
+   [z0-.296,-.096],
+   [z0-.290,-.108],
+   [z0-.232,-.108],
+   [z0-.218,-.094],
+   [z0-.218,-.020]
+  ];
+  const guardIn=[
+   [z0-.256,-.026],
+   [z0-.274,-.094],
+   [z0-.234,-.094],
+   [z0-.232,-.026]
+  ];
+  g.add(augBev(guardOut,[guardIn],.030,BODY,.0032,4));
+
+  // Сама пистолетная рукоятка (наклонена назад, с рифлением)
+  const gripPts=[
+   [z0-.212,-.022],
+   [z0-.244,-.022],
+   [z0-.228,-.108],
+   [z0-.194,-.112]
+  ];
+  g.add(augBev(gripPts,[],.033,BODY,.0036,4));
+  // Рифление на боковинах пистолетной рукоятки
+  [-1,1].forEach(sd=>{
+   for(let k=0;k<7;k++){
+    const ry=-.036-k*.0095;
+    const rz=z0-.220+.22*(-.022-ry);
+    g.add(tilt(vb(.0016,.0045,.020,sd*.0168,ry,rz,PAD),.22));
+   }
+  });
+  // Двухступенчатый спусковой крючок Steyr AUG и поперечный предохранитель
+  g.add(vb(.0075,.018,.010,0,-.038,z0-.244,BLK));
+  g.add(vb(.011,.009,.011,0,-.024,z0-.205,BLK));
+  g.add(vb(.0025,.005,.005,-W/2+.004,-.024,z0-.205,MAT.rd));
+
+  // 3. ПОЛУПРОЗРАЧНЫЙ ВАФЕЛЬНЫЙ МАГАЗИН НА 30 ПАТРОНОВ (В ЗАДНЕЙ ЧАСТИ ПРИКЛАДА)
+  const mwZ=z0-.108;
+  // Защёлка магазина позади шахты
+  g.add(vb(.016,.014,.014,0,-.078,z0-.068,BLK));
+  const ang=[.04,.11,.19,.27], sg=s.ml/4;
+  let py=-.066, pz=mwZ, la=0;
+  ang.forEach((a,idx)=>{
+   const cy=py-Math.cos(a)*sg/2, cz=pz-Math.sin(a)*sg/2;
+   // Полупрозрачный корпус магазина
+   g.add(tilt(vb(.025,sg+.003,.058,0,cy,cz,MAG),a));
+   // Латунные патроны, просвечивающие сквозь полупрозрачный магазин
+   g.add(tilt(vb(.016,sg*.82,.042,0,cy,cz,BRS),a));
+   // Вафельные рёбра жёсткости на боковинах магазина
+   [-1,1].forEach(sd=>{
+    [-.016,0,.016].forEach(dz=>g.add(tilt(vb(.0018,sg*.92,.0035,sd*.0132,cy,cz+dz*Math.cos(a),MAG),a)));
+    g.add(tilt(vb(.0018,.0035,.058,sd*.0132,cy,cz,MAG),a));
+   });
+   py-=Math.cos(a)*sg; pz-=Math.sin(a)*sg; la=a;
+  });
+  // Крышка дна магазина
+  g.add(tilt(vb(.028,.008,.062,0,py-Math.cos(la)*.002,pz-Math.sin(la)*.002,PAD),la));
+
+  // 4. МЕТАЛЛИЧЕСКАЯ СТВОЛЬНАЯ КОРОБКА (РЕСИВЕР) И СКЛАДНАЯ РУКОЯТКА ВЗВЕДЕНИЯ СЛЕВА
+  const recRear=z0-.155, recFront=zf-.015, recL=recRear-recFront;
+  g.add(roundLoft([
+   {z:recRear,  w:.036, t:.036, b:.004, n:2.5},
+   {z:recFront, w:.035, t:.036, b:.004, n:2.5}
+  ], REC, 36));
+  // Усиленная муфта узла быстрой смены ствола спереди ресивера и кнопка фиксатора
+  g.add(vc(.0165,.034,0,bY,recFront-.012,REC,22));
+  g.add(vcx(.0065,.006,-0.019,.010,recFront-.012,MET,14));
+
+  // Фирменная складная рукоятка взведения слева на ресивере (вверх-вперёд под 45°)
+  const chG=new THREE.Group();
+  chG.position.set(-.018,.022,recFront+.025);
+  g.add(chG);
+  chG.add(vb(.006,.008,.036,-.002,0,.012,MET));
+  const chArm=vb(.006,.032,.011,-.006,.013,-.004,BLK);
+  chArm.rotation.x=-.35;chArm.rotation.z=.22;
+  chG.add(chArm);
+
+  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: ИНТЕГРИРОВАННЫЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
+  if(!isA3){
+   // Steyr AUG A1: культовый литой корпус интегрального оптического прицела Swarovski 1.5×
+   const scY=.076;
+   const scZ0=recRear-.012, scZF=recFront+.008;
+   // Передняя и задняя литые стойки кронштейна прицела (единое литьё с ресивером)
+   g.add(tilt(vb(.016,.042,.026,0,.052,scZ0-.016,REC),-.24));
+   g.add(tilt(vb(.016,.042,.026,0,.052,scZF+.016,REC),.26));
+   // Перемычка-мостик под трубой прицела
+   g.add(vb(.013,.010,scZ0-scZF-.024,0,.042,(scZ0+scZF)/2,REC));
+   // Основная труба прицела Swarovski (удлинённый корпус с раструбами)
+   const tubeL=scZ0-scZF+.042, tubeMid=(scZ0+scZF)/2-.004;
+   g.add(vc(.0155,tubeL,0,scY,tubeMid,REC,26));
+   // Расширение объектива спереди и окуляра сзади с резиновым наглазником
+   g.add(vcone(.0190,.0155,.026,0,scY,scZF-.026,REC));
+   g.add(vc(.0190,.018,0,scY,scZF-.046,REC,26));
+   g.add(vcone(.0155,.0180,.022,0,scY,scZ0+.016,REC));
+   g.add(vc(.0185,.016,0,scY,scZ0+.032,PAD,26)); // резиновый наглазник окуляра
+   // Линзы прицела (без Z-fighting)
+   const lF=new THREE.Mesh(new THREE.CircleGeometry(.0165,24),MAT.gl);
+   lF.rotation.y=Math.PI;lF.position.set(0,scY,scZF-.0553);g.add(lF);
+   const lR=new THREE.Mesh(new THREE.CircleGeometry(.0155,24),MAT.gl);
+   lR.position.set(0,scY,scZ0+.0403);g.add(lR);
+   // Барабанчики поправок с защитными колпачками
+   g.add(vc(.0065,.012,0,scY+.018,tubeMid-.006,MET,14));
+   g.add(vcx(.0065,.012,.018,scY,tubeMid-.006,MET,14));
+   // Аварийные открытые прицельные приспособления сверху трубы прицела Swarovski (характерная фишка AUG A1!)
+   g.add(vb(.005,.006,.012,0,scY+.017,scZF-.042,BLK));
+   g.add(vb(.009,.005,.008,0,scY+.017,scZ0+.018,BLK));
+   g.userData.aimY=scY;
+  }else{
+   // Steyr AUG A3: длинная верхняя планка Пикатинни MIL-STD-1913 + боковая планка + коллиматорный прицел
+   const railY=.0385;
+   const rZ0=recRear+.006, rLen=recL+.028;
+   g.add(vb(.021,.007,rLen,0,railY,rZ0-rLen/2,BLK));
+   const nSlots=15;
+   for(let i=0;i<nSlots;i++){
+    const sz=rZ0-.007-i*((rLen-.014)/(nSlots-1));
+    g.add(vb(.023,.004,.0065,0,railY+.004,sz,MET));
+   }
+   // Боковая планка Пикатинни под 45° справа на ресивере (фирменная черта AUG A3)
+   const sr=vb(.006,.014,rLen*.52,.0195,.026,recFront+rLen*.28,BLK);
+   sr.rotation.z=-.65;g.add(sr);
+   // Коллиматорный прицел на верхней планке Пикатинни
+   const optZ=rZ0-rLen*.44;
+   const optBaseY=railY+.006;
+   g.add(vb(.031,.009,.058,0,optBaseY+.004,optZ,BLK));
+   g.add(vcx(.0060,.006,-.017,optBaseY+.004,optZ+.012,MET,14));
+   g.add(vcx(.0060,.006,-.017,optBaseY+.004,optZ-.012,MET,14));
+   [-1,1].forEach(sd=>g.add(vb(.0028,.031,.054,sd*.0155,optBaseY+.022,optZ,BLK)));
+   g.add(vb(.0338,.0032,.054,0,optBaseY+.038,optZ,BLK));
+   g.add(vb(.028,.027,.0012,0,optBaseY+.022,optZ-.010,MAT.holoGl));
+   const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),MAT.rd);
+   dot.position.set(0,optBaseY+.024,optZ-.0092);g.add(dot);
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.0052,.0060,24),MAT.rd);
+   ring.position.set(0,optBaseY+.024,optZ-.0092);g.add(ring);
+   g.userData.aimY=optBaseY+.024;
+  }
+
+  // 6. СТВОЛ 508 ММ, ГАЗОВЫЙ РЕГУЛЯТОР, СКЛАДНАЯ ПЕРЕДНЯЯ РУКОЯТКА И ЩЕЛЕВОЙ ПЛАМЕГАСИТЕЛЬ
+  const bStart=recFront-.010;
+  const bLen=bStart-tz;
+  g.add(vc(s.br,bLen,0,bY,bStart-bLen/2,MET,20));
+  // Фирменный газовый блок Steyr AUG справа-снизу под стволом с поворотным газовым регулятором
+  const gbZ=zf-.068;
+  g.add(vc(.0125,.034,0,bY,gbZ,BLK,18));
+  const gasCyl=vc(.0095,.052,.011,.003,gbZ-.004,MET,14);
+  g.add(gasCyl);
+  g.add(vc(.0105,.012,.011,.003,gbZ-.032,SLV,14)); // выступающая головка газового регулятора
+
+  // Фирменная складная передняя рукоятка Steyr AUG (вплотную на шарнире под газовым блоком)
+  g.add(vb(.018,.014,.026,0,-.002,gbZ,BLK));
+  g.add(vcx(.0055,.024,0,-.004,gbZ,MET,12));
+  const fgG=new THREE.Group();
+  fgG.position.set(0,-.008,gbZ);
+  fgG.rotation.x=-.14; // характерный лёгкий наклон вперёд
+  g.add(fgG);
+  fgG.add(roundLoft([
+   {z:.013, w:.027, t:.000, b:-.076, n:2.3},
+   {z:-.013,w:.027, t:.000, b:-.076, n:2.3}
+  ], BODY, 28));
+  for(let k=0;k<5;k++){
+   fgG.add(vb(.028,.0022,.025,0,-.016-k*.012,0,PAD));
+  }
+  fgG.add(vb(.029,.007,.028,0,-.078,0,BLK));
+
+  // Фирменный пламегаситель Steyr AUG с контргайкой и 3 продольными щелями
+  const fhL=.054, fhZ=tz+fhL/2;
+  g.add(vc(.0122,.010,0,bY,tz+fhL+.005,MET,18)); // контргайка
+  g.add(vc(.0112,fhL,0,bY,fhZ,BLK,18));
+  for(let a=0;a<3;a++){
+   const ang=a*(Math.PI*2/3)+Math.PI/6;
+   g.add(vb(.0024,.0024,.028,Math.cos(ang)*.0108,bY+Math.sin(ang)*.0108,fhZ-.005,SLV));
+  }
+  g.add(vc(.0045,.004,0,bY,tz-.0005,BLK,14));
+
  }else if(u==='spas12'){
   // === Franchi SPAS-12: обтекаемая геометрия, исправленная скоба, окно заряжания и удлинённый приклад ===
   const PK=MAT.spas_park, PL=MAT.spas_poly, RB=MAT.spas_rib, ST=MAT.spas_steel, DK=MAT.b, SLV=MAT.s, RD=MAT.rd;
@@ -3454,7 +3737,7 @@ function model(w){
    g.add(vb(s.w*.56,.005,.072,0,-s.h*.395,z0-s.L*.52,MAT.s));
   }else if(s.u==='m4'){
    /* верхний ресивер M4 строится в extraParts */
-  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'){
+  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'||s.u==='aug'){
    /* ресивер строится в extraParts */
   }else{
    g.add(vb(s.w,s.h*.54,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
@@ -3479,12 +3762,12 @@ function model(w){
     g.add(vb(s.w,s.h*.24,s.L,0,yTop,z0-s.L/2,M(s.rc)));
    }
   }
-  if(!s.rem&&s.u!=='m4'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'){
+  if(!s.rem&&s.u!=='m4'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'){
    const lowL=s.ak?s.L:s.L*.86, lowZ=s.ak?(z0-s.L/2):(z0-s.L*.46);
    g.add(vb(s.w*.92,s.h*.42,lowL,0,-s.h*.24,lowZ,M(s.rc)));
   }
-  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt')g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
-  if(kindB==='auto'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'){BG.add(vb(.0022,.012,.020,s.w*.51+.0034,s.h*.18,z0-s.L*.48-.016,MAT.s));BG.add(vb(.0022,.003,.020,s.w*.51+.0034,s.h*.18+.0075,z0-s.L*.48-.016,MAT.b))}
+  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug')g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
+  if(kindB==='auto'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'){BG.add(vb(.0022,.012,.020,s.w*.51+.0034,s.h*.18,z0-s.L*.48-.016,MAT.s));BG.add(vb(.0022,.003,.020,s.w*.51+.0034,s.h*.18+.0075,z0-s.L*.48-.016,MAT.b))}
   if(s.ak){
    // Защёлка магазина вплотную между спусковой скобой и магазином
    const latchZ=s.mz+(s.mw||.068)*.5-.005;
@@ -3504,7 +3787,7 @@ function model(w){
    g.add(vb(.0028,.017,.013,.0082,.052,fsZ,MAT.b));
    g.add(vb(.0022,.013,.0025,0,.053,fsZ,MAT.b));
   }
-  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt')g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,MAT.m,14));
+  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug')g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,MAT.m,14));
   if(s.ak){
    g.add(vc(s.br*1.22,s.hl+.02,0,barrelY,zf-(s.hl+.02)/2,MAT.b,14));
    g.add(vc(s.br*1.15,.016,0,barrelY,tz+.046,MAT.b,14));
@@ -3765,7 +4048,7 @@ function model(w){
    g.add(tilt(vb(.005,.008,.006,0,-.043,z0-.0575,MAT.m),.45));
   }else if(s.u==='awm'||s.st==='svd'){
    rifleGuard(g,z0+(s.u==='awm'?.034:.014),-.022,-.052);
-  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'){
+  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'||s.u==='aug'){
    /* спусковая скоба строится в extraParts */
   }else{
    const uziDrop=(s.u==='uzi'||s.u==='microuzi')?.013:0;
