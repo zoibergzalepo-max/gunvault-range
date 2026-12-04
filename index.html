@@ -716,7 +716,7 @@ function setTargetMode(m){
  CHEST.visible=!d;RAYL=null;placeChest();
  E('tm_d').classList.toggle('on',d);E('tm_c').classList.toggle('on',!d);
  E('tt').style.display=E('parts').style.display=d?'':'none';
- if(R_.on)startRound();else respawn();
+ if(R_.on&&R_.t0&&!R_.end)startRound();else respawn();
 }
 function refresh(tg){for(const k in tg.PM){const p=tg.T[k];tg.PM[k].forEach(m=>{const u=m.userData;if(u.only){m.visible=p.armor>0;return}
  m.material.color.set(p.hp<=0?0x3a1f1f:(p.armor>0&&u.a?u.a:u.c));const t=1-p.hp/p.max;m.material.emissive.setRGB(t*.6,0,0)})}}
@@ -988,7 +988,7 @@ const lvlOf=(xp,k)=>Math.min(50,Math.floor(Math.sqrt(Math.max(0,xp)/k)));
 const wLvl=w=>lvlOf(SKL.w[w.n]||0,8),gLvl=()=>lvlOf(SKL.g,16);
 function skillOf(w){const sw=1-Math.exp(-wLvl(w)/16),sg=1-Math.exp(-gLvl()/22);return Math.min(.96,sw*.8+sg*.2)}
 function saveSkill(){skDirty=0;try{localStorage.setItem(SK_KEY,JSON.stringify(SKL))}catch(e){}}
-addEventListener('pagehide',saveSkill);
+addEventListener('pagehide',saveSkill);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSkill()});
 let ntT=0;function notify(t){log('⬆ '+t);const h=E('hint');h.textContent=t;clearTimeout(ntT);ntT=setTimeout(()=>{h.textContent=''},2600)}
 function gainXP(w,q){
  if(w.rpg)return;const s=skillOf(w);let x=(.8+q)*(scoped?1:.35);if(w.auto)x*=.45;x*=1-.5*s;
@@ -1057,7 +1057,7 @@ function buildW(i){const[n,co,cls,rar,dmg,rpm,mag]=CAT[i],t=TPL[cls];
  }
  if(cls==='shotgun'){w.dmg=Math.round(dmg/t.pel);w.res=mag*4}else if(cls!=='launcher')w.dmg=dmg;
  refill(w);return w}
-const IDS=(new URLSearchParams(location.search).get('w')||'').split(',').map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<CAT.length);
+const IDS=(new URLSearchParams(location.search).get('w')||'').split(',').filter(x=>x.trim()!=='').map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<CAT.length);
 const WS=[...new Set(IDS)].map(buildW),EMPTY=!WS.length;if(EMPTY)WS.push(buildW(0));
 let cycT0=-1e9,cycDur=100,slideHold=0;
 const CYC_MS=w=>ACT_BOLT.has(w.n)?950:ACT_PUMP.has(w.n)?700:Math.max(70,Math.min(130,(w.delay||100)*.85));
@@ -3705,7 +3705,7 @@ let RAYL=null;const rayList=()=>RAYL||(RAYL=[...(targetMode==='dummy'?TGS.flatMa
 function addMark(m){marks.push(m);if(marks.length>200){const x=marks.shift();x.parent&&x.parent.remove(x)}}
 const RC=new THREE.Raycaster();let shotCrit,critPart,agg,aggPt,armorGone,shotTg;
 function popup(txt,pt,col,big){const v=pt.clone().project(cam);if(v.z>1)return;const fl0=E('fl');while(fl0.children.length>18)fl0.removeChild(fl0.firstChild);const d=document.createElement('div');d.className='f'+(big?' big':'');d.textContent=txt;d.style.color=col;d.style.left=(v.x*.5+.5)*100+'%';d.style.top=(-v.y*.5+.5)*100+'%';d.onanimationend=()=>d.remove();E('fl').appendChild(d)}
-function castRay(d){RC.set(cam.position,d);RC.far=Infinity;for(const x of RC.intersectObjects(rayList(),false)){if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;return x}return null}
+function castRay(d){RC.set(cam.position,d);RC.far=Infinity;for(const x of RC.intersectObjects(rayList(),false)){if(!x.object.visible)continue;if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;return x}return null}
 const PD=new THREE.Vector3(),PR=new THREE.Vector3(),PU=new THREE.Vector3(),PD0=new THREE.Vector3(),NRM=new THREE.Vector3(),NRM_Y=new THREE.Vector3(0,1,0);
 function pellet(sp,isFirst){
  const d=PD;cam.getWorldDirection(d);const r=PR.crossVectors(d,cam.up).normalize(),u=PU.crossVectors(r,d).normalize();
@@ -3840,7 +3840,7 @@ function updFlag(t){const sp=WIND.on?WIND.s*gustK(t):0,k=Math.min(1,sp/9);FLAG.r
  RIB.rotation.z=-(1-k)*1.35+Math.sin(t*(3+sp))*.07*k;RIB.rotation.y=Math.sin(t*(2+sp*.6))*.18*k}
 const RH=E('rh');
 E('sb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(inspect)toggleInspect(false);if(!rel){scoped=!scoped;if(scoped)adsBloom=0}});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Shift'){holdBreath(true);return}if(e.key>='1'&&e.key<='9'&&+e.key<=WS.length)setW(+e.key-1);else if(/^[rк]$/i.test(e.key))startReload();else if(/^[fа]$/i.test(e.key))toggleInspect();else if(e.code==='Space'){e.preventDefault();respawn()}});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Shift'){holdBreath(true);return}if(e.key>='1'&&e.key<='9'&&+e.key<=WS.length)setW(+e.key-1);else if(/^[rк]$/i.test(e.key))startReload();else if(/^[fа]$/i.test(e.key))toggleInspect();else if(e.code==='Space'){e.preventDefault();if(!R_.on)respawn()}});
 
 addEventListener('keyup',e=>{if(e.key==='Shift')holdBreath(false)});
 function rs(){const w=V.clientWidth,h=V.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();lastFov=cam.fov}
@@ -3941,7 +3941,7 @@ let last=performance.now();setW(0);respawn();
  animAct(cur._m,now,dt);updFlag(now/1000);
  TGS.forEach(t=>{if(!t.alive){t.deadT+=dt;t.rag.step();t.rag.apply();if(t.deadT>5000){initTargetStats(t);t.alive=true;t.rag.reset();refresh(t)}}
   else if(t.sway>0){t.sway=Math.max(0,t.sway-dt/1000*.15);t.G.rotation.x=-t.sway}});
- for(let i=rockets.length-1;i>=0;i--){const r=rockets[i],st=.05*dt;RC.set(r.m.position,r.d);RC.far=st+.2;const h=RC.intersectObjects(rayList(),false)[0];
+ for(let i=rockets.length-1;i>=0;i--){const r=rockets[i],st=.05*dt;RC.set(r.m.position,r.d);RC.far=st+.2;const h=RC.intersectObjects(rayList(),false).find(x=>x.object.visible);
   if(h){explode(h.point,h);S.remove(r.m);rockets.splice(i,1)}else{r.m.position.addScaledVector(r.d,st);r.life-=dt;if(r.life<=0){explode(r.m.position);S.remove(r.m);rockets.splice(i,1)}}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;const dur=f.dur||500,p=f.t/dur;f.m.scale.setScalar((f.s0||.3)+p*(f.g||4.5));f.m.material.opacity=(1-p)*(f.o||.9);if(f.up)f.m.position.y+=f.up*dt/1000;if(p>=1){S.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  for(let i=deb.length-1;i>=0;i--){const d=deb[i];d.t+=dt;d.v.y-=9.8*dt/1000;d.m.position.addScaledVector(d.v,dt/1000);d.m.rotation.x+=d.w.x*dt/1000;d.m.rotation.y+=d.w.y*dt/1000;if(d.m.position.y<.03){d.m.position.y=.03;d.v.y*=-.3;d.v.x*=.6;d.v.z*=.6}if(d.t>1800){S.remove(d.m);deb.splice(i,1)}}
