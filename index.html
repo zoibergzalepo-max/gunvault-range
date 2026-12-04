@@ -1261,29 +1261,29 @@ function augTex(kind){
  const c=document.createElement('canvas');c.width=c.height=256;
  const x=c.getContext('2d');
  if(kind==='poly_od'){
-  x.fillStyle='#4a583b';x.fillRect(0,0,256,256);
-  for(let i=0;i<5200;i++){
-   const v=62+(Math.random()*28|0);
-   x.fillStyle=`rgba(${v},${v+14},${v-12},0.34)`;
+  x.fillStyle='#2b3621';x.fillRect(0,0,256,256);
+  for(let i=0;i<5600;i++){
+   const v=34+(Math.random()*20|0);
+   x.fillStyle=`rgba(${v},${v+11},${Math.max(12,v-10)},0.38)`;
    x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
   }
  }else if(kind==='poly_blk'){
-  x.fillStyle='#24272c';x.fillRect(0,0,256,256);
-  for(let i=0;i<5200;i++){
-   const v=26+(Math.random()*22|0);
-   x.fillStyle=`rgba(${v},${v+2},${v+5},0.36)`;
+  x.fillStyle='#131518';x.fillRect(0,0,256,256);
+  for(let i=0;i<5600;i++){
+   const v=14+(Math.random()*14|0);
+   x.fillStyle=`rgba(${v},${v+1},${v+3},0.42)`;
    x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
   }
  }else if(kind==='rec'){
-  x.fillStyle='#2a2e35';x.fillRect(0,0,256,256);
+  x.fillStyle='#24282f';x.fillRect(0,0,256,256);
   for(let i=0;i<4800;i++){
-   const v=32+(Math.random()*24|0);
-   x.fillStyle=`rgba(${v},${v+2},${v+6},0.40)`;
+   const v=28+(Math.random()*20|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.42)`;
    x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
   }
   for(let i=0;i<60;i++){
-   const yy=Math.random()*256,v=54+(Math.random()*24|0);
-   x.fillStyle=`rgba(${v},${v+2},${v+6},0.14)`;
+   const yy=Math.random()*256,v=48+(Math.random()*20|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.14)`;
    x.fillRect(Math.random()*180,yy,35+Math.random()*65,1);
   }
  }
@@ -1295,10 +1295,10 @@ function augTex(kind){
 const TX_AUG_OD=augTex('poly_od');TX_AUG_OD.repeat.set(22,22);
 const TX_AUG_BLK=augTex('poly_blk');TX_AUG_BLK.repeat.set(22,22);
 const TX_AUG_REC=augTex('rec');TX_AUG_REC.repeat.set(20,20);
-MAT.aug_od=new THREE.MeshStandardMaterial({map:TX_AUG_OD,bumpMap:TX_AUG_OD,bumpScale:.0026,color:0xffffff,roughness:.58,metalness:.06});
-MAT.aug_blk=new THREE.MeshStandardMaterial({map:TX_AUG_BLK,bumpMap:TX_AUG_BLK,bumpScale:.0026,color:0xffffff,roughness:.56,metalness:.07});
-MAT.aug_rec=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x4b515b,roughness:.36,metalness:.76});
-MAT.aug_rec_od=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x556444,roughness:.42,metalness:.62});
+MAT.aug_od=new THREE.MeshStandardMaterial({map:TX_AUG_OD,bumpMap:TX_AUG_OD,bumpScale:.0028,color:0xd8dfd0,roughness:.62,metalness:.05});
+MAT.aug_blk=new THREE.MeshStandardMaterial({map:TX_AUG_BLK,bumpMap:TX_AUG_BLK,bumpScale:.0028,color:0xc8ccd2,roughness:.60,metalness:.06});
+MAT.aug_rec=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x3c414a,roughness:.36,metalness:.76});
+MAT.aug_rec_od=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x435036,roughness:.44,metalness:.58});
 MAT.aug_pad=new THREE.MeshStandardMaterial({color:0x16171a,roughness:.88,metalness:.03});
 MAT.aug_mag=new THREE.MeshStandardMaterial({color:0x8a7d62,roughness:.32,metalness:.08,transparent:true,opacity:.78});
 MAT.aug_brass=new THREE.MeshStandardMaterial({color:0xd8ab44,roughness:.24,metalness:.88});
@@ -2631,21 +2631,6 @@ function extraParts(g,s,z0,zf,tz,yTop){
   const W=s.w; // 0.048 м
   const bY=.016; // ось канала ствола
 
-  const augBev=(pts,holes,wd,mat,bv=.0022,segs=4)=>{
-   const sh=new THREE.Shape();
-   pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-   (holes||[]).forEach(h=>{
-    const hp=new THREE.Path();
-    if(h.length===3&&typeof h[0]==='number')hp.absarc(h[0],h[1],h[2],0,Math.PI*2,true);
-    else h.forEach((p,i)=>i?hp.lineTo(p[0],p[1]):hp.moveTo(p[0],p[1]));
-    sh.holes.push(hp);
-   });
-   const d=Math.max(.001,wd-2*bv);
-   const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:segs,curveSegments:28});
-   geo.translate(0,0,-d/2);geo.rotateY(-Math.PI/2);
-   return new THREE.Mesh(geo,mat);
-  };
-
   // 1. МОНОЛИТНЫЙ ПОЛИМЕРНЫЙ КОРПУС БУЛЛ-ПАП (от затыльника приклада z0 до переднего среза ложи)
   g.add(roundLoft([
    {z:z0+.004, w:.046, t:.022,  b:-.106, n:2.9}, // срез под затыльник приклада
@@ -2668,58 +2653,91 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vcx(.0075,.048,0,-.042,z0-.014,MET,16));
   g.add(vcx(.0042,.050,0,-.042,z0-.014,BLK,12));
 
-  // Окно выброса гильз справа в прикладе, крышка левого окна и подвижный затвор (утоплены в корпус без висящих в воздухе плоскостей)
+  // Окна выброса гильз в корпусе приклада (строго по контуру стенок roundLoft, без зазоров)
+  // На z = z0 - 0.065 ширина корпуса w = 0.047 -> полуширина = 0.0235 м
   const ejZ=z0-.065;
-  g.add(vb(.0020,.018,.056,.0228,.004,ejZ,BLK));
+  const portFrame=new THREE.Mesh(
+   new THREE.BoxGeometry(.0040,.020,.058),
+   new THREE.MeshStandardMaterial({color:0x111215,roughness:.75,metalness:.2})
+  );
+  portFrame.position.set(.0218,.0035,ejZ);
+  g.add(portFrame);
+  // Углублённая полость окна выброса справа
+  g.add(vb(.0024,.016,.053,.0228,.0035,ejZ,BLK));
   if(g.userData.bolt){
-   g.userData.bolt.add(vb(.0022,.015,.052,.0225,.004,ejZ,SLV));
+   // Подвижная затворная рама внутри правого окна выброса
+   g.userData.bolt.add(vb(.0022,.0145,.050,.0225,.0035,ejZ,SLV));
   }
-  g.add(vb(.0020,.018,.056,-.0228,.004,ejZ,PAD));
+  // Заглушка левого окна выброса гильз (симметрично в корпусе приклада на x = -0.0218)
+  const leftCover=vb(.0042,.020,.058,-.0218,.0035,ejZ,PAD);
+  g.add(leftCover);
+  // Кромка-бортик вокруг заглушки левого окна
+  g.add(vb(.0020,.0215,.060,-.0224,.0035,ejZ,BLK));
+
+  // Координаты точки выброса гильз для spawnShell (центр правого окна выброса)
+  g.userData.ejectPos=new THREE.Vector3(.026,.004,ejZ);
+  g.userData.ejectDir=new THREE.Vector3(1.0,.38,-.06).normalize();
+
   // Фиксатор разборки корпуса (takedown latch) утоплен заподлицо в корпус
   g.add(vb(.004,.010,.018,-.0222,-.038,z0-.165,BLK));
   g.add(vb(.004,.010,.018,.0222,-.038,z0-.165,BLK));
 
-  // 2. ПЛАВНАЯ ЗАКРЫТАЯ СПУСКОВАЯ СКОБА (CUTLASS GUARD) ВДОЛЬ СТВОЛЬНОЙ КОРОБКИ И ПИСТОЛЕТНАЯ РУКОЯТКА
-  // Передняя стойка идёт вперёд вдоль низа ствольной коробки до z0-.365, а вырез под руку плавный и скруглённый
+  // 2. ПЛАВНАЯ ЭРГОНОМИЧНАЯ СПУСКОВАЯ СКОБА (CUTLASS GUARD) И ПИСТОЛЕТНАЯ РУКОЯТКА ПО ОРИГИНАЛУ
+  // Внутренняя поверхность скобы и рукоятки имеет плавные скруглённые переходы без острых углов
   const gSh=new THREE.Shape();
-  gSh.moveTo(z0-.365,-.018);
-  gSh.bezierCurveTo(z0-.352,-.042, z0-.332,-.078, z0-.304,-.098);
-  gSh.bezierCurveTo(z0-.288,-.108, z0-.270,-.110, z0-.246,-.109);
-  gSh.lineTo(z0-.218,-.107);
-  gSh.lineTo(z0-.218,-.020);
-  gSh.lineTo(z0-.365,-.018);
+  gSh.moveTo(z0-.372,-.017);
+  gSh.bezierCurveTo(z0-.364,-.038, z0-.346,-.074, z0-.318,-.096);
+  gSh.bezierCurveTo(z0-.298,-.110, z0-.274,-.113, z0-.244,-.111);
+  gSh.bezierCurveTo(z0-.226,-.110, z0-.208,-.112, z0-.194,-.108);
+  gSh.bezierCurveTo(z0-.202,-.078, z0-.208,-.048, z0-.212,-.020);
+  gSh.lineTo(z0-.372,-.017);
   gSh.closePath();
 
   const gHole=new THREE.Path();
-  gHole.moveTo(z0-.334,-.025);
-  gHole.bezierCurveTo(z0-.318,-.050, z0-.302,-.078, z0-.280,-.091);
-  gHole.bezierCurveTo(z0-.266,-.098, z0-.250,-.097, z0-.236,-.092);
-  gHole.bezierCurveTo(z0-.227,-.087, z0-.225,-.062, z0-.227,-.025);
+  gHole.moveTo(z0-.338,-.025);
+  gHole.bezierCurveTo(z0-.326,-.048, z0-.308,-.078, z0-.285,-.090);
+  gHole.bezierCurveTo(z0-.268,-.098, z0-.252,-.098, z0-.240,-.090);
+  gHole.bezierCurveTo(z0-.229,-.082, z0-.227,-.056, z0-.231,-.025);
+  gHole.bezierCurveTo(z0-.265,-.023, z0-.305,-.023, z0-.338,-.025);
   gHole.closePath();
   gSh.holes.push(gHole);
 
-  const gGeo=new THREE.ExtrudeGeometry(gSh,{depth:.024,bevelEnabled:true,bevelSize:.0032,bevelThickness:.0032,bevelSegments:4,curveSegments:32});
-  gGeo.translate(0,0,-.012);gGeo.rotateY(-Math.PI/2);
+  const gGeo=new THREE.ExtrudeGeometry(gSh,{
+   depth:.022,
+   bevelEnabled:true,
+   bevelSize:.0045,
+   bevelThickness:.0045,
+   bevelSegments:6,
+   curveSegments:40
+  });
+  gGeo.translate(0,0,-.011);gGeo.rotateY(-Math.PI/2);
   g.add(new THREE.Mesh(gGeo,BODY));
 
-  // Сама пистолетная рукоятка (плавно переходит из скобы и корпуса)
+  // Мягко скруглённая пистолетная рукоятка с анатомическим изгибом тыльной части
   const pSh=new THREE.Shape();
-  pSh.moveTo(z0-.212,-.021);
-  pSh.lineTo(z0-.242,-.021);
-  pSh.bezierCurveTo(z0-.239,-.052, z0-.234,-.082, z0-.227,-.108);
-  pSh.bezierCurveTo(z0-.216,-.112, z0-.202,-.112, z0-.193,-.108);
-  pSh.bezierCurveTo(z0-.201,-.080, z0-.208,-.050, z0-.212,-.021);
+  pSh.moveTo(z0-.210,-.020);
+  pSh.lineTo(z0-.244,-.020);
+  pSh.bezierCurveTo(z0-.242,-.052, z0-.236,-.082, z0-.229,-.108);
+  pSh.bezierCurveTo(z0-.218,-.114, z0-.202,-.114, z0-.192,-.108);
+  pSh.bezierCurveTo(z0-.199,-.082, z0-.205,-.052, z0-.210,-.020);
   pSh.closePath();
-  const pGeo=new THREE.ExtrudeGeometry(pSh,{depth:.026,bevelEnabled:true,bevelSize:.0036,bevelThickness:.0036,bevelSegments:4,curveSegments:28});
-  pGeo.translate(0,0,-.013);pGeo.rotateY(-Math.PI/2);
+  const pGeo=new THREE.ExtrudeGeometry(pSh,{
+   depth:.024,
+   bevelEnabled:true,
+   bevelSize:.0048,
+   bevelThickness:.0048,
+   bevelSegments:6,
+   curveSegments:36
+  });
+  pGeo.translate(0,0,-.012);pGeo.rotateY(-Math.PI/2);
   g.add(new THREE.Mesh(pGeo,BODY));
 
-  // Рифление на боковинах пистолетной рукоятки
+  // Деликатное рифление на боковинах пистолетной рукоятки
   [-1,1].forEach(sd=>{
    for(let k=0;k<7;k++){
     const ry=-.036-k*.0095;
-    const rz=z0-.220+.20*(-.022-ry);
-    g.add(tilt(vb(.0016,.0045,.020,sd*.0166,ry,rz,PAD),.20));
+    const rz=z0-.219+.20*(-.022-ry);
+    g.add(tilt(vb(.0014,.0040,.019,sd*.0168,ry,rz,PAD),.20));
    }
   });
   // Двухступенчатый спусковой крючок Steyr AUG и поперечный предохранитель
@@ -2763,9 +2781,9 @@ function extraParts(g,s,z0,zf,tz,yTop){
   chArm.rotation.x=-.35;chArm.rotation.z=.22;
   chG.add(chArm);
 
-  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: СКВОЗНОЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
+  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: ЧИСТЫЙ СКВОЗНОЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
   if(!isA3){
-   // Steyr AUG A1: полый (сквозной!) корпус интегрального прицела Swarovski 1.5× — цель видна сквозь трубу, как в коллиматоре
+   // Steyr AUG A1: полностью сквозной канал прицела Swarovski 1.5× без перекрывающей текстуры/линзы в просвете
    const scY=.076;
    const scZ0=recRear-.012, scZF=recFront+.008;
    const tubeMid=(scZ0+scZF)/2-.004;
@@ -2775,11 +2793,11 @@ function extraParts(g,s,z0,zf,tz,yTop){
    // Перемычка-мостик под трубой прицела
    g.add(vb(.013,.010,scZ0-scZF-.024,0,.040,(scZ0+scZF)/2,REC));
 
-   // Полые цилиндрические стенки прицела (CylinderGeometry с openEnded=true), чтобы камера смотрела сквозь трубу!
+   // Полые цилиндрические стенки прицела (openEnded=true), просвет полностью свободен от мешающих плоскостей!
    const addHollowTube=(rOut,rIn,len,zc,mat)=>{
-    const outer=new THREE.Mesh(new THREE.CylinderGeometry(rOut,rOut,len,28,1,true),mat);
+    const outer=new THREE.Mesh(new THREE.CylinderGeometry(rOut,rOut,len,32,1,true),mat);
     outer.rotation.x=Math.PI/2;outer.position.set(0,scY,zc);g.add(outer);
-    const inner=new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,len,28,1,true),BLK);
+    const inner=new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,len,32,1,true),BLK);
     inner.rotation.x=Math.PI/2;inner.position.set(0,scY,zc);inner.material=BLK.clone();inner.material.side=THREE.BackSide;g.add(inner);
     g.add(ringPlate(rOut,rIn,.0025,0,scY,zc-len/2+.001,mat));
     g.add(ringPlate(rOut,rIn,.0025,0,scY,zc+len/2-.001,mat));
@@ -2794,12 +2812,8 @@ function extraParts(g,s,z0,zf,tz,yTop){
    addHollowTube(.0180,.0152,.024,scZ0+.014,REC);
    addHollowTube(.0185,.0156,.016,scZ0+.032,PAD);
 
-   // Прозрачная линза объектива с лёгким голубоватым антибликом
-   const lF=new THREE.Mesh(new THREE.CircleGeometry(.0160,28),MAT.holoGl);
-   lF.position.set(0,scY,scZF-.048);g.add(lF);
-
-   // Подсвеченная тонкая кольцевая прицельная марка Swarovski внутри трубы (хорошо видна в режиме прицеливания)
-   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0024,.0030,28),MAT.rd);
+   // Подсвеченная тонкая кольцевая прицельная марка Swarovski внутри трубы (без мутной плоскости линзы)
+   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0024,.0030,32),MAT.rd);
    retRing.position.set(0,scY,scZF-.022);g.add(retRing);
    const retDot=new THREE.Mesh(new THREE.CircleGeometry(.0006,16),MAT.rd);
    retDot.position.set(0,scY,scZF-.022);g.add(retDot);
@@ -2812,6 +2826,72 @@ function extraParts(g,s,z0,zf,tz,yTop){
    g.add(vb(.009,.004,.008,0,scY+.0165,scZ0+.018,BLK));
    g.userData.aimY=scY;
   }else{
+   // Steyr AUG A3: длинная верхняя планка Пикатинни MIL-STD-1913 + боковая планка + коллиматорный прицел
+   const railY=.0385;
+   const rZ0=recRear+.006, rLen=recL+.028;
+   g.add(vb(.021,.007,rLen,0,railY,rZ0-rLen/2,BLK));
+   const nSlots=15;
+   for(let i=0;i<nSlots;i++){
+    const sz=rZ0-.007-i*((rLen-.014)/(nSlots-1));
+    g.add(vb(.023,.004,.0065,0,railY+.004,sz,MET));
+   }
+   // Боковая планка Пикатинни под 45° справа на ресивере (фирменная черта AUG A3)
+   const sr=vb(.006,.014,rLen*.52,.0195,.026,recFront+rLen*.28,BLK);
+   sr.rotation.z=-.65;g.add(sr);
+   // Коллиматорный прицел на верхней планке Пикатинни
+   const optZ=rZ0-rLen*.44;
+   const optBaseY=railY+.006;
+   g.add(vb(.031,.009,.058,0,optBaseY+.004,optZ,BLK));
+   g.add(vcx(.0060,.006,-.017,optBaseY+.004,optZ+.012,MET,14));
+   g.add(vcx(.0060,.006,-.017,optBaseY+.004,optZ-.012,MET,14));
+   [-1,1].forEach(sd=>g.add(vb(.0028,.031,.054,sd*.0155,optBaseY+.022,optZ,BLK)));
+   g.add(vb(.0338,.0032,.054,0,optBaseY+.038,optZ,BLK));
+   g.add(vb(.028,.027,.0012,0,optBaseY+.022,optZ-.010,MAT.holoGl));
+   const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),MAT.rd);
+   dot.position.set(0,optBaseY+.024,optZ-.0092);g.add(dot);
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.0052,.0060,24),MAT.rd);
+   ring.position.set(0,optBaseY+.024,optZ-.0092);g.add(ring);
+   g.userData.aimY=optBaseY+.024;
+  }
+
+  // 6. СТВОЛ 508 ММ, ГАЗОВЫЙ РЕГУЛЯТОР, СКЛАДНАЯ ПЕРЕДНЯЯ РУКОЯТКА И ЩЕЛЕВОЙ ПЛАМЕГАСИТЕЛЬ
+  const bStart=recFront-.010;
+  const bLen=bStart-tz;
+  g.add(vc(s.br,bLen,0,bY,bStart-bLen/2,MET,20));
+  // Фирменный газовый блок Steyr AUG справа-снизу под стволом с поворотным газовым регулятором
+  const gbZ=zf-.068;
+  g.add(vc(.0125,.034,0,bY,gbZ,BLK,18));
+  const gasCyl=vc(.0095,.052,.011,.003,gbZ-.004,MET,14);
+  g.add(gasCyl);
+  g.add(vc(.0105,.012,.011,.003,gbZ-.032,SLV,14)); // выступающая головка газового регулятора
+
+  // Фирменная складная передняя рукоятка Steyr AUG (вплотную на шарнире под газовым блоком)
+  g.add(vb(.018,.014,.026,0,-.002,gbZ,BLK));
+  g.add(vcx(.0055,.024,0,-.004,gbZ,MET,12));
+  const fgG=new THREE.Group();
+  fgG.position.set(0,-.008,gbZ);
+  fgG.rotation.x=-.14; // характерный лёгкий наклон вперёд
+  g.add(fgG);
+  fgG.add(roundLoft([
+   {z:.013, w:.027, t:.000, b:-.076, n:2.3},
+   {z:-.013,w:.027, t:.000, b:-.076, n:2.3}
+  ], BODY, 28));
+  for(let k=0;k<5;k++){
+   fgG.add(vb(.028,.0022,.025,0,-.016-k*.012,0,PAD));
+  }
+  fgG.add(vb(.029,.007,.028,0,-.078,0,BLK));
+
+  // Фирменный пламегаситель Steyr AUG с контргайкой и 3 продольными щелями
+  const fhL=.054, fhZ=tz+fhL/2;
+  g.add(vc(.0122,.010,0,bY,tz+fhL+.005,MET,18)); // контргайка
+  g.add(vc(.0112,fhL,0,bY,fhZ,BLK,18));
+  for(let a=0;a<3;a++){
+   const ang=a*(Math.PI*2/3)+Math.PI/6;
+   g.add(vb(.0024,.0024,.028,Math.cos(ang)*.0108,bY+Math.sin(ang)*.0108,fhZ-.005,SLV));
+  }
+  g.add(vc(.0045,.004,0,bY,tz-.0005,BLK,14));
+
+ }else{
    // Steyr AUG A3: длинная верхняя планка Пикатинни MIL-STD-1913 + боковая планка + коллиматорный прицел
    const railY=.0385;
    const rZ0=recRear+.006, rLen=recL+.028;
@@ -4210,14 +4290,32 @@ function spawnImpactSparks(pt,nrm,isTarget){
 function spawnShell(w){
  if(w.cls==='launcher'||ACT_BOLT.has(w.n)||ACT_PUMP.has(w.n))return;
  const p=new THREE.Vector3();
- VM.localToWorld(p.set(.03,.015,-.12));
+ const mg=cur&&cur._m;
+ const ejPos=mg&&mg.userData&&mg.userData.ejectPos;
+ if(ejPos){
+  mg.localToWorld(p.copy(ejPos));
+ }else{
+  VM.localToWorld(p.set(.03,.015,-.12));
+ }
  const isShotgun=w.cls==='shotgun';
  const m=new THREE.Mesh(SH_GEO,isShotgun?MAT.rd:MAT.br);
  if(isShotgun)m.scale.set(2.1,1.8,2.1);
  m.position.copy(p);
- const right=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion);
- const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);
- const v=right.multiplyScalar(1.3+Math.random()*0.7).addScaledVector(up,1.1+Math.random()*0.5);
+ let v;
+ if(ejPos){
+  const wRight=new THREE.Vector3(1,0,0).applyQuaternion(VM.getWorldQuaternion(new THREE.Quaternion()));
+  const wUp=new THREE.Vector3(0,1,0).applyQuaternion(VM.getWorldQuaternion(new THREE.Quaternion()));
+  const wBack=new THREE.Vector3(0,0,1).applyQuaternion(VM.getWorldQuaternion(new THREE.Quaternion()));
+  v=wRight.multiplyScalar(1.55+Math.random()*0.55)
+   .addScaledVector(wUp,0.65+Math.random()*0.35)
+   .addScaledVector(wBack,-0.08+Math.random()*0.22);
+  m.quaternion.copy(VM.getWorldQuaternion(new THREE.Quaternion()));
+  m.rotateZ(Math.PI/2);
+ }else{
+  const right=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion);
+  const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);
+  v=right.multiplyScalar(1.3+Math.random()*0.7).addScaledVector(up,1.1+Math.random()*0.5);
+ }
  S.add(m);
  shells.push({m,v,w:new THREE.Vector3(Math.random()*18,Math.random()*18,Math.random()*18),t:0});
 }
