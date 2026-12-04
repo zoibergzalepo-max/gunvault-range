@@ -2623,263 +2623,167 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.userData.aimY=optBaseY+.024;
 
  }else if(u==='aug'){
-  // === Steyr AUG A1 / AUG A3 (исправленная геометрия по фото: раздельная рукоятка, выемка шахты под окном выброса, компактная скоба, видный крючок) ===
+  // === Steyr AUG A1 / AUG A3 (геометрия адаптирована из OpenSCAD-модели пользователя) ===
   const isA3=s.augVar==='a3';
-  const BODY=isA3?MAT.aug_blk:MAT.aug_od;
+  const BODY=isA3?MAT.aug_blk:MAT.aug_od;      // olive / black
   const REC=isA3?MAT.aug_rec:MAT.aug_rec_od;
   const BLK=MAT.b, MET=MAT.m, SLV=MAT.s, PAD=MAT.aug_pad, MAG=MAT.aug_mag, BRS=MAT.aug_brass;
-  const W=s.w; // 0.048 м
   const bY=.016; // ось канала ствола
-  const noseZ=-.225; // передний срез полимерного корпуса (начало открытого ствола)
 
-  // 1. МОНОЛИТНЫЙ ПОЛИМЕРНЫЙ КОРПУС БУЛЛ-ПАП (от затыльника приклада до начала ствола, с выемкой под шахту магазина)
-  // Координаты: z0 = +0.22 (тыльник), noseZ = -0.225 (начало открытого ствола)
-  const ejZ=z0-.076; // центр окна выброса гильз (+0.144)
-  const mwZ=ejZ;     // центр магазина строго под окном выброса гильз (+0.144)
-
+  // 1. КОРПУС И ПРИКЛАД (БУЛЛ-ПАП) — по габаритам и пропорциям OpenSCAD-модели
+  // Затыльник приклада (задняя расширенная часть: z от +0.235 до +0.195, высота ~0.075)
+  // Основной приклад и ствольная коробка (z от +0.220 до -0.040, ширина 0.036, высота 0.055)
+  // Перемычка под стволом / цевьё (z от -0.040 до -0.150, ширина 0.028, высота 0.030)
   g.add(roundLoft([
-   {z:z0+.004,  w:.046, t:.030, b:-.110, n:2.9}, // срез под затыльник приклада (+0.224)
-   {z:z0-.036,  w:.047, t:.031, b:-.107, n:2.8}, // задняя часть приклада до выемки (+0.184)
-   {z:mwZ+.034, w:.048, t:.031, b:-.088, n:2.7}, // задний переход/выемка шахты магазина (+0.178)
-   {z:mwZ,      w:.048, t:.031, b:-.086, n:2.7}, // свод шахты магазина под окном выброса (+0.144)
-   {z:mwZ-.036, w:.048, t:.031, b:-.084, n:2.7}, // передний переход шахты в перемычку приклада (+0.108)
-   {z:z0-.155,  w:.048, t:.031, b:-.076, n:2.6}, // нижняя перемычка приклада перед магазином (+0.065)
-   {z:z0-.215,  w:.048, t:.031, b:-.058, n:2.6}, // плавный подъём к пистолетной рукоятке (+0.005)
-   {z:z0-.265,  w:.047, t:.030, b:-.042, n:2.6}, // зона над пистолетной рукояткой (-0.045)
-   {z:z0-.315,  w:.046, t:.029, b:-.030, n:2.5}, // зона над спусковым крючком (-0.095)
-   {z:z0-.375,  w:.043, t:.026, b:-.023, n:2.5}, // передняя часть цевья (-0.155)
-   {z:noseZ,    w:.038, t:.023, b:-.020, n:2.4}  // передний срез корпуса у начала ствола (-0.225)
-  ], BODY, 44));
+   {z:z0+.015,  w:.034, t:.028, b:-.075, n:2.8}, // Затыльник приклада (задний край)
+   {z:z0-.025,  w:.036, t:.028, b:-.072, n:2.8}, // Переход затыльника в приклад
+   {z:z0-.060,  w:.036, t:.028, b:-.042, n:2.7}, // Основной приклад над магазином
+   {z:z0-.260,  w:.036, t:.028, b:-.042, n:2.7}, // Ствольная коробка
+   {z:z0-.275,  w:.030, t:.024, b:-.022, n:2.5}, // Переход в цевьё
+   {z:z0-.370,  w:.028, t:.024, b:-.022, n:2.5}  // Передний срез цевья (-0.150)
+  ], BODY, 40));
 
-  // Резиновый ребристый затыльник приклада (вплотную к торцу z0 + 0.004)
+  // Резиновый затыльник приклада (накладка на торец)
   g.add(roundLoft([
-   {z:z0+.003, w:.047, t:.0305, b:-.1105, n:2.9},
-   {z:z0+.020, w:.046, t:.0295, b:-.1115, n:3.0}
-  ], PAD, 44));
-  for(let k=0;k<6;k++){
-   g.add(vb(.045,.0022,.0018,0,.018-k*.0225,z0+.0205,BLK));
+   {z:z0+.014, w:.0345, t:.0285, b:-.0755, n:2.8},
+   {z:z0+.024, w:.0335, t:.0275, b:-.0765, n:3.0}
+  ], PAD, 36));
+  for(let k=0;k<5;k++){
+   g.add(vb(.033,.0020,.0016,0,.016-k*.018,z0+.0245,BLK));
   }
-  // Задняя антабка и сквозная прорезь под ремень у тыльника
-  g.add(vb(.0474,.022,.008,0,-.006,z0-.014,BLK));
-  g.add(vb(.0476,.012,.0045,0,-.006,z0-.014,PAD));
 
-  // Окна выброса гильз в прикладе (утоплены заподлицо в боковые стенки)
-  const portFrame=new THREE.Mesh(
-   new THREE.BoxGeometry(.0052,.019,.056),
-   new THREE.MeshStandardMaterial({color:0x111215,roughness:.75,metalness:.2})
-  );
-  portFrame.position.set(.0210,.0035,ejZ);
-  g.add(portFrame);
-  g.add(vb(.0024,.0155,.052,.0225,.0035,ejZ,BLK));
+  // Окно выброса гильз в прикладе справа + подвижная затворная группа
+  const ejZ=z0-.095; // над магазином
+  g.add(vb(.0035,.017,.052,.0172,.004,ejZ,BLK));
   if(g.userData.bolt){
-   g.userData.bolt.add(vb(.0024,.014,.048,.0222,.0035,ejZ,SLV));
+   g.userData.bolt.add(vb(.0024,.014,.048,.0176,.004,ejZ,SLV));
   }
-  g.add(vb(.0052,.019,.056,-.0210,.0035,ejZ,PAD));
-  g.add(vb(.0022,.0202,.0575,-.0224,.0035,ejZ,BLK));
-
-  g.userData.ejectPos=new THREE.Vector3(.0245,.0035,ejZ);
+  g.add(vb(.0035,.017,.052,-.0172,.004,ejZ,PAD));
+  g.userData.ejectPos=new THREE.Vector3(.020,.004,ejZ);
   g.userData.ejectDir=new THREE.Vector3(1.0,.38,-.06).normalize();
 
-  // Фиксатор разборки корпуса (takedown latch) утоплен заподлицо перед магазином
-  g.add(vb(.004,.010,.018,-.0222,-.042,z0-.138,BLK));
-  g.add(vb(.004,.010,.018,.0222,-.042,z0-.138,BLK));
-
-  // 2. РАЗДЕЛЬНАЯ ПИСТОЛЕТНАЯ РУКОЯТКА И КОМПАКТНАЯ СПУСКОВАЯ СКОБА (КАК НА ОРИГИНАЛЬНОМ ФОТО)
-  // Рукоятка расположена ближе к центру/ствольной коробке, а скоба аккуратно огибает спуск без лишнего растяжения вперёд
-  const gripRearZ=z0-.235;   // задняя стенка пистолетной рукоятки (-0.015)
-  const gripFrontZ=z0-.277;  // передняя стенка пистолетной рукоятки (-0.057)
-  const guardFrontZ=z0-.342; // передний край компактной скобы (-0.122) — не доходит до ствола
-
-  // 2а. Компактная передняя скоба (рамка защиты кисти) — соединяет корпус и нижнюю часть пистолетной рукоятки
-  const gSh=new THREE.Shape();
-  gSh.moveTo(guardFrontZ,-.024);
-  // Плавная передняя дуга скобы вниз от цевья
-  gSh.bezierCurveTo(guardFrontZ+.002,-.056, guardFrontZ+.014,-.092, guardFrontZ+.042,-.108);
-  // Нижняя перемычка скобы вплотную входит в переднюю нижнюю часть рукоятки
-  gSh.bezierCurveTo(guardFrontZ+.054,-.113, gripFrontZ-.008,-.113, gripFrontZ+.006,-.112);
-  gSh.lineTo(gripFrontZ+.006,-.092);
-  gSh.bezierCurveTo(gripFrontZ-.008,-.094, guardFrontZ+.048,-.094, guardFrontZ+.038,-.085);
-  gSh.bezierCurveTo(guardFrontZ+.020,-.070, guardFrontZ+.014,-.045, guardFrontZ+.014,-.022);
-  gSh.closePath();
-
-  const gGeo=new THREE.ExtrudeGeometry(gSh,{
-   depth:.022,
-   bevelEnabled:true,
-   bevelSize:.0038,
-   bevelThickness:.0038,
-   bevelSegments:5,
-   curveSegments:36
-  });
-  gGeo.translate(0,0,-.011);gGeo.rotateY(-Math.PI/2);
-  g.add(new THREE.Mesh(gGeo,BODY));
-
-  // 2б. Отдельная анатомическая пистолетная рукоятка (плотно врезана в корпус без зазоров)
+  // Пистолетная рукоятка (OpenSCAD: translate([20, -13, -75]) rotate([0, 15, 0]) cube([32, 26, 70]))
   const pSh=new THREE.Shape();
-  pSh.moveTo(gripRearZ-.010,-.042);
-  pSh.lineTo(gripFrontZ+.006,-.032);
-  // Передний профиль рукоятки (с мягким эргономичным упором под средний палец)
-  pSh.bezierCurveTo(gripFrontZ+.009,-.060, gripFrontZ+.013,-.088, gripFrontZ+.005,-.113);
-  // Пятка пистолетной рукоятки
-  pSh.bezierCurveTo(gripFrontZ-.004,-.117, gripRearZ+.014,-.117, gripRearZ+.004,-.113);
-  // Задняя спинка рукоятки плавно поднимается в корпус
-  pSh.bezierCurveTo(gripRearZ-.005,-.088, gripRearZ-.009,-.064, gripRearZ-.010,-.042);
+  pSh.moveTo(-.015,-.036);
+  pSh.lineTo(-.048,-.036);
+  pSh.lineTo(-.032,-.105);
+  pSh.lineTo(.002,-.105);
   pSh.closePath();
   const pGeo=new THREE.ExtrudeGeometry(pSh,{
-   depth:.027,
-   bevelEnabled:true,
-   bevelSize:.0045,
-   bevelThickness:.0045,
-   bevelSegments:6,
-   curveSegments:40
+   depth:.026, bevelEnabled:true, bevelSize:.0025, bevelThickness:.0025, bevelSegments:4
   });
-  pGeo.translate(0,0,-.0135);pGeo.rotateY(-Math.PI/2);
+  pGeo.translate(0,0,-.013);pGeo.rotateY(-Math.PI/2);
   g.add(new THREE.Mesh(pGeo,BODY));
+  g.add(tilt(vb(.027,.005,.035,0,-.106,-.015,PAD),.24));
 
-  // Пятка/заглушка пистолетной рукоятки снизу
-  g.add(tilt(vb(.031,.005,.043,0,-.1145,(gripRearZ+gripFrontZ)/2+.004,PAD),.06));
+  // Увеличенная фирменная спусковая скоба AUG (OpenSCAD: difference() cube([55,26,40]) - cube([40,30,28]))
+  const gSh=new THREE.Shape();
+  gSh.moveTo(-.035,-.018);
+  gSh.lineTo(-.090,-.018);
+  gSh.lineTo(-.090,-.062);
+  gSh.lineTo(-.035,-.062);
+  gSh.closePath();
+  const gHole=new THREE.Path();
+  gHole.moveTo(-.042,-.025);
+  gHole.lineTo(-.082,-.025);
+  gHole.lineTo(-.082,-.054);
+  gHole.lineTo(-.042,-.054);
+  gHole.closePath();
+  gSh.holes.push(gHole);
+  const gGeo=new THREE.ExtrudeGeometry(gSh,{
+   depth:.026, bevelEnabled:true, bevelSize:.0020, bevelThickness:.0020, bevelSegments:3
+  });
+  gGeo.translate(0,0,-.013);gGeo.rotateY(-Math.PI/2);
+  g.add(new THREE.Mesh(gGeo,BODY));
 
-  // Рифление на боковинах пистолетной рукоятки
+  // Двухступенчатый спусковой крючок внутри увеличенной скобы
+  g.add(tilt(vb(.0075,.022,.007,0,-.038,-.048,BLK),.22));
+
+  // 2. МАГАЗИН В ПРИКЛАДЕ (OpenSCAD: translate([-135, -11, -95]) rotate([0, -14, 0]) cube([48, 22, 75]))
+  const mwZ=z0-.110; // z = +0.110
+  // Шахта приёмника магазина
+  g.add(vb(.028,.012,.056,0,-.043,mwZ,BLK));
+  // Полупрозрачный янтарный магазин (mag_amber = [0.65, 0.45, 0.15, 0.85]) с патронами внутри
+  const magAng=-.24; // ~ -14°
+  const magL=.078, magD=.048, magW=.022;
+  const magCy=-.042-Math.cos(magAng)*magL/2;
+  const magCz=mwZ-Math.sin(magAng)*magL/2;
+  g.add(tilt(vb(magW,magL,magD,0,magCy,magCz,MAG),magAng));
+  g.add(tilt(vb(magW*.62,magL*.84,magD*.74,0,magCy,magCz,BRS),magAng));
+  // Вафельные рёбра жёсткости и пятка магазина
   [-1,1].forEach(sd=>{
-   for(let k=0;k<6;k++){
-    const ry=-.054-k*.0092;
-    const rz=gripRearZ-.001+.16*(-.045-ry);
-    g.add(tilt(vb(.0016,.0040,.019,sd*.0180,ry,rz,PAD),.16));
-   }
+   [-.012,0,.012].forEach(dz=>g.add(tilt(vb(.0016,magL*.90,.003,sd*(magW/2+.0006),magCy,magCz+dz,MAG),magAng)));
+   g.add(tilt(vb(.0016,.003,magD,sd*(magW/2+.0006),magCy,magCz,MAG),magAng));
   });
+  g.add(tilt(vb(magW+.004,.007,magD+.004,0,-.042-Math.cos(magAng)*magL,mwZ-Math.sin(magAng)*magL,PAD),magAng));
 
-  // Хорошо видимый двухступенчатый спусковой крючок внутри открытого пространства скобы
-  const trigZ=gripFrontZ-.010;
-  g.add(vb(.0082,.015,.013,0,-.038,trigZ,BLK)); // верхний ползун спуска под корпусом
-  g.add(tilt(vb(.0076,.028,.0075,0,-.056,trigZ-.004,BLK),.24)); // основное тело крючка
-  g.add(vb(.0076,.0045,.013,0,-.070,trigZ-.011,BLK)); // нижний упор крючка под палец
+  // 3. СТВОЛ, ГАЗОВЫЙ БЛОК И ПЛАМЕГАСИТЕЛЬ (OpenSCAD: ствол r=7.5, газовый блок r=9, пламегаситель r=9.5)
+  const noseZ=-.150;
+  const bStart=noseZ+.015;
+  const fhL=.036;
+  const bLen=(bStart-(tz+fhL));
+  g.add(vc(.0076,bLen,0,bY,bStart-bLen/2,MET,20));
+  // Газовый блок под стволом (OpenSCAD: translate([175, 0, -5]) cylinder(h=35, r=9))
+  const gbZ=noseZ-.025;
+  g.add(vc(.0092,.035,0,.004,gbZ,BLK,18));
+  g.add(vc(.0105,.018,0,bY,noseZ-.008,BLK,18));
+  // Пламегаситель на дульном срезе (OpenSCAD: translate([340, 0, 5]) cylinder(h=35, r=9.5))
+  g.add(vc(.0096,fhL,0,bY,tz+fhL/2,MET,18));
+  for(let a=0;a<6;a++){
+   const ang=a*(Math.PI*2/6);
+   g.add(vb(.0018,.0018,.022,Math.cos(ang)*.0092,bY+Math.sin(ang)*.0092,tz+.014,BLK));
+  }
+  g.add(vc(.0045,.004,0,bY,tz-.0005,BLK,14));
 
-  // Поперечный предохранитель над пистолетной рукояткой
-  g.add(vcx(.0058,.0504,0,-.018,gripRearZ-.014,BLK,16));
-  g.add(vcx(.0040,.0516,0,-.018,gripRearZ-.014,MET,12));
-  g.add(vcx(.0044,.0016,W/2+.0014,-.018,gripRearZ-.014,MAT.rd,12));
+  // 4. СКЛАДНАЯ ПЕРЕДНЯЯ РУКОЯТКА (OpenSCAD: translate([190, 0, -55]) rotate([0, -12, 0]) cylinder(h=55, r=11))
+  const fgG=new THREE.Group();
+  fgG.position.set(0,-.006,gbZ-.012);
+  fgG.rotation.x=-.21; // ~ -12°
+  g.add(fgG);
+  fgG.add(vc(.011,.055,0,-.028,0,BLK,18));
+  fgG.add(vc(.0118,.006,0,-.055,0,PAD,18));
+  fgG.add(vb(.016,.014,.022,0,-.002,0,MET));
 
-  // 3. ВЫЕМКА ПОД МАГАЗИН В ПРИКЛАДЕ С ПЛАВНЫМ ПЕРЕХОДОМ (СТРОГО ПОД ОКНОМ ВЫБРОСА ГИЛЬЗ)
-  const mlen=.108;
-  // Рельефный переходник-шахта магазина с плавными передним и задним скосами, врезанными в приклад
-  const wellSh=new THREE.Shape();
-  wellSh.moveTo(mwZ+.048,-.082); // задний плавный вход из приклада
-  wellSh.lineTo(mwZ+.036,-.105); // задняя стенка горловины шахты
-  wellSh.lineTo(mwZ-.036,-.105); // передняя стенка горловины шахты
-  wellSh.lineTo(mwZ-.048,-.078); // передний плавный переход в перемычку приклада
-  wellSh.closePath();
-  const wellGeo=new THREE.ExtrudeGeometry(wellSh,{
-   depth:.038,
-   bevelEnabled:true,
-   bevelSize:.0030,
-   bevelThickness:.0030,
-   bevelSegments:4
-  });
-  wellGeo.translate(0,0,-.019);wellGeo.rotateY(-Math.PI/2);
-  g.add(new THREE.Mesh(wellGeo,BODY));
-
-  // Тёмная внутренняя полость приёмника (выемка шахты) + усиливающий обод + боковые направляющие
-  g.add(vb(.031,.010,.068,0,-.102,mwZ,BLK));
-  g.add(vb(.037,.007,.074,0,-.104,mwZ,PAD));
-  [-1,1].forEach(sd=>{
-   g.add(vb(.0036,.024,.068,sd*.0195,-.091,mwZ,BODY));
-   g.add(vb(.0022,.018,.054,sd*.0208,-.091,mwZ,PAD));
-  });
-  // Клавиша защёлки магазина сразу позади выемки шахты
-  g.add(vb(.024,.017,.014,0,-.096,mwZ+.040,BLK));
-  g.add(vb(.020,.008,.006,0,-.104,mwZ+.043,MET));
-
-  // Полупрозрачный вафельный магазин на 30 патронов — входит глубоко в шахту приклада под окном выброса без зазора
-  const ang=[.03,.10,.18,.26], sg=mlen/4;
-  let py=-.084, pz=mwZ, la=0;
-  ang.forEach((a)=>{
-   const cy=py-Math.cos(a)*sg/2, cz=pz-Math.sin(a)*sg/2;
-   g.add(tilt(vb(.025,sg+.003,.058,0,cy,cz,MAG),a));
-   g.add(tilt(vb(.016,sg*.82,.042,0,cy,cz,BRS),a));
-   [-1,1].forEach(sd=>{
-    [-.016,0,.016].forEach(dz=>g.add(tilt(vb(.0018,sg*.92,.0035,sd*.0132,cy,cz+dz*Math.cos(a),MAG),a)));
-    g.add(tilt(vb(.0018,.0035,.058,sd*.0132,cy,cz,MAG),a));
-   });
-   py-=Math.cos(a)*sg; pz-=Math.sin(a)*sg; la=a;
-  });
-  g.add(tilt(vb(.0285,.0085,.0625,0,py-Math.cos(la)*.002,pz-Math.sin(la)*.002,PAD),la));
-
-  // 4. СТВОЛЬНАЯ КОРОБКА (РЕСИВЕР) И РУКОЯТКА ВЗВЕДЕНИЯ СЛЕВА (ПЛОТНО ПОСАЖЕНЫ В КОРПУС)
-  const recRear=z0-.150, recFront=noseZ+.006, recL=recRear-recFront;
-  g.add(roundLoft([
-   {z:recRear,  w:.031, t:.034, b:.004, n:2.5},
-   {z:recFront, w:.031, t:.030, b:.004, n:2.5}
-  ], REC, 36));
-  // Паз и складная рукоятка взведения слева
-  g.add(vb(.005,.006,.122,-.0172,.017,-.100,BLK));
-  const chG=new THREE.Group();
-  chG.position.set(-.0185,.017,-.062);
-  g.add(chG);
-  chG.add(vb(.005,.007,.030,-.001,0,-.012,MET));
-  const chArm=vb(.006,.026,.010,-.004,.009,-.026,BLK);
-  chArm.rotation.x=-.35;chArm.rotation.z=.22;
-  chG.add(chArm);
-
-  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: ИНТЕГРИРОВАННЫЙ SWAROVSKI 1.5x (AUG A1) ИЛИ ПЛАНКА ПИКАТИННИ + КОЛЛИМАТОР (AUG A3)
+  // 5. ПРИЦЕЛЬНЫЙ КОМПЛЕКС: ИНТЕГРИРОВАННЫЙ ОПТИЧЕСКИЙ ПРИЦЕЛ A1 ИЛИ ПЛАНКА A3
   if(!isA3){
-   const scY=.076;
-   const scZ0=recRear-.012, scZF=recFront+.010;
-   const tubeMid=(scZ0+scZF)/2-.004;
-   const hStrut=(pts,wd,mat)=>{
-    const sh=new THREE.Shape();
-    pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
-    sh.closePath();
-    const geo=new THREE.ExtrudeGeometry(sh,{depth:wd,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2});
-    geo.translate(0,0,-wd/2);geo.rotateY(-Math.PI/2);
-    return new THREE.Mesh(geo,mat);
-   };
-   g.add(hStrut([[.072,.016],[.036,.016],[.043,.063],[.066,.063]],.018,REC));
-   g.add(hStrut([[-.204,.016],[-.168,.016],[-.132,.063],[-.160,.063]],.018,REC));
-   g.add(vb(.014,.0065,.226,0,.0612,(.066-.160)/2,REC));
-   g.add(vb(.022,.005,.052,0,.0210,.053,BLK));
-   g.add(vb(.022,.005,.046,0,.0210,-.185,BLK));
-
-   const addHollowTube=(rOut,rIn,len,zc,mat)=>{
-    const outer=new THREE.Mesh(new THREE.CylinderGeometry(rOut,rOut,len,32,1,true),mat);
-    outer.rotation.x=Math.PI/2;outer.position.set(0,scY,zc);g.add(outer);
-    const inner=new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,len,32,1,true),BLK);
-    inner.rotation.x=Math.PI/2;inner.position.set(0,scY,zc);inner.material=BLK.clone();inner.material.side=THREE.BackSide;g.add(inner);
-    g.add(ringPlate(rOut,rIn,.0025,0,scY,zc-len/2+.001,mat));
-    g.add(ringPlate(rOut,rIn,.0025,0,scY,zc+len/2-.001,mat));
-   };
-
-   const mainL=scZ0-scZF+.024;
-   addHollowTube(.0155,.0132,mainL,tubeMid,REC);
-   addHollowTube(.0190,.0162,.034,scZF-.035,REC);
-   addHollowTube(.0180,.0152,.024,scZ0+.013,REC);
-   addHollowTube(.0185,.0156,.016,scZ0+.031,PAD);
-
+   // Интегрированный прицел AUG A1 (OpenSCAD: передняя и задняя стойки + трубка r=14, l=150, линзы r=11)
+   const scY=.066;
+   const scMid=-.045;
+   // Задняя стойка прицела (rotate([0, 15, 0]))
+   g.add(tilt(vb(.018,.044,.018,0,.044,.015,BODY),-.26));
+   // Передняя стойка прицела (rotate([0, -20, 0]))
+   g.add(tilt(vb(.018,.044,.018,0,.044,-.095,BODY),.35));
+   // Трубка прицела (cylinder h=150, r=14)
+   const tubeL=.150;
+   const outer=new THREE.Mesh(new THREE.CylinderGeometry(.0145,.0145,tubeL,28,1,true),BODY);
+   outer.rotation.x=Math.PI/2;outer.position.set(0,scY,scMid);g.add(outer);
+   const inner=new THREE.Mesh(new THREE.CylinderGeometry(.0115,.0115,tubeL,28,1,true),BLK);
+   inner.rotation.x=Math.PI/2;inner.position.set(0,scY,scMid);inner.material=BLK.clone();inner.material.side=THREE.BackSide;g.add(inner);
+   g.add(ringPlate(.0145,.0115,.0025,0,scY,scMid-tubeL/2+.001,BODY));
+   g.add(ringPlate(.0145,.0115,.0025,0,scY,scMid+tubeL/2-.001,BODY));
+   // Линзы и прицельная марка
+   const lensF=new THREE.Mesh(new THREE.CircleGeometry(.0112,24),MAT.gl);
+   lensF.rotation.y=Math.PI;lensF.position.set(0,scY,scMid-tubeL/2+.003);g.add(lensF);
    const retRing=new THREE.Mesh(new THREE.RingGeometry(.0024,.0030,32),MAT.rd);
-   retRing.position.set(0,scY,scZF-.022);g.add(retRing);
+   retRing.position.set(0,scY,scMid-tubeL/2+.004);g.add(retRing);
    const retDot=new THREE.Mesh(new THREE.CircleGeometry(.0006,16),MAT.rd);
-   retDot.position.set(0,scY,scZF-.022);g.add(retDot);
-
-   g.add(vc(.0065,.012,0,scY+.018,tubeMid-.006,MET,14));
-   g.add(vcx(.0065,.012,.018,scY,tubeMid-.006,MET,14));
-   g.add(vb(.005,.005,.012,0,scY+.0165,scZF-.041,BLK));
-   g.add(vb(.009,.004,.008,0,scY+.0165,scZ0+.017,BLK));
+   retDot.position.set(0,scY,scMid-tubeL/2+.004);g.add(retDot);
+   // Барабанчики поправок
+   g.add(vc(.0055,.010,0,scY+.016,scMid,MET,12));
+   g.add(vcx(.0055,.010,.016,scY,scMid,MET,12));
    g.userData.aimY=scY;
   }else{
-   const railY=.0355;
-   const rZ0=recRear+.004, rLen=recL+.014;
+   // Вариант Steyr AUG A3: планка Пикатинни и коллиматорный прицел
+   const railY=.032;
+   const rZ0=.055, rLen=.200;
    g.add(vb(.021,.008,rLen,0,railY,rZ0-rLen/2,BLK));
-   const nSlots=15;
-   for(let i=0;i<nSlots;i++){
-    const sz=rZ0-.007-i*((rLen-.014)/(nSlots-1));
+   for(let i=0;i<14;i++){
+    const sz=rZ0-.007-i*((rLen-.014)/13);
     g.add(vb(.023,.004,.0065,0,railY+.0045,sz,MET));
    }
-   const sr=vb(.006,.014,rLen*.52,.0182,.025,recFront+rLen*.28,BLK);
-   sr.rotation.z=-.65;g.add(sr);
-
-   const optZ=rZ0-rLen*.44;
+   const optZ=rZ0-rLen*.45;
    const optBaseY=railY+.006;
    g.add(vb(.031,.009,.058,0,optBaseY+.004,optZ,BLK));
-   g.add(vcx(.0060,.006,-.017,optBaseY+.004,optZ+.012,MET,14));
-   g.add(vcx(.0060,.006,-.017,optBaseY+.004,optZ-.012,MET,14));
    [-1,1].forEach(sd=>g.add(vb(.0028,.031,.054,sd*.0155,optBaseY+.022,optZ,BLK)));
    g.add(vb(.0338,.0032,.054,0,optBaseY+.038,optZ,BLK));
    g.add(vb(.028,.027,.0012,0,optBaseY+.022,optZ-.010,MAT.holoGl));
@@ -2889,49 +2793,6 @@ function extraParts(g,s,z0,zf,tz,yTop){
    ring.position.set(0,optBaseY+.024,optZ-.0092);g.add(ring);
    g.userData.aimY=optBaseY+.024;
   }
-
-  // 6. СТВОЛ, ГАЗОВЫЙ БЛОК И ПЕРЕДНЯЯ СКЛАДНАЯ РУКОЯТКА (ВСЕ ДЕТАЛИ ПЛОТНО СОЕДИНЕНЫ БЕЗ ЗАЗОРОВ)
-  const bStart=noseZ+.024; // ствол утоплен внутрь носка корпуса без зазора
-  const bLen=bStart-tz;
-  g.add(vc(.0082,bLen,0,bY,bStart-bLen/2,MET,20));
-  // Узел фиксации быстросъёмного ствола вплотную на срезе корпуса (noseZ)
-  g.add(vc(.0122,.018,0,bY,noseZ-.004,BLK,18));
-  g.add(vc(.0106,.007,0,bY,noseZ-.014,MET,18));
-
-  // Газовый блок и передняя рукоятка вплотную к узлу ствола
-  const gbZ=noseZ-.016;
-  g.add(vc(.0114,.028,0,bY,gbZ,BLK,18));
-  g.add(vc(.0074,.038,.0085,.006,gbZ-.001,MET,14));
-  g.add(vc(.0084,.008,.0085,.006,gbZ-.022,SLV,14));
-
-  // Монолитный кронштейн шарнира передней рукоятки: стыкуется и со стволом сверху, и с передним срезом корпуса сзади
-  g.add(vb(.020,.022,.036,0,.001,gbZ+.006,BLK));
-  g.add(vcx(.0054,.026,0,-.004,gbZ,MET,12));
-
-  // Передняя складная рукоятка удержания (вплотную к кронштейну без зазора)
-  const fgG=new THREE.Group();
-  fgG.position.set(0,-.005,gbZ);
-  fgG.rotation.x=.06;
-  g.add(fgG);
-  fgG.add(roundLoft([
-   {z:.0170, w:.0275, t:.004, b:-.092, n:2.3},
-   {z:-.0170,w:.0275, t:.004, b:-.092, n:2.3}
-  ], BODY, 28));
-  for(let k=0;k<4;k++){
-   fgG.add(vb(.0290,.0022,.0315,0,-.020-k*.014,0,PAD));
-  }
-  fgG.add(vb(.0295,.0075,.0345,0,-.092,0,BLK));
-
-  // Щелевой пламегаситель Steyr AUG (6 прорезей, контргайка, дульный срез)
-  const fhL=.075, fhR=.0092, fhZ=tz+fhL/2;
-  g.add(vc(.0100,.010,0,bY,tz+fhL+.005,BLK,18));
-  g.add(vc(fhR,fhL,0,bY,fhZ,MET,18));
-  for(let a=0;a<6;a++){
-   const ang=a*(Math.PI*2/6)+Math.PI/6;
-   g.add(vb(.0020,.0020,.040,Math.cos(ang)*fhR,bY+Math.sin(ang)*fhR,tz+.024,BLK));
-  }
-  g.add(vc(.0098,.004,0,bY,tz+.002,BLK,18));
-  g.add(vc(.0045,.004,0,bY,tz-.0005,BLK,14));
 
 }else if(u==='spas12'){
   // === Franchi SPAS-12: обтекаемая геометрия, исправленная скоба, окно заряжания и удлинённый приклад ===
