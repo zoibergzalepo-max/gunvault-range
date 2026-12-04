@@ -1419,8 +1419,8 @@ const SPEC={
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.30,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.125,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
- 'Steyr AUG':            {z0:.235,L:.38,h:.076,w:.046,rc:'aug_od',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.130,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.066,fov:36},
- 'Steyr AUG A3':         {z0:.235,L:.38,h:.076,w:.046,rc:'aug_blk',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.130,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.063,fov:44},
+ 'Steyr AUG':            {z0:.235,L:.38,h:.076,w:.046,rc:'aug_od',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.116,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.066,fov:36},
+ 'Steyr AUG A3':         {z0:.235,L:.38,h:.076,w:.046,rc:'aug_blk',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.116,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.063,fov:44},
  'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
  'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
  'SPAS-12':              {L:.255,h:.066,w:.046,rc:'spas_park',B:.38,br:.0125,hl:.235,ht:'none',hm:'spas_poly',st:'none',mg:0,gr:0,sg:'none',u:'spas12',aimY:.056},
@@ -2633,8 +2633,8 @@ function extraParts(g,s,z0,zf,tz,yTop){
    {z:z0+.004,  w:.045,   t:.028, b:-.082, n:2.9}, // Срез под затыльник приклада (+25% ширины)
    {z:z0-.032,  w:.0475,  t:.028, b:-.078, n:2.8}, // Задняя часть приклада
    {z:z0-.078,  w:.0475,  t:.028, b:-.044, n:2.7}, // Над шахтой магазина
-   {z:.030,     w:.0475,  t:.028, b:-.044, n:2.7}, // Приклад за пистолетной рукояткой
-   {z:.006,     w:.038,   t:.028, b:-.044, n:2.7}, // Задняя грань рукоятки: дальше к носу прежняя ширина
+   {z:.022,     w:.0475,  t:.028, b:-.044, n:2.7}, // Приклад сразу за пистолетной рукояткой
+   {z:.010,     w:.038,   t:.028, b:-.044, n:2.7}, // Задняя грань рукоятки: дальше к носу прежняя ширина
    {z:z0-.265,  w:.038,   t:.028, b:-.044, n:2.7}, // Ствольная коробка
    {z:z0-.290,  w:.032,   t:.025, b:-.024, n:2.5}, // Переход в переднюю часть корпуса
    {z:z0-.380,  w:.029,   t:.024, b:-.022, n:2.5}  // Передний торец корпуса (-0.145)
@@ -2689,14 +2689,14 @@ function extraParts(g,s,z0,zf,tz,yTop){
   gripSh.lineTo(-.002,-.012);
   gripSh.closePath();
   const gripGeo=new THREE.ExtrudeGeometry(gripSh,{
-   depth:.017, bevelEnabled:true, bevelSize:.0022, bevelThickness:.0022, bevelSegments:3
+   depth:.011, bevelEnabled:true, bevelSize:.0020, bevelThickness:.0020, bevelSegments:3
   });
-  gripGeo.translate(0,0,-.0085);gripGeo.rotateY(-Math.PI/2);
+  gripGeo.translate(0,0,-.0055);gripGeo.rotateY(-Math.PI/2);
   g.add(new THREE.Mesh(gripGeo,BODY));
-  g.add(vb(.0185,.004,.064,0,-.1125,-.0245,PAD)); // резиновая накладка на основании
+  g.add(vb(.0140,.004,.064,0,-.1125,-.0245,PAD)); // резиновая накладка на основании
 
   // Тонкая скоба: полоса от переднего торца корпуса вниз к рукоятке (половинная толщина)
-  const gzS=-.143, gzE=-.046, gSl=-.85, gYo=-.023, gTh=.009;
+  const gzS=-.143, gzE=-.050, gSl=-.85, gYo=-.023, gTh=.009;
   const gOut=z=>gYo+gSl*(z-gzS);
   const gSh=new THREE.Shape();
   gSh.moveTo(gzS,gOut(gzS)+gTh);
