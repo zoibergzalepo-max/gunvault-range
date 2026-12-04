@@ -21,10 +21,9 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #cross.ads span{display:none}
 #cross.ads:before{content:"";position:absolute;width:calc(var(--g)*1.5);height:calc(var(--g)*1.5);left:calc(var(--g)*-0.75);top:calc(var(--g)*-0.75);border:1.5px solid rgba(255,255,255,.65);box-shadow:0 0 4px rgba(0,0,0,.7);border-radius:50%}
 #cross.ads.hit:before{border-color:#ef4444}
-#scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 0,transparent 35%,rgba(0,0,0,.85) 36.5%,#000 38%);z-index:3}
-#scope:before,#scope:after{content:"";position:absolute;background:rgba(0,0,0,.85);left:50%;top:50%}
-#scope:before{width:1px;height:74%;transform:translate(-50%,-50%)}#scope:after{height:1px;width:74%;transform:translate(-50%,-50%)}
+#scope{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none;z-index:3}
 #scope.on{display:block}
+#zb{right:182px;bottom:22px;width:56px;height:56px;font-size:17px;background:rgba(30,30,30,.72);z-index:4}
 #fl{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .f{position:absolute;font-weight:800;font-size:20px;text-shadow:0 1px 4px #000,0 0 2px #000;transform:translate(-50%,-50%);animation:fy 1s forwards}
 .f.big{font-size:30px;animation-duration:1.8s}
@@ -70,10 +69,10 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #ov h2{margin:0}#ov button{padding:12px 22px;border-radius:10px;border:0;background:var(--ac);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 </style></head><body>
 <div class="wrap">
-<div id="view"><canvas id="c"></canvas><div id="scope"></div>
+<div id="view"><canvas id="c"></canvas><canvas id="scope"></canvas>
 <div id="cross"><span class="l"></span><span class="r"></span><span class="t"></span><span class="b"></span></div>
 <div id="fl"></div><div id="rbar"><i></i><span></span></div><div id="bbar"><i></i></div><div id="hint"></div><div id="rh"></div><div id="ov"></div>
-<button class="tb" id="sb">Прицел</button><button class="tb" id="hb">Дыхание</button><button class="tb" id="fb">ОГОНЬ</button></div>
+<button class="tb" id="sb">Прицел</button><button class="tb" id="zb">×2</button><button class="tb" id="hb">Дыхание</button><button class="tb" id="fb">ОГОНЬ</button></div>
 <div class="card ammo"><div><div id="wn" style="font-weight:700"></div><div class="big" id="am"></div><div class="mut" id="skl"></div><div class="skb"><i id="skb"></i></div></div><div style="text-align:right"><div class="mut" id="ml">Магазины</div><div class="chips" id="mg"></div></div></div>
 <div class="row" id="wh"><button id="wt" type="button" style="text-align:left"></button></div>
 <div class="row" id="wb" style="display:none"></div>
@@ -1009,9 +1008,9 @@ function updateAim(dt,t){
  if(hb&&scoped){breath-=dt/1000/(3+3.2*s);if(breath<=0){breath=0;hb=false;gasp=1.2}}
  else{if(hb)hb=false;breath=Math.min(1,breath+dt/1000/(gasp>0?6:3.5))}
  const bm=hb?.22:(gasp>0?1.9:1),fovR=cam.fov*Math.PI/180;
- const amp=(inspect||rel)?0:fovR*(.016-.0125*s)*(SWAY_CLS[w.cls]||1)*hdEff(w,s)*(1+tire*.9)*bm*ap;
+ const amp=(inspect||rel)?0:(w.sn?.28:fovR)*(.016-.0125*s)*(SWAY_CLS[w.cls]||1)*hdEff(w,s)*(1+tire*.9)*bm*ap;
  swX=amp*(.55*Math.sin(t*.83+1.1)+.3*Math.sin(t*1.9+.4)+.15*Math.sin(t*3.7+2));
- swY=amp*(.5*Math.sin(t*1.07)+.35*Math.sin(t*.61+2)+.15*Math.sin(t*2.9+1)+.4*Math.sin(t*1.45));
+ swY=amp*(.5*Math.sin(t*1.07)+.35*Math.sin(t*.61+2)+.15*Math.sin(t*2.9+1)+.4*Math.sin(t*1.45)+(hb?0:.3*Math.pow(Math.max(0,Math.sin(t*7.6)),6)));
  if(HBE._on!==hb){HBE._on=hb;HBE.classList.toggle('on',hb)}
  const show=scoped&&breath<.995;if(show!==lastBB){lastBB=show;BB.style.display=show?'block':'none'}
  if(show){BBI.style.width=breath*100+'%';BBI.style.background=gasp>0?'#f87171':hb?'#7dd3fc':'#cbd5e1'}
@@ -3861,10 +3860,10 @@ function toggleInspect(force){
 }
 function updWT(){const o=E('wb').dataset.o==='1';E('wt').textContent='🔫 Оружие: '+cur.n+' ('+(WS.indexOf(cur)+1)+'/'+WS.length+')  '+(o?'▴ свернуть':'▾ выбрать')}
 function setWOpen(o){E('wb').dataset.o=o?'1':'0';E('wb').style.display=o?'flex':'none';updWT()}
-function setW(i){cur=WS[i];cycT0=-1e9;rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;hb=false;const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,mg.userData.flY!==undefined?mg.userData.flY:.01,mg.userData.tip);mg.add(fl);
+function setW(i){cur=WS[i];cycT0=-1e9;rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;hb=false;zoomCur=zoomT();const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,mg.userData.flY!==undefined?mg.userData.flY:.01,mg.userData.tip);mg.add(fl);
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));updWT();V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true;
- const inf=E('info');if(inf)inf.textContent='ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), F или кнопка «Осмотр» слева — круговой осмотр модели, 1–'+WS.length+' — оружие, R — перезарядка, Shift — задержать дыхание в прицеле, Пробел — респаун.'}
+ const inf=E('info');if(inf)inf.textContent='ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), F или кнопка «Осмотр» слева — круговой осмотр модели, 1–'+WS.length+' — оружие, R — перезарядка, Shift — задержать дыхание в прицеле, колесо мыши / Z / Q / E или кнопка ×N — кратность оптики снайперки, Пробел — респаун.'}
 const wb=E('wb');WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+w.n;b.onclick=()=>{setW(i);setWOpen(false)};wb.appendChild(b)});
 E('wt').onclick=()=>setWOpen(E('wb').dataset.o!=='1');setWOpen(false);
 const pe=E('parts');for(const k in NM){const d=document.createElement('div');d.className='part';d.id='p_'+k;d.innerHTML='<b>'+NM[k]+'</b> <span class="mut"></span><div class="bar hp"><i></i></div><div class="bar ar"><i></i></div>';pe.appendChild(d)}
@@ -3919,6 +3918,45 @@ function spawnShell(w){
  S.add(m);
  shells.push({m,v,w:new THREE.Vector3(Math.random()*18,Math.random()*18,Math.random()*18),t:0});
 }
+
+// ===== СНАЙПЕРСКАЯ ОПТИКА: кратность, сетки, переключение зума =====
+const SC_BASE=Math.tan(32*Math.PI/360); // ×1 = 32° по вертикали; ×2 = 16°, ×3 ≈ 10.7°, ×4 ≈ 8°
+const SCOPES={'Мосин-Нагана':{nm:'ПУ',z:[2,3],r:'pu'},'СВТ-40':{nm:'ПУ',z:[2,3],r:'pu'},'СВД Драгунова':{nm:'ПСО-1',z:[2,3,4],r:'pso'},'AWM':{nm:'Mil-Dot',z:[2,3,4],r:'mil'},'Barrett M82':{nm:'Mil-Hash',z:[2,3,4],r:'mil'}};
+const scOf=w=>SCOPES[w.n]||{nm:'Оптика',z:[2,3],r:'mil'};
+const zoomT=()=>{const z=scOf(cur).z;return z[Math.min(cur._zi||0,z.length-1)]};
+let zoomCur=2,scKey='',scHit=-1e9;
+const SCC=SCOPE.getContext('2d'),ZB=E('zb');
+function stepZoom(d,wrap){
+ if(!(scoped&&cur.sn&&!rel&&!inspect))return;const n=scOf(cur).z.length,i0=cur._zi||0;
+ const i=wrap?(i0+d+n)%n:Math.max(0,Math.min(n-1,i0+d));if(i===i0)return;
+ cur._zi=i;snd(.02,1700,.22);setTimeout(()=>snd(.015,2600,.15),45)}
+function drawScope(mag){
+ const W=V.clientWidth,H=V.clientHeight,dp=Math.min(2,devicePixelRatio||1),hit=performance.now()-scHit<160,sc=scOf(cur),zt=zoomT(),D=Math.abs(targetZ);
+ const key=[W,H,cam.fov.toFixed(2),cur.n,balVer,D,hit,zt].join();if(key===scKey)return;scKey=key;
+ if(SCOPE.width!==(W*dp|0)||SCOPE.height!==(H*dp|0)){SCOPE.width=W*dp|0;SCOPE.height=H*dp|0}
+ const c=SCC,cx=W/2,cy=H/2,R=H*.46,T=Math.PI*2,ppm=H/2/Math.tan(cam.fov*Math.PI/360)/1000; // пикселей на 1 мил
+ c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,W,H);
+ c.fillStyle='#000';c.beginPath();c.rect(0,0,W,H);c.moveTo(cx+R,cy);c.arc(cx,cy,R,0,T);c.fill('evenodd');
+ const g=c.createRadialGradient(cx,cy,R*.72,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');
+ c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,T);c.fill();
+ c.strokeStyle=hit?'#ef4444':'#2a2a2a';c.lineWidth=hit?4:3;c.beginPath();c.arc(cx,cy,R,0,T);c.stroke();
+ c.save();c.beginPath();c.arc(cx,cy,R-1,0,T);c.clip();
+ const th=Math.max(1,R*.012),gap=Math.max(3,R*.025),r=sc.r;
+ const L=(x1,y1,x2,y2,w)=>{c.beginPath();c.moveTo(cx+x1,cy+y1);c.lineTo(cx+x2,cy+y2);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=w+1.6;c.stroke();c.strokeStyle='#0a0a0a';c.lineWidth=w;c.stroke()};
+ const step=[.5,1,2,5,10,20,50].find(v=>v*ppm>=9)||50,sp=step*ppm,tk=r==='pu'?.4:.45;
+ [[-1,0],[1,0],[0,1],[0,-1]].forEach(([dx,dy],i)=>{
+  const thk=i<3||r==='mil',inn=thk?tk:.55;
+  L(dx*gap,dy*gap,dx*R*inn,dy*R*inn,th);if(thk)L(dx*R*inn,dy*R*inn,dx*R,dy*R,th*3);
+  for(let k=1;k*sp<R*inn;k++){const d=k*sp;
+   if(r==='mil'){c.fillStyle='#0a0a0a';c.beginPath();c.arc(cx+dx*d,cy+dy*d,Math.max(1.6,th*1.4),0,T);c.fill()}
+   else L(dx*d-dy*3,dy*d-dx*3,dx*d+dy*3,dy*d+dx*3,th*.8)}});
+ if(r==='pso'){const a=R*.14;L(0,0,-a,a,th*1.3);L(0,0,a,a,th*1.3);
+  const B=balStd(cur);if(B)[200,300].forEach(m=>{const y=-B.off(m)/m*1000*ppm;if(y>4&&y<R*.9){L(-R*.1,y,R*.1,y,th);c.fillStyle='#0a0a0a';c.font='9px system-ui';c.textAlign='right';c.fillText(String(m/100),cx-R*.1-3,cy+y+3)}})}
+ c.restore();
+ c.fillStyle='rgba(235,235,235,.92)';c.textAlign='center';
+ c.font='700 '+Math.max(11,R*.1|0)+'px system-ui';c.fillText('×'+zt+'  '+sc.nm,cx,cy-R*.8);
+ c.font=Math.max(9,R*.07|0)+'px system-ui';c.fillText('риска = '+step+' мил = '+(step*D/10).toFixed(1)+' см на '+D.toFixed(0)+' м',cx,cy+R*.8);
+ if(!coarse&&sc.z.length>1)c.fillText('колесо / Z / Q / E — кратность',cx,cy+R*.9)}
 
 // Shooting
 let RAYL=null;const rayList=()=>RAYL||(RAYL=[...(targetMode==='dummy'?TGS.flatMap(t=>t.ALL):[CHEST]),...ENV.filter(m=>m.visible)]);
@@ -3997,7 +4035,7 @@ function fire(){
   let m=(k==='heart'?'Сердце':NM[k])+': −'+agg[k];if(armorGone[k])m+=' (броня разрушена)';
   if((k==='head'||k==='heart')&&w.need>1&&shotCrit<w.need)m+=' · крит '+shotCrit+'/'+w.need;log(m)}
  if(any&&R_.on&&!R_.end&&R_.t0)R_.hits++;
- if(!any&&!cHit&&!w.rpg)log('Промах.');
+ if(any||cHit)scHit=performance.now();if(!any&&!cHit&&!w.rpg)log('Промах.');
  {let q=0;if(cHit)q={10:6,9:4,8:3,7:2,6:1.2,5:.8}[cBest]||.4;else if(any)q=shotCrit>0?5:2.2;gainXP(w,q)}
  if(any){shotTg.sway=Math.min(shotTg.sway+w.dmg*.0006*Math.sqrt(w.pel),.07);snd(.03,4200,.18);E('cross').classList.add('hit');setTimeout(()=>E('cross').classList.remove('hit'),110)}
  const tg=shotTg;if(tg){if(tg.alive){if(shotCrit>=w.need)kill(tg,critPart==='heart'?'попадание в сердце':'попадание в голову');else if(tg.T.torso.hp<=0)kill(tg,'торс разрушен')}refresh(tg)}
@@ -4022,7 +4060,7 @@ document.addEventListener('mousemove',e=>{
  if(locked&&!inspect)look(e.movementX,e.movementY,.0022)
 });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{if(inspect){e.preventDefault();inspZoom=Math.max(.65,Math.min(1.8,inspZoom-e.deltaY*.001))}},{passive:false});
+cv.addEventListener('wheel',e=>{if(inspect){e.preventDefault();inspZoom=Math.max(.65,Math.min(1.8,inspZoom-e.deltaY*.001))}else if(scoped&&cur.sn){e.preventDefault();stepZoom(e.deltaY<0?1:-1)}},{passive:false});
 cv.addEventListener('pointerdown',e=>{
  if(inspect){
   if(e.pointerType==='mouse'){mDrag=true}
@@ -4060,7 +4098,8 @@ function updFlag(t){const sp=WIND.on?WIND.s*gustK(t):0,k=Math.min(1,sp/9);FLAG.r
  RIB.rotation.z=-(1-k)*1.35+Math.sin(t*(3+sp))*.07*k;RIB.rotation.y=Math.sin(t*(2+sp*.6))*.18*k}
 const RH=E('rh');
 E('sb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(inspect)toggleInspect(false);if(!rel){scoped=!scoped;if(scoped)adsBloom=0}});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Shift'){holdBreath(true);return}if(e.key>='1'&&e.key<='9'&&+e.key<=WS.length)setW(+e.key-1);else if(/^[rк]$/i.test(e.key))startReload();else if(/^[fа]$/i.test(e.key))toggleInspect();else if(e.code==='Space'){e.preventDefault();if(!R_.on)respawn()}});
+ZB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();stepZoom(1,true)});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Shift'){holdBreath(true);return}if(e.code==='KeyZ'||e.code==='KeyE'||e.code==='KeyQ'){stepZoom(e.code==='KeyQ'?-1:1,e.code==='KeyZ');return}if(e.key>='1'&&e.key<='9'&&+e.key<=WS.length)setW(+e.key-1);else if(/^[rк]$/i.test(e.key))startReload();else if(/^[fа]$/i.test(e.key))toggleInspect();else if(e.code==='Space'){e.preventDefault();if(!R_.on)respawn()}});
 
 addEventListener('keyup',e=>{if(e.key==='Shift')holdBreath(false)});
 function rs(){const w=V.clientWidth,h=V.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();lastFov=cam.fov}
@@ -4136,8 +4175,13 @@ let last=performance.now();setW(0);respawn();
  if(Math.abs(targetAp-ap)<.002)ap=targetAp;
  const easeAp=ap*ap*(3-2*ap);
  inspP+=((inspect?1:0)-inspP)*Math.min(1,dt*.016);
- const fov=70+(cur.fov-70)*easeAp;if(Math.abs(fov-lastFov)>.03){lastFov=cam.fov=fov;cam.updateProjectionMatrix()}
- SCOPE.classList.toggle('on',!!cur.sn&&ap>.72&&!inspect);
+ if(cur.sn){const zt=zoomT();zoomCur=(scoped&&ap>.4&&Math.abs(zt-zoomCur)>.004)?zoomCur+(zt-zoomCur)*Math.min(1,dt*.016):zt}
+ const tf=cur.sn?2*Math.atan(SC_BASE/zoomCur)*180/Math.PI:cur.fov;
+ const fov=70+(tf-70)*easeAp;if(Math.abs(fov-lastFov)>.02){lastFov=cam.fov=fov;cam.updateProjectionMatrix()}
+ const scOn=!!cur.sn&&ap>.45&&!inspect;SCOPE.classList.toggle('on',scOn);
+ if(scOn){const o=Math.min(1,(ap-.45)/.4);if(SCOPE._o!==o){SCOPE._o=o;SCOPE.style.opacity=o}drawScope(zoomCur)}
+ const zs=coarse&&scoped&&!!cur.sn&&ap>.3&&scOf(cur).z.length>1?'block':'none';if(zs!==ZB._d){ZB._d=zs;ZB.style.display=zs}
+ if(zs==='block'){const zl='×'+zoomT();if(ZB.textContent!==zl)ZB.textContent=zl}
  VM.visible=!(cur.sn&&ap>.72&&!inspect);
  updateAim(dt,now/1000);
  const kickMul=scoped?.014:.024;
