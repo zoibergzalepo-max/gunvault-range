@@ -1262,46 +1262,78 @@ function augTex(kind){
  const x=c.getContext('2d');
  if(kind==='poly_od'){
   x.fillStyle='#2b3621';x.fillRect(0,0,256,256);
-  for(let i=0;i<5600;i++){
-   const v=34+(Math.random()*20|0);
-   x.fillStyle=`rgba(${v},${v+11},${Math.max(12,v-10)},0.38)`;
-   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  for(let i=0;i<7200;i++){
+   const v=32+(Math.random()*26|0);
+   x.fillStyle=`rgba(${v},${v+12},${Math.max(10,v-10)},0.42)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.4,1.4);
+  }
+  for(let i=0;i<35;i++){
+   x.fillStyle='rgba(18,24,14,0.12)';
+   x.fillRect(0,Math.random()*256,256,1);
   }
  }else if(kind==='poly_blk'){
   x.fillStyle='#131518';x.fillRect(0,0,256,256);
-  for(let i=0;i<5600;i++){
-   const v=14+(Math.random()*14|0);
-   x.fillStyle=`rgba(${v},${v+1},${v+3},0.42)`;
-   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  for(let i=0;i<7200;i++){
+   const v=14+(Math.random()*18|0);
+   x.fillStyle=`rgba(${v},${v+1},${v+3},0.46)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.4,1.4);
+  }
+  for(let i=0;i<35;i++){
+   x.fillStyle='rgba(40,42,46,0.10)';
+   x.fillRect(0,Math.random()*256,256,1);
   }
  }else if(kind==='rec'){
   x.fillStyle='#24282f';x.fillRect(0,0,256,256);
-  for(let i=0;i<4800;i++){
-   const v=28+(Math.random()*20|0);
-   x.fillStyle=`rgba(${v},${v+2},${v+5},0.42)`;
+  for(let i=0;i<5400;i++){
+   const v=28+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.44)`;
    x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
   }
-  for(let i=0;i<60;i++){
-   const yy=Math.random()*256,v=48+(Math.random()*20|0);
-   x.fillStyle=`rgba(${v},${v+2},${v+5},0.14)`;
+  for(let i=0;i<70;i++){
+   const yy=Math.random()*256,v=48+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.16)`;
    x.fillRect(Math.random()*180,yy,35+Math.random()*65,1);
   }
+ }else if(kind==='mag_waffle'){
+  x.fillStyle='#8c7e62';x.fillRect(0,0,256,256);
+  x.strokeStyle='rgba(58,50,36,0.55)';x.lineWidth=4;
+  for(let i=0;i<256;i+=32){
+   x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();
+   x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();
+  }
+  for(let i=0;i<2500;i++){
+   const v=110+(Math.random()*40|0);
+   x.fillStyle=`rgba(${v},${v-10},${v-28},0.18)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+ }else if(kind==='decal'){
+  c.width=512;c.height=128;
+  x.clearRect(0,0,512,128);
+  x.fillStyle='rgba(205,212,200,0.82)';
+  x.font='bold 34px Arial, sans-serif';x.fillText('STEYR AUG',18,46);
+  x.font='bold 20px Arial, sans-serif';
+  x.fillStyle='rgba(175,182,172,0.75)';
+  x.fillText('CAL. 5.56x45 (.223 REM) · AUSTRIA',18,82);
+  x.fillRect(18,58,340,2);
  }
  const t=new THREE.CanvasTexture(c);
- t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ if(kind!=='decal'){t.wrapS=t.wrapT=THREE.RepeatWrapping;}
  t.anisotropy=4;
  return t;
 }
 const TX_AUG_OD=augTex('poly_od');TX_AUG_OD.repeat.set(22,22);
 const TX_AUG_BLK=augTex('poly_blk');TX_AUG_BLK.repeat.set(22,22);
 const TX_AUG_REC=augTex('rec');TX_AUG_REC.repeat.set(20,20);
-MAT.aug_od=new THREE.MeshStandardMaterial({map:TX_AUG_OD,bumpMap:TX_AUG_OD,bumpScale:.0028,color:0xd8dfd0,roughness:.62,metalness:.05});
-MAT.aug_blk=new THREE.MeshStandardMaterial({map:TX_AUG_BLK,bumpMap:TX_AUG_BLK,bumpScale:.0028,color:0xc8ccd2,roughness:.60,metalness:.06});
-MAT.aug_rec=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x3c414a,roughness:.36,metalness:.76});
-MAT.aug_rec_od=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0020,color:0x435036,roughness:.44,metalness:.58});
+const TX_AUG_MAG=augTex('mag_waffle');TX_AUG_MAG.repeat.set(2,3);
+const TX_AUG_DEC=augTex('decal');
+MAT.aug_od=new THREE.MeshStandardMaterial({map:TX_AUG_OD,bumpMap:TX_AUG_OD,bumpScale:.0032,color:0xd8dfd0,roughness:.60,metalness:.05});
+MAT.aug_blk=new THREE.MeshStandardMaterial({map:TX_AUG_BLK,bumpMap:TX_AUG_BLK,bumpScale:.0032,color:0xc8ccd2,roughness:.58,metalness:.06});
+MAT.aug_rec=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0022,color:0x3c414a,roughness:.34,metalness:.78});
+MAT.aug_rec_od=new THREE.MeshStandardMaterial({map:TX_AUG_REC,bumpMap:TX_AUG_REC,bumpScale:.0022,color:0x435036,roughness:.42,metalness:.60});
 MAT.aug_pad=new THREE.MeshStandardMaterial({color:0x16171a,roughness:.88,metalness:.03});
-MAT.aug_mag=new THREE.MeshStandardMaterial({color:0x8a7d62,roughness:.32,metalness:.08,transparent:true,opacity:.78});
+MAT.aug_mag=new THREE.MeshStandardMaterial({map:TX_AUG_MAG,bumpMap:TX_AUG_MAG,bumpScale:.0025,color:0x9c8e70,roughness:.30,metalness:.08,transparent:true,opacity:.76});
 MAT.aug_brass=new THREE.MeshStandardMaterial({color:0xd8ab44,roughness:.24,metalness:.88});
+MAT.aug_dec=new THREE.MeshStandardMaterial({map:TX_AUG_DEC,transparent:true,roughness:.5,metalness:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 
 
 
@@ -2650,8 +2682,13 @@ function extraParts(g,s,z0,zf,tz,yTop){
   for(let k=0;k<6;k++){
    g.add(vb(.043,.0020,.0016,0,.018-k*.017,z0+.0165,BLK));
   }
-  // Задняя антабка / штифт разборки приклада
+  // Задняя антабка / штифт разборки приклада и кнопка фиксатора затыльника
   g.add(vcx(.0042,.052,0,-.056,z0-.024,MET,14));
+  g.add(vcx(.0055,.006,-.024,-.056,z0-.024,BLK,12));
+  g.add(vcx(.0035,.042,0,-.016,z0-.065,MET,12)); // штифт УСМ в прикладе
+  // Маркировка STEYR AUG на левой стороне корпуса
+  const augDec=new THREE.Mesh(new THREE.PlaneGeometry(.082,.020),MAT.aug_dec);
+  augDec.rotation.y=-Math.PI/2;augDec.position.set(-.0242,-.012,z0-.095);g.add(augDec);
 
   // Окно выброса гильз справа, заглушка слева и подвижная затворная группа
   const ejZ=z0-.105;
@@ -2674,6 +2711,14 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.003,.004,.095,-.0175,.021,recZF+.055,BLK));
   g.add(tilt(vb(.006,.008,.024,-.022,.022,chZ,MET),.24));
   g.add(vcx(.0055,.018,-.028,.027,chZ-.006,PAD,14));
+  // Кнопка-фиксатор быстросъёмного ствола справа на ресивере
+  g.add(vb(.005,.012,.016,.0185,.012,recZF+.022,BLK));
+  g.add(vcx(.0035,.006,.0205,.012,recZF+.022,MET,10));
+  if(isA3){
+   // Кнопка затворной задержки (bolt catch) на AUG A3 слева за шахтой магазина
+   g.add(vb(.004,.014,.022,-.0245,-.026,z0-.082,BLK));
+   g.add(vb(.002,.008,.014,-.0260,-.026,z0-.082,MET));
+  }
 
   // 2. ПИСТОЛЕТНАЯ РУКОЯТКА (эргономичная, тоньше) И ТОНКАЯ СПУСКОВАЯ СКОБА
   const gripSh=new THREE.Shape();
