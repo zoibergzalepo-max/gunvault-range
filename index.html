@@ -1419,7 +1419,7 @@ const SPEC={
  'HK417':                {L:.40,h:.072,w:.048,rc:'b',B:.38,hl:.29,ht:'q',hm:'b',st:'c',mg:'s',ml:.15,mc:'b',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
  'FN FAL':               {L:.30,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.125,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
  'FN SCAR-H':            {L:.40,h:.078,w:.050,rc:'t',B:.33,hl:.26,ht:'q',hm:'t',st:'c',mg:'s',ml:.14,mc:'t',gm:'g',sg:'d',mb:1,gz:-.060,mz:-.205},
- 'Steyr AUG':            {z0:.22,L:.38,h:.076,w:.048,rc:'aug_od',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.076},
+ 'Steyr AUG':            {z0:.22,L:.38,h:.076,w:.048,rc:'aug_od',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.076,fov:34},
  'Steyr AUG A3':         {z0:.22,L:.38,h:.076,w:.048,rc:'aug_blk',B:.24,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.145,mc:'aug_mag',mz:.095,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.078},
  'Remington 870':        {L:.215,h:.062,w:.044,rc:'m',B:.47,br:.0115,hl:.20,ht:'p',hm:'w',st:'remw',mg:0,gr:0,tg:-.038,tube:1,rem:1,sg:'none',aimY:.038},
  'Remington 870 Tactical':{L:.215,h:.062,w:.044,rc:'b',B:.43,br:.012,hl:.20,ht:'p',hm:'g',st:'remp',mg:0,gr:0,sg:'d',tube:1,rem:1},
@@ -2675,25 +2675,25 @@ function extraParts(g,s,z0,zf,tz,yTop){
   if(g.userData.bolt){
    g.userData.bolt.add(vb(.0030,.016,.054,W/2+.0005,.004,ejZ,SLV));
   }
-  // Заглушка левого окна выброса и штифт разборки корпуса (takedown latch)
-  g.add(vb(.0022,.020,.058,-W/2-.0002,.004,ejZ,PAD));
-  g.add(vb(.012,.010,.018,-W/2-.0012,-.038,z0-.165,BLK));
-  g.add(vb(.012,.010,.018,W/2+.0012,-.038,z0-.165,BLK));
+  // Заглушка левого окна выброса и штифт разборки корпуса (takedown latch) вплотную к корпусу
+  g.add(vb(.0016,.020,.058,-.0236,.004,ejZ,PAD));
+  g.add(vb(.004,.010,.018,-.0232,-.038,z0-.165,BLK));
+  g.add(vb(.004,.010,.018,.0232,-.038,z0-.165,BLK));
 
   // 2. ЛИТАЯ СПУСКОВАЯ СКОБА НА ВСЮ РУКУ (CUTLASS GUARD) И ПИСТОЛЕТНАЯ РУКОЯТКА
-  // Фирменная сплошная защита руки Steyr AUG (идёт от нижней части ложи вниз и назад к рукоятке)
+  // Фирменная сплошная защита руки Steyr AUG (передняя стойка идёт вперёд вдоль ствола без изгиба внутрь)
   const guardOut=[
-   [z0-.260,-.016],
-   [z0-.276,-.026],
-   [z0-.296,-.096],
-   [z0-.290,-.108],
-   [z0-.232,-.108],
+   [z0-.305,-.018],
+   [z0-.296,-.042],
+   [z0-.286,-.098],
+   [z0-.278,-.108],
+   [z0-.230,-.108],
    [z0-.218,-.094],
    [z0-.218,-.020]
   ];
   const guardIn=[
-   [z0-.256,-.026],
-   [z0-.274,-.094],
+   [z0-.282,-.026],
+   [z0-.270,-.094],
    [z0-.234,-.094],
    [z0-.232,-.026]
   ];
@@ -2779,11 +2779,16 @@ function extraParts(g,s,z0,zf,tz,yTop){
    g.add(vc(.0190,.018,0,scY,scZF-.046,REC,26));
    g.add(vcone(.0155,.0180,.022,0,scY,scZ0+.016,REC));
    g.add(vc(.0185,.016,0,scY,scZ0+.032,PAD,26)); // резиновый наглазник окуляра
-   // Линзы прицела (без Z-fighting)
-   const lF=new THREE.Mesh(new THREE.CircleGeometry(.0165,24),MAT.gl);
+   // Линзы прицела (полупрозрачные, чтобы сквозь прицел Swarovski была видна цель)
+   const lF=new THREE.Mesh(new THREE.CircleGeometry(.0165,24),MAT.holoGl);
    lF.rotation.y=Math.PI;lF.position.set(0,scY,scZF-.0553);g.add(lF);
-   const lR=new THREE.Mesh(new THREE.CircleGeometry(.0155,24),MAT.gl);
+   const lR=new THREE.Mesh(new THREE.CircleGeometry(.0155,24),MAT.holoGl);
    lR.position.set(0,scY,scZ0+.0403);g.add(lR);
+   // Прицельная марка Swarovski (тонкое кольцо с перекрестием внутри трубы)
+   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0035,.0042,24),BLK);
+   retRing.position.set(0,scY,scZF-.020);g.add(retRing);
+   g.add(vb(.029,.0005,.0005,0,scY,scZF-.020,BLK));
+   g.add(vb(.0005,.029,.0005,0,scY,scZF-.020,BLK));
    // Барабанчики поправок с защитными колпачками
    g.add(vc(.0065,.012,0,scY+.018,tubeMid-.006,MET,14));
    g.add(vcx(.0065,.012,.018,scY,tubeMid-.006,MET,14));
