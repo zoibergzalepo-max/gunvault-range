@@ -1256,59 +1256,236 @@ MAT.svt_steel=new THREE.MeshStandardMaterial({map:TX_SVT_STEEL,bumpMap:TX_SVT_ST
 MAT.svt_shroud=new THREE.MeshStandardMaterial({map:TX_SVT_STEEL,bumpMap:TX_SVT_STEEL,bumpScale:.0022,color:0x343840,roughness:.42,metalness:.74});
 MAT.svt_bolt=new THREE.MeshStandardMaterial({color:0xd0d6de,roughness:.20,metalness:.92});
 
-// --- СВД: лакированная древесина (волокно вдоль ложа), чёрная краска ПСО-1, резина наглазника ---
+// --- СВД (индекс ГРАУ 6В1, 7,62×54R): ламинированная берёзовая фанера с продольными слоями шпона, нигрозиновое покрытие стали, молотковая эмаль ПСО-1 ---
 function svdWoodTex(){
- const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
- const gr=x.createLinearGradient(0,0,256,0);
- gr.addColorStop(0,'#8c3d16');gr.addColorStop(.26,'#a9531f');gr.addColorStop(.5,'#954419');gr.addColorStop(.74,'#b25b24');gr.addColorStop(1,'#873914');
- x.fillStyle=gr;x.fillRect(0,0,256,256);
- for(let xx=0;xx<256;xx++){
-  x.fillStyle=xx%3===0?'rgba(52,18,6,0.20)':'rgba(214,118,48,0.10)';
-  x.fillRect(xx,0,1.3,256);
-  if(xx%17===0){
-   x.strokeStyle='rgba(40,12,3,0.26)';x.lineWidth=1.3;
+ const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,512,0);
+ gr.addColorStop(0,'#7c3210');gr.addColorStop(.18,'#9e4819');gr.addColorStop(.38,'#883912');
+ gr.addColorStop(.56,'#ad541f');gr.addColorStop(.78,'#913f15');gr.addColorStop(1,'#782f0e');
+ x.fillStyle=gr;x.fillRect(0,0,512,512);
+ for(let xx=0;xx<512;xx++){
+  const wave=Math.sin(xx*0.14)*0.5+0.5;
+  x.fillStyle=xx%3===0?`rgba(44,13,3,${0.18+wave*0.14})`:`rgba(218,122,48,${0.08+wave*0.09})`;
+  x.fillRect(xx,0,1.4,512);
+  if(xx%19===0){
+   x.strokeStyle='rgba(36,10,2,0.32)';x.lineWidth=1.5;
    x.beginPath();x.moveTo(xx,0);
-   for(let yy=0;yy<=256;yy+=12)x.lineTo(xx+Math.sin(yy*0.035+xx)*3,yy);
+   for(let yy=0;yy<=512;yy+=10)x.lineTo(xx+Math.sin(yy*0.025+xx*0.3)*4.2,yy);
    x.stroke();
   }
  }
- for(let i=0;i<1600;i++){
-  x.fillStyle=Math.random()>.5?'rgba(40,12,3,0.14)':'rgba(220,128,56,0.12)';
-  x.fillRect(Math.random()*256,Math.random()*256,1.2,10+Math.random()*24);
+ for(let i=0;i<3600;i++){
+  x.fillStyle=Math.random()>.5?'rgba(38,11,2,0.16)':'rgba(228,134,58,0.13)';
+  x.fillRect(Math.random()*512,Math.random()*512,1.2,12+Math.random()*32);
  }
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
+}
+function svdMetalTex(kind){
+ const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+ if(kind==='nigrosin'){
+  x.fillStyle='#1f2227';x.fillRect(0,0,256,256);
+  for(let i=0;i<6000;i++){
+   const v=24+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.42)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+  for(let i=0;i<90;i++){
+   const yy=Math.random()*256,v=48+(Math.random()*28|0);
+   x.fillStyle=`rgba(${v},${v+3},${v+7},0.16)`;
+   x.fillRect(Math.random()*180,yy,35+Math.random()*75,1);
+  }
+ }else if(kind==='pso_hammer'){
+  x.fillStyle='#343940';x.fillRect(0,0,256,256);
+  for(let i=0;i<2400;i++){
+   const px=Math.random()*256,py=Math.random()*256,r=1.5+Math.random()*3.2;
+   const g=x.createRadialGradient(px,py,0.2,px,py,r);
+   g.addColorStop(0,'rgba(74,80,88,0.45)');g.addColorStop(1,'rgba(28,31,36,0.45)');
+   x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();
+  }
+ }else if(kind==='decal'){
+  c.width=512;c.height=128;
+  x.clearRect(0,0,512,128);
+  x.fillStyle='rgba(210,215,222,0.88)';
+  x.font='bold 28px Arial, sans-serif';x.fillText('СВД · 7,62×54R',18,38);
+  x.font='bold 20px Arial, sans-serif';x.fillStyle='rgba(185,192,200,0.82)';
+  x.fillText('ИЖМАШ · № КР 4812 · 1974',18,70);
+  x.strokeStyle='rgba(210,215,222,0.88)';x.lineWidth=2.5;
+  x.beginPath();x.moveTo(390,18);x.lineTo(418,68);x.lineTo(362,68);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(390,64);x.lineTo(390,26);x.moveTo(383,36);x.lineTo(390,26);x.lineTo(397,36);x.stroke();
+  x.font='bold 18px Arial, sans-serif';x.fillText('ПСО-1 4×24 · № 740915',18,108);
+ }
+ const t=new THREE.CanvasTexture(c);
+ if(kind!=='decal'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);}
+ t.anisotropy=4;return t;
 }
 const TX_SVD_WV=svdWoodTex();                                   // волокно вдоль v (для токарных деталей цевья)
 const TX_SVD_WH=TX_SVD_WV.clone();TX_SVD_WH.needsUpdate=true;   // волокно вдоль z (для боковых контуров приклада)
 TX_SVD_WH.center.set(.5,.5);TX_SVD_WH.rotation=Math.PI/2;TX_SVD_WH.repeat.set(3,3);
-MAT.svd_wood=new THREE.MeshStandardMaterial({map:TX_SVD_WH,bumpMap:TX_SVD_WH,bumpScale:.0025,color:0xffffff,roughness:.34,metalness:.05});
-MAT.svd_woodv=new THREE.MeshStandardMaterial({map:TX_SVD_WV,bumpMap:TX_SVD_WV,bumpScale:.0025,color:0xffffff,roughness:.34,metalness:.05});
-MAT.svd_paint=new THREE.MeshStandardMaterial({color:0x2a2d31,roughness:.62,metalness:.22});
-MAT.svd_rubber=new THREE.MeshStandardMaterial({color:0x16171a,roughness:.94,metalness:.02});
-MAT.svd_hood=MAT.m.clone();MAT.svd_hood.side=THREE.DoubleSide;
+const TX_SVD_MET=svdMetalTex('nigrosin'),TX_PSO_HAM=svdMetalTex('pso_hammer'),TX_SVD_DEC=svdMetalTex('decal');
+MAT.svd_wood=new THREE.MeshStandardMaterial({map:TX_SVD_WH,bumpMap:TX_SVD_WH,bumpScale:.0030,color:0xffffff,roughness:.32,metalness:.05});
+MAT.svd_woodv=new THREE.MeshStandardMaterial({map:TX_SVD_WV,bumpMap:TX_SVD_WV,bumpScale:.0030,color:0xffffff,roughness:.32,metalness:.05});
+MAT.svd_steel=new THREE.MeshStandardMaterial({map:TX_SVD_MET,bumpMap:TX_SVD_MET,bumpScale:.0022,color:0x323740,roughness:.34,metalness:.82});
+MAT.svd_dark=new THREE.MeshStandardMaterial({map:TX_SVD_MET,bumpMap:TX_SVD_MET,bumpScale:.0025,color:0x1e2126,roughness:.44,metalness:.74});
+MAT.svd_paint=new THREE.MeshStandardMaterial({map:TX_PSO_HAM,bumpMap:TX_PSO_HAM,bumpScale:.0028,color:0x525862,roughness:.48,metalness:.46});
+MAT.svd_rubber=new THREE.MeshStandardMaterial({color:0x151619,roughness:.94,metalness:.02});
+MAT.svd_hood=MAT.svd_steel.clone();MAT.svd_hood.side=THREE.DoubleSide;
+MAT.svd_dec=new THREE.MeshStandardMaterial({map:TX_SVD_DEC,transparent:true,roughness:.45,metalness:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 
-// --- ПКМ (Пулемёт Калашникова модернизированный): материалы воронёной стали, оливкового короба и ламинированной фанеры ---
-function pkmSteelTex(){
+// --- ПКМ (Пулемёт Калашникова модернизированный, 6П6, 7,62×54R): воронёная штампованная сталь, краска 4БО на коробе и ламинированная фанера ---
+function pkmTex(kind){
  const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
- x.fillStyle='#1b1d21';x.fillRect(0,0,256,256);
- for(let i=0;i<5000;i++){
-  const v=22+(Math.random()*22|0);
-  x.fillStyle=`rgba(${v},${v+2},${v+5},0.42)`;
-  x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+ if(kind==='steel'){
+  x.fillStyle='#191b1f';x.fillRect(0,0,256,256);
+  for(let i=0;i<6200;i++){
+   const v=20+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.44)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+  for(let i=0;i<80;i++){
+   const yy=Math.random()*256,v=46+(Math.random()*28|0);
+   x.fillStyle=`rgba(${v},${v+3},${v+7},0.18)`;
+   x.fillRect(Math.random()*180,yy,30+Math.random()*75,1);
+  }
+ }else if(kind==='box4bo'){
+  x.fillStyle='#465232';x.fillRect(0,0,256,256);
+  for(let i=0;i<5500;i++){
+   const v=58+(Math.random()*26|0);
+   x.fillStyle=`rgba(${v},${v+12},${Math.max(20,v-18)},0.36)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.6,1.6);
+  }
+  for(let i=0;i<42;i++){
+   x.strokeStyle=Math.random()>.4?'rgba(145,152,158,0.22)':'rgba(28,34,18,0.28)';
+   x.lineWidth=1.1;x.beginPath();
+   const sx=Math.random()*240,sy=Math.random()*240;
+   x.moveTo(sx,sy);x.lineTo(sx+(Math.random()-.5)*28,sy+(Math.random()-.5)*18);x.stroke();
+  }
+ }else if(kind==='decal'){
+  c.width=512;c.height=128;
+  x.clearRect(0,0,512,128);
+  x.fillStyle='rgba(206,212,218,0.88)';
+  x.font='bold 28px Arial, sans-serif';x.fillText('ПКМ · 6П6 · 7,62×54R',16,38);
+  x.font='bold 20px Arial, sans-serif';x.fillStyle='rgba(182,188,196,0.82)';
+  x.fillText('ЗИД · № АБ 3904 · 1981',16,72);
+  x.font='bold 18px Arial, sans-serif';x.fillStyle='rgba(218,224,200,0.85)';
+  x.fillText('ЛЕНТА 100 ПАТР. · 7,62 ЛПС / Б-32',16,108);
  }
- for(let i=0;i<65;i++){
-  const yy=Math.random()*256,v=44+(Math.random()*26|0);
-  x.fillStyle=`rgba(${v},${v+3},${v+7},0.16)`;
-  x.fillRect(Math.random()*180,yy,30+Math.random()*70,1);
- }
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);t.anisotropy=4;return t;
+ const t=new THREE.CanvasTexture(c);
+ if(kind!=='decal'){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='box4bo'?8:16,kind==='box4bo'?8:16);}
+ t.anisotropy=4;return t;
 }
-const TX_PKM_STEEL=pkmSteelTex();
-MAT.pkm_blk=new THREE.MeshStandardMaterial({map:TX_PKM_STEEL,bumpMap:TX_PKM_STEEL,bumpScale:.0020,color:0x2b2f36,roughness:.36,metalness:.82});
-MAT.pkm_park=new THREE.MeshStandardMaterial({map:TX_PKM_STEEL,bumpMap:TX_PKM_STEEL,bumpScale:.0024,color:0x3f444d,roughness:.44,metalness:.74});
-MAT.pkm_box=new THREE.MeshStandardMaterial({color:0x4e5938,roughness:.46,metalness:.38});
+const TX_PKM_STEEL=pkmTex('steel'),TX_PKM_BOX=pkmTex('box4bo'),TX_PKM_DEC=pkmTex('decal');
+MAT.pkm_blk=new THREE.MeshStandardMaterial({map:TX_PKM_STEEL,bumpMap:TX_PKM_STEEL,bumpScale:.0022,color:0x282c33,roughness:.34,metalness:.84});
+MAT.pkm_park=new THREE.MeshStandardMaterial({map:TX_PKM_STEEL,bumpMap:TX_PKM_STEEL,bumpScale:.0026,color:0x3c424b,roughness:.42,metalness:.76});
+MAT.pkm_box=new THREE.MeshStandardMaterial({map:TX_PKM_BOX,bumpMap:TX_PKM_BOX,bumpScale:.0025,color:0x8e9c74,roughness:.44,metalness:.36});
 MAT.pkm_wood=MAT.svd_wood;
 MAT.pkm_woodv=MAT.svd_woodv;
+MAT.pkm_dec=new THREE.MeshStandardMaterial({map:TX_PKM_DEC,transparent:true,roughness:.45,metalness:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+
+// --- АК-47 (7,62×39, фрезерованная коробка, лакированная фанера) и АК-103 (7,62×39, чёрный стеклонаполненный полиамид ПА6) ---
+function akTex(kind){
+ const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+ if(kind==='wood'){
+  const gr=x.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#802b0c');gr.addColorStop(.25,'#a64215');gr.addColorStop(.52,'#8d330f');
+  gr.addColorStop(.78,'#b34c1a');gr.addColorStop(1,'#7a280b');
+  x.fillStyle=gr;x.fillRect(0,0,256,256);
+  for(let yy=0;yy<256;yy++){
+   const wv=Math.sin(yy*0.18)*0.5+0.5;
+   x.fillStyle=yy%3===0?`rgba(42,10,2,${0.22+wv*0.14})`:`rgba(220,108,42,${0.10+wv*0.08})`;
+   x.fillRect(0,yy,256,1.4);
+   if(yy%18===0){
+    x.strokeStyle='rgba(36,8,2,0.32)';x.lineWidth=1.4;
+    x.beginPath();x.moveTo(0,yy);
+    for(let xx=0;xx<=256;xx+=12)x.lineTo(xx,yy+Math.sin(xx*0.03+yy*0.2)*3.2);
+    x.stroke();
+   }
+  }
+  for(let i=0;i<2200;i++){
+   x.fillStyle=Math.random()>.5?'rgba(38,9,2,0.16)':'rgba(226,118,48,0.13)';
+   x.fillRect(Math.random()*256,Math.random()*256,14+Math.random()*28,1.2);
+  }
+ }else if(kind==='milled'){
+  x.fillStyle='#24282f';x.fillRect(0,0,256,256);
+  for(let i=0;i<5600;i++){
+   const v=28+(Math.random()*24|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+6},0.38)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+  for(let i=0;i<110;i++){
+   const yy=Math.random()*256,v=56+(Math.random()*32|0);
+   x.fillStyle=`rgba(${v},${v+3},${v+8},0.20)`;
+   x.fillRect(Math.random()*160,yy,40+Math.random()*80,1);
+  }
+ }else if(kind==='ak103_enamel'){
+  x.fillStyle='#191b1f';x.fillRect(0,0,256,256);
+  for(let i=0;i<6000;i++){
+   const v=20+(Math.random()*20|0);
+   x.fillStyle=`rgba(${v},${v+1},${v+3},0.44)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+ }else if(kind==='polyamide'){
+  x.fillStyle='#1d1f23';x.fillRect(0,0,256,256);
+  for(let i=0;i<8500;i++){
+   const v=22+(Math.random()*24|0);
+   x.fillStyle=`rgba(${v},${v+1},${v+3},0.48)`;
+   x.beginPath();x.arc(Math.random()*256,Math.random()*256,.7+Math.random()*.6,0,6.283);x.fill();
+  }
+ }else if(kind==='bakelite_grip'){
+  x.fillStyle='#7e2a14';x.fillRect(0,0,256,256);
+  for(let i=0;i<2200;i++){
+   x.fillStyle=Math.random()>.5?'rgba(38,8,3,0.24)':'rgba(176,74,34,0.20)';
+   x.fillRect(Math.random()*256,Math.random()*256,3,12);
+  }
+  x.strokeStyle='rgba(26,5,2,0.58)';x.lineWidth=2.2;
+  for(let xx=-256;xx<512;xx+=12){
+   x.beginPath();x.moveTo(xx,0);x.lineTo(xx+256,256);x.stroke();
+   x.beginPath();x.moveTo(xx+256,0);x.lineTo(xx,256);x.stroke();
+  }
+ }else if(kind==='ribbed_steel'){
+  x.fillStyle='#23262c';x.fillRect(0,0,256,256);
+  for(let i=0;i<4500;i++){
+   const v=26+(Math.random()*22|0);
+   x.fillStyle=`rgba(${v},${v+2},${v+5},0.38)`;
+   x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);
+  }
+  [46,108,170,222].forEach(ry=>{
+   x.fillStyle='rgba(12,14,16,0.72)';x.fillRect(10,ry,236,12);
+   x.fillStyle='rgba(92,98,108,0.34)';x.fillRect(12,ry+2,232,3);
+  });
+ }else if(kind==='decal47'||kind==='decal103'){
+  c.width=512;c.height=128;
+  x.clearRect(0,0,512,128);
+  x.fillStyle='rgba(212,216,222,0.88)';
+  if(kind==='decal47'){
+   x.font='bold 28px Arial, sans-serif';x.fillText('АК-47 · 7,62×39',18,38);
+   x.font='bold 20px Arial, sans-serif';x.fillStyle='rgba(186,192,200,0.82)';
+   x.fillText('ИЖМАШ · № ВГ 5419 · 1955',18,72);
+  }else{
+   x.font='bold 28px Arial, sans-serif';x.fillText('АК103 · 7,62×39',18,38);
+   x.font='bold 20px Arial, sans-serif';x.fillStyle='rgba(186,192,200,0.82)';
+   x.fillText('ИЖМАШ · СДЕЛАНО В РОССИИ',18,72);
+  }
+  x.strokeStyle='rgba(212,216,222,0.88)';x.lineWidth=2.5;
+  x.beginPath();x.moveTo(395,18);x.lineTo(423,68);x.lineTo(367,68);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(395,64);x.lineTo(395,26);x.moveTo(388,36);x.lineTo(395,26);x.lineTo(402,36);x.stroke();
+  x.font='bold 22px Arial, sans-serif';
+  x.fillText('АВ',290,42);x.fillText('ОД',290,74);
+ }
+ const t=new THREE.CanvasTexture(c);
+ if(!kind.startsWith('decal')){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='wood'?3:12,kind==='wood'?3:12);}
+ t.anisotropy=4;return t;
+}
+const TX_AK_WOOD=akTex('wood'),TX_AK_MILLED=akTex('milled'),TX_AK103_EN=akTex('ak103_enamel');
+const TX_AK_POLY=akTex('polyamide'),TX_AK_BGRIP=akTex('bakelite_grip'),TX_AK_RMAG=akTex('ribbed_steel');
+const TX_AK47_DEC=akTex('decal47'),TX_AK103_DEC=akTex('decal103');
+MAT.ak47_wood=new THREE.MeshStandardMaterial({map:TX_AK_WOOD,bumpMap:TX_AK_WOOD,bumpScale:.0032,color:0xffffff,roughness:.34,metalness:.05});
+MAT.ak47_rec=new THREE.MeshStandardMaterial({map:TX_AK_MILLED,bumpMap:TX_AK_MILLED,bumpScale:.0022,color:0x4a505a,roughness:.32,metalness:.84});
+MAT.ak47_mag=new THREE.MeshStandardMaterial({map:TX_AK_RMAG,bumpMap:TX_AK_RMAG,bumpScale:.0035,color:0x484e57,roughness:.36,metalness:.82});
+MAT.ak47_grip=new THREE.MeshStandardMaterial({map:TX_AK_BGRIP,bumpMap:TX_AK_BGRIP,bumpScale:.0055,color:0xffffff,roughness:.44,metalness:.08});
+MAT.ak47_dec=new THREE.MeshStandardMaterial({map:TX_AK47_DEC,transparent:true,roughness:.45,metalness:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+MAT.ak103_rec=new THREE.MeshStandardMaterial({map:TX_AK103_EN,bumpMap:TX_AK103_EN,bumpScale:.0022,color:0x272a30,roughness:.36,metalness:.78});
+MAT.ak103_poly=new THREE.MeshStandardMaterial({map:TX_AK_POLY,bumpMap:TX_AK_POLY,bumpScale:.0038,color:0x2d3036,roughness:.74,metalness:.06});
+MAT.ak103_dec=new THREE.MeshStandardMaterial({map:TX_AK103_DEC,transparent:true,roughness:.45,metalness:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 
 // --- Steyr AUG A1 / A3: процедурные материалы полимера, анодированного ресивера и полупрозрачного магазина ---
 function augTex(kind){
@@ -1497,8 +1674,8 @@ const SPEC={
  'MP5':                  {L:.265,h:.062,w:.044,rc:'b',B:.180,br:.0105,hl:.160,ht:'none',hm:'g',st:'mp5a2',mg:'mp5m',ml:.155,mw:.038,mxw:.023,mc:'b',gr:0,gm:'g',gz:-.048,mz:-.182,sg:'none',u:'mp5',aimY:.046},
  'MP5SD':                {L:.215,h:.065,w:.044,rc:'b',B:.365,br:.022,hl:0,ht:'none',hm:'g',st:'mp5sd',mg:'mp5m',ml:.16,mw:.038,mxw:.023,mc:'b',gr:0,gm:'g',gz:-.048,mz:-.185,sg:'d',u:'mp5'},
  'MP7':                  {L:.24,h:.062,w:.044,rc:'b',B:.10,st:'c',mg:'s',ml:.14,mz:-.095,gr:0,fg:1,sg:'d',tg:-0.12},
- 'АК-47':                {L:.235,h:.064,w:.044,rc:'m',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'w',st:'akw',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'m',gm:'bak',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
- 'АК-103':               {L:.235,h:.064,w:.044,rc:'b',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'b',st:'akp',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'b',gm:'g',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
+ 'АК-47':                {L:.235,h:.064,w:.044,rc:'ak47_rec',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'ak47_wood',st:'akw',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'ak47_mag',gm:'ak47_grip',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
+ 'АК-103':               {L:.235,h:.064,w:.044,rc:'ak103_rec',B:.385,hl:.135,gtl:.245,ht:'ak',hm:'ak103_poly',st:'akp',mg:'c',ml:.18,mw:.070,mxw:.030,mc:'ak103_poly',gm:'ak103_poly',gt:1,mb:1,ak:1,akCover:'classic',gz:-.046,mz:-.140,aimY:.058},
  'АК-12':                {L:.245,h:.068,w:.046,rc:'b',B:.385,hl:.165,gtl:.190,ht:'q',hm:'b',st:'akc',mg:'c545',ml:.18,mw:.066,mxw:.028,mc:'b',gm:'g',gt:1,mb:1,sg:'d',ak:1,akCover:'rail',akRail:1,gz:-.046,mz:-.145,aimY:.076},
  'M4A1':                 {L:.176,h:.064,w:.044,rc:'m4r',B:.355,hl:.195,ht:'r',hm:'b',st:'m4',mg:'m4s',ml:.148,mw:.046,mxw:.025,mc:'m4m',gm:'g',sg:'m4carry',mb:0,u:'m4',gz:-.042,mz:-.136,gr:0,aimY:.076},
  'HK416':                {L:.34,h:.068,w:.045,rc:'b',B:.30,hl:.25,ht:'q',hm:'b',st:'c',mg:'s',ml:.14,mc:'b',gm:'g',sg:'d',mb:1,gz:-.055,mz:-.185},
@@ -1984,7 +2161,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
    const yb=v=>bY+v*.001;                       // v — высота над осью канала ствола, мм
    const px=(a,b)=>[zd((1110-a)*KMM),yb((458-b)*KMM)]; // точка опорного фото → (z,y) модели
    const PP=a=>a.map(p=>px(p[0],p[1]));
-   const WH=MAT.svd_wood, WV=MAT.svd_woodv, ST=MAT.m, DK=MAT.b, PT=MAT.svd_paint, RB=MAT.svd_rubber, SV=MAT.s, BRS=MAT.br;
+   const WH=MAT.svd_wood, WV=MAT.svd_woodv, ST=MAT.svd_steel, DK=MAT.svd_dark, PT=MAT.svd_paint, RB=MAT.svd_rubber, SV=MAT.s, BRS=MAT.br;
    // скругление углов контура (квадратичные дуги)
    const rp=(Q,r,seg)=>{const out=[],n=Q.length;seg=seg||4;
     for(let i=0;i<n;i++){
@@ -2108,6 +2285,8 @@ function extraParts(g,s,z0,zf,tz,yTop){
    g.add(ex(rp(PP([[445,385],[492,385],[492,515],[445,515]]),.002,3),null,.005,ST,.0008,-.0235));
    g.add(vb(.018,.024,.106,-.018,yb(49),zd(425),ST));
    [[327,470],[327,487],[455,470],[455,487]].forEach(a=>{const q=px(a[0],a[1]);g.add(vcx(.0030,.0030,-.0267,q[1],q[0],BRS,10))});
+   {const svdDec=new THREE.Mesh(new THREE.PlaneGeometry(.088,.022),MAT.svd_dec);
+    svdDec.rotation.y=-Math.PI/2;svdDec.position.set(-.0214,yb(-4),zd(315));g.add(svdDec);}
  }else if(u==='svt'){
   // === СВТ-40 (Самозарядная винтовка Токарева обр. 1940 г.) ===
   const WD=MAT.svt_wood, ST=MAT.svt_steel, SH=MAT.svt_shroud, BL=MAT.svt_bolt, DK=MAT.b, MT=MAT.m;
@@ -3673,6 +3852,10 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(pkmEx(rp([[fsZ+.011,.025],[fsZ-.011,.025],[fsZ-.007,.0645],[fsZ+.006,.0645]],.0015,3),null,.0075,BLK,.001,3));
   g.add(vb(.0174,.004,.014,0,.0665,fsZ,BLK));
   [-1,1].forEach(sd=>g.add(pkmEx(rp([[fsZ+.008,.0645],[fsZ-.008,.0645],[fsZ-.007,.0798],[fsZ+.007,.0798]],.003,4),null,.0024,BLK,.0008,2,sd*.0075)));
+  {const pkmDec=new THREE.Mesh(new THREE.PlaneGeometry(.096,.024),MAT.pkm_dec);
+   pkmDec.rotation.y=-Math.PI/2;pkmDec.position.set(-W/2-.0005,.006,z0-.245);g.add(pkmDec);
+   const boxDec=new THREE.Mesh(new THREE.PlaneGeometry(.084,.021),MAT.pkm_dec);
+   boxDec.position.set(boxX,-.092,boxZ+hd+.0022);g.add(boxDec);}
   g.add(vb(.0024,.0100,.0028,0,.0690,fsZ,SLV));
   g.add(vcx(.0032,.008,-.0075,.052,fsZ,SLV,12));                        // винт боковой выверки мушки
   g.userData.aimY=aimY;
@@ -4248,18 +4431,27 @@ function model(w){
   const barrelY = s.ak ? -0.006 : (s.rem ? 0.016 : (s.u==='svt'||s.u==='svd' ? 0.012 : (s.u==='pkm' ? 0.015 : 0.014)));
 
   if(s.ak){
+   const akMet=s.rc==='ak47_rec'?MAT.ak47_rec:(s.rc==='ak103_rec'?MAT.ak103_rec:M(s.rc));
+   const akDark=s.rc==='ak47_rec'?MAT.ak47_rec:(s.rc==='ak103_rec'?MAT.ak103_rec:MAT.b);
    if(s.akCover==='classic'){
     g.add(vb(s.w*.92,s.h*.14,s.L*.90,0,yTop-.001,z0-s.L*.46,M(s.rc)));
     g.add(vc(s.w*.45,s.L*.88,0,yTop-.002,z0-s.L*.46,M(s.rc),14));
     g.add(vcone(s.w*.34,s.w*.45,.022,0,yTop-.002,z0-s.L*.91,M(s.rc)));
     g.add(vb(.012,.011,.012,0,yTop-.002,z0+.004,MAT.s));
     // Колодка прицела и прицельная планка АК с прорезью (целик)
-    g.add(vb(.022,.020,.046,0,yTop+.007,zf+.020,MAT.m));
-    g.add(vb(.015,.006,.040,0,yTop+.018,zf+.018,MAT.b));
+    g.add(vb(.022,.020,.046,0,yTop+.007,zf+.020,akMet));
+    g.add(vb(.015,.006,.040,0,yTop+.018,zf+.018,akDark));
     // Левый и правый гребни целика (формируют чёткую прорезь по центру для прицеливания)
-    g.add(vb(.0055,.008,.007,-.0048,yTop+.024,zf+.034,MAT.b));
-    g.add(vb(.0055,.008,.007,.0048,yTop+.024,zf+.034,MAT.b));
+    g.add(vb(.0055,.008,.007,-.0048,yTop+.024,zf+.034,akDark));
+    g.add(vb(.0055,.008,.007,.0048,yTop+.024,zf+.034,akDark));
     g.add(vb(.0025,.003,.005,0,yTop+.0225,zf+.034,MAT.s));
+    if(s.rc==='ak47_rec'||s.rc==='ak103_rec'){
+     const akDecM=s.rc==='ak47_rec'?MAT.ak47_dec:MAT.ak103_dec;
+     const decL=new THREE.Mesh(new THREE.PlaneGeometry(.084,.021),akDecM);
+     decL.rotation.y=-Math.PI/2;decL.position.set(-s.w*.461,-.008,z0-s.L*.72);g.add(decL);
+     const decR=new THREE.Mesh(new THREE.PlaneGeometry(.084,.021),akDecM);
+     decR.rotation.y=Math.PI/2;decR.position.set(s.w*.461,-.004,z0-s.L*.26);g.add(decR);
+    }
    }else{
     // Монолитная крышка ствольной коробки АК-12: полная ширина s.w, плотно примыкает к планке без щели
     g.add(vb(s.w,s.h*.24,s.L,0,yTop,z0-s.L/2,M(s.rc)));
@@ -4272,28 +4464,31 @@ function model(w){
   if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd'&&s.u!=='pkm')g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
   if(kindB==='auto'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd'&&s.u!=='pkm'){BG.add(vb(.0022,.012,.020,s.w*.51+.0034,s.h*.18,z0-s.L*.48-.016,MAT.s));BG.add(vb(.0022,.003,.020,s.w*.51+.0034,s.h*.18+.0075,z0-s.L*.48-.016,MAT.b))}
   if(s.ak){
+   const akMet=s.rc==='ak47_rec'?MAT.ak47_rec:(s.rc==='ak103_rec'?MAT.ak103_rec:MAT.m);
+   const akDark=s.rc==='ak47_rec'?MAT.ak47_rec:(s.rc==='ak103_rec'?MAT.ak103_rec:MAT.b);
    // Защёлка магазина вплотную между спусковой скобой и магазином
    const latchZ=s.mz+(s.mw||.068)*.5-.005;
-   g.add(vb(.012,.018,.008,0,-s.h*.42-.008,latchZ,MAT.b));
-   BG.add(vb(.009,.018,.038,s.w*.48,yTop-.006,z0-s.L*.34,MAT.s));
+   g.add(vb(.012,.018,.008,0,-s.h*.42-.008,latchZ,akDark));
+   BG.add(vb(.009,.018,.038,s.w*.48,yTop-.006,z0-s.L*.34,s.rc==='ak103_rec'?akDark:MAT.s));
    const gtLen=s.ak?(s.gtl||(s.hl+.022)):(s.hl+.05);
    const gbZ=zf-gtLen+.004;
-   g.add(vb(.020,.042,.026,0,.008,gbZ,MAT.m));
-   g.add(vc(.012,.032,0,.024,gbZ+.006,MAT.b,12));
-   g.add(vc(.011,.028,0,barrelY,gbZ,MAT.b,12));
+   g.add(vb(.020,.042,.026,0,.008,gbZ,akMet));
+   g.add(vc(.012,.032,0,.024,gbZ+.006,akDark,12));
+   g.add(vc(.011,.028,0,barrelY,gbZ,akDark,12));
    const fsZ=tz+.030;
-   g.add(vc(.011,.026,0,barrelY,fsZ,MAT.m,12));
-   g.add(vb(.014,.046,.020,0,.018,fsZ,MAT.m));
-   g.add(vb(.019,.012,.014,0,.044,fsZ,MAT.b));
+   g.add(vc(.011,.026,0,barrelY,fsZ,akMet,12));
+   g.add(vb(.014,.046,.020,0,.018,fsZ,akMet));
+   g.add(vb(.019,.012,.014,0,.044,fsZ,akDark));
    // Намушник (защитные боковые стенки) и тонкая мушка ровно по уровню прорези целика
-   g.add(vb(.0028,.017,.013,-.0082,.052,fsZ,MAT.b));
-   g.add(vb(.0028,.017,.013,.0082,.052,fsZ,MAT.b));
-   g.add(vb(.0022,.013,.0025,0,.053,fsZ,MAT.b));
+   g.add(vb(.0028,.017,.013,-.0082,.052,fsZ,akDark));
+   g.add(vb(.0028,.017,.013,.0082,.052,fsZ,akDark));
+   g.add(vb(.0022,.013,.0025,0,.053,fsZ,akDark));
   }
-  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd'&&s.u!=='pkm')g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,MAT.m,14));
+  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd'&&s.u!=='pkm')g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,s.ak?(s.rc==='ak47_rec'?MAT.ak47_rec:(s.rc==='ak103_rec'?MAT.ak103_rec:MAT.m)):MAT.m,14));
   if(s.ak){
-   g.add(vc(s.br*1.22,s.hl+.02,0,barrelY,zf-(s.hl+.02)/2,MAT.b,14));
-   g.add(vc(s.br*1.15,.016,0,barrelY,tz+.046,MAT.b,14));
+   const akDark=s.rc==='ak47_rec'?MAT.ak47_rec:(s.rc==='ak103_rec'?MAT.ak103_rec:MAT.b);
+   g.add(vc(s.br*1.22,s.hl+.02,0,barrelY,zf-(s.hl+.02)/2,akDark,14));
+   g.add(vc(s.br*1.15,.016,0,barrelY,tz+.046,akDark,14));
   }
   if(s.rem){
    // Казённое утолщение ствола входит ВПРИТЫК внутрь переднего торца ствольной коробки (zf + .018) без зазора
@@ -4392,8 +4587,8 @@ function model(w){
   }else if(s.st==='svtw'){
    /* цельное ложе СВТ-40 строится в extraParts */
   }else if(s.st==='akw'||s.st==='akp'||s.st==='akc'){
-   const smat=s.st==='akw'?MAT.w:MAT.b;
-   const rmat=s.st==='akw'?MAT.m:MAT.g;
+   const smat=s.st==='akw'?MAT.ak47_wood:MAT.ak103_poly;
+   const rmat=s.st==='akw'?MAT.ak47_rec:MAT.ak103_rec;
    const sw=s.w*.84;
    if(s.st==='akc'){
     g.add(vb(s.w*.68,s.h*.50,.08,0,-s.h*.12,z0+.036,MAT.b));
