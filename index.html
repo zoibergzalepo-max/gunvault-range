@@ -3404,6 +3404,29 @@ function extraParts(g,s,z0,zf,tz,yTop){
    }
    return out;
   };
+  // сварка вершин + гладкие нормали + проекционные UV (волокно вдоль z): текстура есть и на стенках окна приклада
+  const smoothUV=geo=>{
+   const p=geo.attributes.position,n=p.count,map=new Map(),ix=new Array(n),vs=[];
+   for(let i=0;i<n;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.round(x*2e5)+'|'+Math.round(y*2e5)+'|'+Math.round(z*2e5);
+    let id=map.get(k);if(id===undefined){id=vs.length/3;map.set(k,id);vs.push(x,y,z)}ix[i]=id;
+   }
+   const gi=new THREE.BufferGeometry();
+   gi.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));gi.setIndex(ix);gi.computeVertexNormals();
+   const go=gi.toNonIndexed(),q=go.attributes.position,uv=new Float32Array(q.count*2);
+   for(let i=0;i<q.count;i+=3){
+    const ax=q.getX(i),ay=q.getY(i),az=q.getZ(i);
+    const ux=q.getX(i+1)-ax,uy=q.getY(i+1)-ay,uz=q.getZ(i+1)-az,vx=q.getX(i+2)-ax,vy=q.getY(i+2)-ay,vz=q.getZ(i+2)-az;
+    const nx=Math.abs(uy*vz-uz*vy),ny=Math.abs(uz*vx-ux*vz),nz=Math.abs(ux*vy-uy*vx);
+    for(let k=0;k<3;k++){
+     const x=q.getX(i+k),y=q.getY(i+k),z=q.getZ(i+k);
+     let U,V;
+     if(nx>=ny&&nx>=nz){U=z;V=y}else if(ny>=nz){U=z;V=x}else{U=x;V=y}
+     uv[(i+k)*2]=U;uv[(i+k)*2+1]=V;
+    }
+   }
+   go.setAttribute('uv',new THREE.BufferAttribute(uv,2));return go;
+  };
   // экструзия бокового контура: точка = [z, y]
   const pkmEx=(pts,holes,wd,mat,bv=.0025,segs=4,x0=0)=>{
    const sh=new THREE.Shape();
@@ -3412,7 +3435,40 @@ function extraParts(g,s,z0,zf,tz,yTop){
    const d=Math.max(.001,wd-2*bv);
    const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:segs,curveSegments:28});
    geo.translate(0,0,-d/2);geo.rotateY(-Math.PI/2);
-   const m=new THREE.Mesh(geo,mat);m.position.x=x0;return m;
+   const m=new THREE.Mesh(smoothUV(geo),mat);m.position.x=x0;return m;
+  };
+  // плавная труба переменного эллиптического сечения вдоль кривой в плоскости YZ (пистолетная рукоятка)
+  const crm=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+  const sweep=(Kp,mat,per,N,S)=>{
+   const P=[];
+   for(let i=0;i<Kp.length-1;i++){
+    const k0=Kp[Math.max(0,i-1)],k1=Kp[i],k2=Kp[i+1],k3=Kp[Math.min(Kp.length-1,i+2)];
+    for(let j=0;j<S;j++){const t=j/S;P.push({y:crm(k0.y,k1.y,k2.y,k3.y,t),z:crm(k0.z,k1.z,k2.z,k3.z,t),a:crm(k0.a,k1.a,k2.a,k3.a,t),b:crm(k0.b,k1.b,k2.b,k3.b,t)})}
+   }
+   P.push(Object.assign({},Kp[Kp.length-1]));
+   const pos=[],uv=[],idx=[],R=N+1;let len=0;
+   P.forEach((p,i)=>{
+    const q=P[Math.min(P.length-1,i+1)],o=P[Math.max(0,i-1)];
+    let ty=q.y-o.y,tz=q.z-o.z;const tl=Math.hypot(ty,tz)||1;ty/=tl;tz/=tl;
+    const py=-tz,pz=ty;
+    if(i)len+=Math.hypot(p.y-P[i-1].y,p.z-P[i-1].z);
+    for(let k=0;k<=N;k++){
+     const th=k/N*Math.PI*2,c=Math.cos(th),sn=Math.sin(th),n=2.5;
+     const xx=p.a*Math.sign(c)*Math.pow(Math.abs(c),2/n),ss=p.b*Math.sign(sn)*Math.pow(Math.abs(sn),2/n);
+     pos.push(xx,p.y+py*ss,p.z+pz*ss);uv.push(len,k/N*per);
+    }
+   });
+   for(let i=0;i<P.length-1;i++)for(let k=0;k<N;k++){const a=i*R+k,b=a+1,c=a+R,d=c+1;idx.push(a,c,b,b,c,d)}
+   const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+   geo.setIndex(idx);geo.computeVertexNormals();
+   const nr=geo.attributes.normal;
+   for(let i=0;i<P.length;i++){ // шов: усредняем нормали
+    const a=i*R,b=i*R+N,x=(nr.getX(a)+nr.getX(b))/2,y=(nr.getY(a)+nr.getY(b))/2,z=(nr.getZ(a)+nr.getZ(b))/2,l=Math.hypot(x,y,z)||1;
+    nr.setXYZ(a,x/l,y/l,z/l);nr.setXYZ(b,x/l,y/l,z/l);
+   }
+   return new THREE.Mesh(geo,mat);
   };
   // тело вращения вдоль оси ствола: точки [радиус, z] по возрастанию z
   const lathe=(pts,mat,seg=32)=>{
@@ -3438,11 +3494,30 @@ function extraParts(g,s,z0,zf,tz,yTop){
    {z:zf+.012,w:W*.82,t:.0540,b:.026,n:2.4},
    {z:zf-.002,w:W*.70,t:.0470,b:.026,n:2.4}
   ],BLK,36));
-  // защёлка крышки сзади
-  g.add(vb(.020,.009,.016,0,.0475,z0-.012,PRK));
+  // защёлка крышки сзади + шарнир крышки спереди (ушки и ось)
+  g.add(vb(.014,.008,.022,0,.0505,z0-.016,PRK));
+  g.add(vb(.020,.004,.010,0,.0488,z0-.006,BLK));
+  g.add(vcx(.0042,W*.90,0,.0515,zf+.016,SLV,14));
+  [-1,1].forEach(sd=>g.add(vb(.006,.014,.016,sd*.0225,.0470,zf+.016,BLK)));
+  // продольные штамповочные валики на горбе крышки
+  [-1,1].forEach(sd=>g.add(vc(.0015,.262,sd*.0215,.0538,zf+.180,PRK,8)));
+  // задняя стенка коробки: заклёпки
+  [[-1,.030],[1,.030],[-1,-.022],[1,-.022]].forEach(r=>g.add(vc(.0024,.0016,r[0]*.011,r[1],z0+.0168,SLV,10)));
+  // фиксатор ствола (рычаг справа спереди) и боковые подкладки
+  g.add(vb(.004,.016,.030,W/2+.003,.000,zf+.030,PRK));
+  g.add(vcx(.0060,.004,W/2+.0045,.006,zf+.030,SLV,14));
+  g.add(vb(.0030,.012,.040,-W/2-.0012,-.004,zf+.030,PRK));
+  // спусковая коробка под ствольной коробкой
+  g.add(roundLoft([
+   {z:z0-.060,w:.032,t:-.034,b:-.046,n:2.6},
+   {z:z0-.112,w:.032,t:-.034,b:-.046,n:2.6}
+  ],BLK,24));
   // окна ленты: справа подача, слева выход (накладки вплотную к бокам)
   g.add(vb(.0026,.022,.100,W/2+.0004,.020,zf+.150,PRK));
+  g.add(vb(.0012,.012,.074,W/2+.0015,.021,zf+.150,MAT.g));
   g.add(vb(.0026,.020,.080,-W/2-.0004,.020,zf+.150,PRK));
+  g.add(vb(.0012,.011,.056,-W/2-.0015,.020,zf+.150,MAT.g));
+  [-.040,.040].forEach(dz=>{g.add(vcx(.0022,.0014,W/2+.0017,.030,zf+.150+dz,SLV,10));g.add(vcx(.0022,.0014,W/2+.0017,.010,zf+.150+dz,SLV,10))});
   // окно выброса слева + анимированная рама
   const ejZ=z0-.145;
   g.add(vb(.0026,.019,.074,-W/2-.0003,.008,ejZ,MAT.g));
@@ -3464,26 +3539,30 @@ function extraParts(g,s,z0,zf,tz,yTop){
    });
   });
 
-  // ===== 2. ДЕРЕВЯННЫЙ ПРИКЛАД (как на фото: шея, большое окно, затыльник) =====
+  // ===== 2. ДЕРЕВЯННЫЙ ПРИКЛАД: все углы скруглены, фаска по кромке — без острых граней =====
   const stockOut=rp([
    [-.010,.030],[.042,.019],[.078,.007],[.145,-.002],[.255,-.010],
    [.2535,-.126],[.224,-.122],[.175,-.104],[.102,-.074],[.068,-.050],[.034,-.033],[-.010,-.030]
-  ].map(p=>[SZ(p[0]),p[1]]),.006,5);
-  const stockHole=rp([[.092,-.016],[.204,-.024],[.208,-.084],[.098,-.058]].map(p=>[SZ(p[0]),p[1]]),.008,5);
-  g.add(pkmEx(stockOut,[stockHole],.042,WD,.0034,4));
-  // стальной затыльник (задний срез ровно на z0+285 мм)
-  g.add(pkmEx(rp([[SZ(.250),-.008],[SZ(.2639),-.009],[SZ(.2600),-.127],[SZ(.2500),-.126]],.002,3),null,.044,BLK,.0015,3));
+  ].map(p=>[SZ(p[0]),p[1]]),.016,9);
+  const stockHole=rp([[.096,-.020],[.200,-.028],[.204,-.080],[.102,-.056]].map(p=>[SZ(p[0]),p[1]]),.020,9);
+  g.add(pkmEx(stockOut,[stockHole],.042,WD,.0070,6));
+  // стальной затыльник со скруглёнными углами (задний срез ровно на z0+285 мм)
+  g.add(pkmEx(rp([[SZ(.250),-.008],[SZ(.2639),-.009],[SZ(.2600),-.127],[SZ(.2500),-.126]],.010,6),null,.044,BLK,.0030,4));
   g.add(vb(.040,.008,.020,0,-.012,SZ(.246),PRK));          // шарнир наплечника
   g.add(vb(.008,.010,.016,0,-.108,SZ(.175),PRK));          // антабка
   const sling=new THREE.Mesh(new THREE.TorusGeometry(.0085,.0017,8,20),SLV);
   sling.rotation.y=Math.PI/2;sling.position.set(0,-.116,SZ(.175));g.add(sling);
 
-  // ===== 3. ПИСТОЛЕТНАЯ РУКОЯТКА И СПУСКОВАЯ СКОБА =====
-  g.add(pkmEx(rp([
-   [z0-.020,-.030],[z0-.064,-.030],[z0-.058,-.054],[z0-.045,-.084],[z0-.029,-.116],[z0+.010,-.110],[z0,-.080],[z0-.012,-.052]
-  ],.005,4),null,.034,WD,.0038,4));
-  g.add(tilt(vb(.034,.006,.042,0,-.113,z0-.010,BLK),-.16));
-  const gRear=z0-.066,gFront=z0-.112;
+  // ===== 3. УЗКАЯ ЭРГОНОМИЧНАЯ ПИСТОЛЕТНАЯ РУКОЯТКА (одна цельная труба, волокно вдоль рукоятки) =====
+  g.add(sweep([
+   {y:-.028,z:z0-.040,a:.0150,b:.0235},
+   {y:-.050,z:z0-.036,a:.0135,b:.0215},
+   {y:-.074,z:z0-.029,a:.0124,b:.0190},
+   {y:-.098,z:z0-.019,a:.0130,b:.0182},
+   {y:-.118,z:z0-.009,a:.0120,b:.0160}
+  ],WD,.075,26,10));
+  g.add(tilt(vb(.027,.005,.034,0,-.1202,z0-.0079,BLK),-.46));   // стальная пятка
+  const gRear=z0-.060,gFront=z0-.112;
   g.add(tilt(vb(.011,.030,.006,0,-.050,gRear,BLK),-.12));
   g.add(tilt(vb(.011,.030,.006,0,-.050,gFront,BLK),.18));
   g.add(vb(.011,.006,gRear-gFront+.004,0,-.064,(gRear+gFront)/2,BLK));
@@ -3494,15 +3573,28 @@ function extraParts(g,s,z0,zf,tz,yTop){
   // ===== 4. КОРОБ НА 100 ПАТРОНОВ + ЛЕНТА 7,62×54R =====
   const boxZ=-.272, boxX=.006;
   g.add(roundLoft([
-   {z:boxZ+.080,w:.090,t:-.030,b:-.152,n:8.0},
-   {z:boxZ-.080,w:.090,t:-.030,b:-.152,n:8.0}
-  ],OD,32));
-  g.add(vb(.094,.008,.164,boxX,-.034,boxZ,OD));              // крышка короба
-  g.add(vb(.020,.016,.008,boxX,-.040,boxZ+.083,PRK));         // замок
-  [-.040,0,.040].forEach(dz=>{
-   g.add(vb(.0030,.096,.016,boxX+.0454,-.092,boxZ+dz,OD));
-   g.add(vb(.0030,.096,.016,boxX-.0454,-.092,boxZ+dz,OD));
+   {z:boxZ+.080,w:.090,t:-.030,b:-.152,n:5.5},
+   {z:boxZ-.080,w:.090,t:-.030,b:-.152,n:5.5}
+  ],OD,36));
+  g.add(vb(.094,.008,.164,boxX,-.034,boxZ,OD));                       // крышка короба
+  g.add(vb(.074,.004,.140,boxX,-.154,boxZ,PRK));                       // днищевая накладка
+  g.add(vc(.0034,.150,boxX-.0485,-.0335,boxZ,PRK,12));                 // шарнир крышки слева
+  [-.052,0,.052].forEach(dz=>g.add(vb(.0060,.012,.020,boxX-.0485,-.0335,boxZ+dz,PRK)));
+  g.add(vb(.008,.016,.022,boxX+.0475,-.045,boxZ+.050,PRK));            // замок крышки справа
+  g.add(vb(.010,.004,.022,boxX+.0475,-.0555,boxZ+.050,SLV));
+  g.add(vb(.016,.0012,.064,.0415,-.0299,boxZ+.002,MAT.g));             // прорезь выхода ленты
+  // штампованные панели на боках и рёбра на торцах
+  [-1,1].forEach(sd=>{
+   [-.040,.040].forEach(dz=>g.add(vb(.0026,.070,.050,boxX+sd*.0457,-.092,boxZ+dz,OD)));
+   g.add(vb(.0030,.096,.012,boxX+sd*.0457,-.092,boxZ,OD));
+   [-.060,0,.060].forEach(dz=>{g.add(vcx(.0020,.0016,boxX+sd*.0453,-.050,boxZ+dz,SLV,10));g.add(vcx(.0020,.0016,boxX+sd*.0453,-.140,boxZ+dz,SLV,10))});
+   g.add(vb(.0040,.0040,.150,boxX+sd*.0452,-.148,boxZ,OD));
   });
+  g.add(vb(.070,.014,.0026,boxX,-.095,boxZ-.0815,OD));
+  g.add(vb(.070,.014,.0026,boxX,-.095,boxZ+.0815,OD));
+  // откидная ручка короба сзади
+  [-1,1].forEach(sd=>g.add(vb(.004,.010,.010,boxX+sd*.020,-.090,boxZ+.085,PRK)));
+  g.add(vb(.044,.004,.006,boxX,-.092,boxZ+.0915,PRK));
   // лента: гильзы осью вдоль ствола, выходят из короба справа и уходят в приёмник
   for(let i=0;i<5;i++){
    const u=i/4,lx=.0415+.010*Math.sin(Math.PI*u),ly=-.028+.050*u,lz=boxZ+.002;
@@ -3560,20 +3652,28 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vc(.0114,.006,-.0145,.0660,hZ-.099,BLK,18));
 
   // ===== 8. ПРИЦЕЛЬНЫЕ ПРИСПОСОБЛЕНИЯ (целик–мушка = 663 мм, линия на высоте aimY) =====
-  // секторный целик: основание на «горбе» крышки, планка (шарнир сзади, прорезь спереди), ползунок с прорезью
+  // секторный целик: основание на горбе крышки, шарнирные ушки, планка со шкалой 1–15 (100–1500 м), ползунок с прорезью
   g.add(vb(.026,.004,.060,0,.0605,zN+.012,PRK));
+  [-1,1].forEach(sd=>g.add(vb(.0030,.010,.012,sd*.0105,.0640,zN+.058,BLK)));
   g.add(vb(.016,.004,.056,0,.0615,zN+.028,BLK));
-  g.add(vcx(.0040,.020,0,.0625,zN+.058,SLV,12));
-  g.add(vb(.0132,.0105,.005,0,.06875,zN,BLK));                         // дно прорези ровно на aimY
-  [-1,1].forEach(sd=>g.add(vb(.0066,.016,.005,sd*.0055,.0715,zN,BLK))); // щёки прорези (ширина 4,4 мм)
-  g.add(vb(.0100,.004,.016,0,.0635,zN+.014,PRK));                       // хомутик ползунка
-  // мушка: втулка на стволе + плавный прилив + «уши» с защитным мостиком, пенёк на aimY
+  g.add(vcx(.0040,.024,0,.0625,zN+.058,SLV,12));
+  for(let i=0;i<15;i++)g.add(vb(i%5===0?.0130:.0085,.0008,.0007,0,.0636,zN+.010+i*.0030,SLV));
+  g.add(vb(.0132,.0105,.005,0,.06875,zN,BLK));                          // дно прорези ровно на aimY
+  [-1,1].forEach(sd=>g.add(vb(.0066,.016,.005,sd*.0055,.0715,zN,BLK))); // щёки прорези (4,4 мм)
+  [-1,1].forEach(sd=>g.add(vb(.0024,.008,.012,sd*.0092,.0655,zN+.002,BLK)));  // направляющие ползунка
+  g.add(vb(.0100,.004,.016,0,.0635,zN+.014,PRK));
+  g.add(vcx(.0034,.008,.0134,.0665,zN+.006,SLV,12));                    // фиксатор ползунка
+  g.add(vcx(.0045,.003,.0172,.0665,zN+.006,PRK,12));
+  g.add(vcx(.0058,.012,.0185,.0625,zN+.020,SLV,16));                    // маховичок боковых поправок
+  g.add(vcx(.0042,.004,.0250,.0625,zN+.020,PRK,16));
+  g.add(vb(.003,.006,.020,-.0145,.0625,zN+.020,PRK));                   // шкала поправок слева
+  // мушка: втулка на стволе, плавный прилив, «уши» со скруглённым верхом, мостик, пенёк на aimY
   g.add(vc(.0125,.020,0,bY,fsZ,BLK,24));
   g.add(pkmEx(rp([[fsZ+.011,.025],[fsZ-.011,.025],[fsZ-.007,.0645],[fsZ+.006,.0645]],.0015,3),null,.0075,BLK,.001,3));
   g.add(vb(.0174,.004,.014,0,.0665,fsZ,BLK));
-  [-1,1].forEach(sd=>g.add(vb(.0024,.0155,.014,sd*.0075,.0720,fsZ,BLK)));
+  [-1,1].forEach(sd=>g.add(pkmEx(rp([[fsZ+.008,.0645],[fsZ-.008,.0645],[fsZ-.007,.0798],[fsZ+.007,.0798]],.003,4),null,.0024,BLK,.0008,2,sd*.0075)));
   g.add(vb(.0024,.0100,.0028,0,.0690,fsZ,SLV));
-
+  g.add(vcx(.0032,.008,-.0075,.052,fsZ,SLV,12));                        // винт боковой выверки мушки
   g.userData.aimY=aimY;
  }else if(u==='pech'){
   for(let k=0;k<8;k++)g.add(vb(.042,.050,.005,0,0,zf-.04-k*.04,MAT.m));
