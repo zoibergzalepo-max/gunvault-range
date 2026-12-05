@@ -1256,6 +1256,37 @@ MAT.svt_steel=new THREE.MeshStandardMaterial({map:TX_SVT_STEEL,bumpMap:TX_SVT_ST
 MAT.svt_shroud=new THREE.MeshStandardMaterial({map:TX_SVT_STEEL,bumpMap:TX_SVT_STEEL,bumpScale:.0022,color:0x343840,roughness:.42,metalness:.74});
 MAT.svt_bolt=new THREE.MeshStandardMaterial({color:0xd0d6de,roughness:.20,metalness:.92});
 
+// --- СВД: лакированная древесина (волокно вдоль ложа), чёрная краска ПСО-1, резина наглазника ---
+function svdWoodTex(){
+ const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,256,0);
+ gr.addColorStop(0,'#8c3d16');gr.addColorStop(.26,'#a9531f');gr.addColorStop(.5,'#954419');gr.addColorStop(.74,'#b25b24');gr.addColorStop(1,'#873914');
+ x.fillStyle=gr;x.fillRect(0,0,256,256);
+ for(let xx=0;xx<256;xx++){
+  x.fillStyle=xx%3===0?'rgba(52,18,6,0.20)':'rgba(214,118,48,0.10)';
+  x.fillRect(xx,0,1.3,256);
+  if(xx%17===0){
+   x.strokeStyle='rgba(40,12,3,0.26)';x.lineWidth=1.3;
+   x.beginPath();x.moveTo(xx,0);
+   for(let yy=0;yy<=256;yy+=12)x.lineTo(xx+Math.sin(yy*0.035+xx)*3,yy);
+   x.stroke();
+  }
+ }
+ for(let i=0;i<1600;i++){
+  x.fillStyle=Math.random()>.5?'rgba(40,12,3,0.14)':'rgba(220,128,56,0.12)';
+  x.fillRect(Math.random()*256,Math.random()*256,1.2,10+Math.random()*24);
+ }
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
+}
+const TX_SVD_WV=svdWoodTex();                                   // волокно вдоль v (для токарных деталей цевья)
+const TX_SVD_WH=TX_SVD_WV.clone();TX_SVD_WH.needsUpdate=true;   // волокно вдоль z (для боковых контуров приклада)
+TX_SVD_WH.center.set(.5,.5);TX_SVD_WH.rotation=Math.PI/2;TX_SVD_WH.repeat.set(3,3);
+MAT.svd_wood=new THREE.MeshStandardMaterial({map:TX_SVD_WH,bumpMap:TX_SVD_WH,bumpScale:.0025,color:0xffffff,roughness:.34,metalness:.05});
+MAT.svd_woodv=new THREE.MeshStandardMaterial({map:TX_SVD_WV,bumpMap:TX_SVD_WV,bumpScale:.0025,color:0xffffff,roughness:.34,metalness:.05});
+MAT.svd_paint=new THREE.MeshStandardMaterial({color:0x2a2d31,roughness:.62,metalness:.22});
+MAT.svd_rubber=new THREE.MeshStandardMaterial({color:0x16171a,roughness:.94,metalness:.02});
+MAT.svd_hood=MAT.m.clone();MAT.svd_hood.side=THREE.DoubleSide;
+
 // --- Steyr AUG A1 / A3: процедурные материалы полимера, анодированного ресивера и полупрозрачного магазина ---
 function augTex(kind){
  const c=document.createElement('canvas');c.width=c.height=256;
@@ -1459,7 +1490,7 @@ const SPEC={
  'Benelli M4':           {L:.255,h:.064,w:.045,rc:'bm4_rec',B:.42,br:.0125,hl:.230,ht:'none',hm:'bm4_poly',st:'none',mg:0,gr:0,sg:'none',u:'benellim4',aimY:.064},
  'Мосин-Нагана':         {L:.21,h:.036,w:.036,rc:'b',B:.56,br:.0095,hl:0,ht:'none',hm:'wm',st:'mosinw',mg:0,gr:0,bolt:1,sg:'none',u:'mosin',aimY:.058},
  'СВТ-40':               {L:.255,h:.054,w:.041,rc:'svt_steel',B:.62,br:.0105,hl:.285,ht:'none',hm:'svt_wood',st:'svtw',mg:0,ml:.095,mc:'svt_steel',mz:-.175,gr:0,mb:0,sg:'none',u:'svt',aimY:.043},
- 'СВД Драгунова':        {L:.41,h:.064,w:.044,rc:'m',B:.50,hl:.28,ht:'t',hm:'w',st:'svd',mg:'s',ml:.11,mc:'m',sg:'s',sc:.21,mb:1,gr:0,mz:-.088,mw:.082,mxw:.034},
+ 'СВД Драгунова':        {u:'svd',L:.313,h:.058,w:.042,rc:'m',B:.661,br:.0088,hl:0,ht:'none',hm:'w',st:'none',mg:0,mc:'m',sg:'none',sc:0,mb:0,gr:0,aimY:.076},
  'AWM':                  {L:.33,h:.058,w:.048,rc:'b',B:.64,br:.015,hl:.21,ht:'t',hm:'od',st:'awm_stock',mg:'s',ml:.085,mc:'b',sg:'s',sc:.28,bolt:1,mb:'awm',bp:1,u:'awm',gr:0,mz:-.085,mw:.086,mxw:.034},
  'Barrett M82':          {L:.56,h:.092,w:.062,rc:'b',B:.56,br:.022,hl:.36,ht:'q',hm:'b',st:'b50',mg:'s',ml:.08,mc:'b',sg:'s',sc:.32,mb:'barrett',bp:1,gz:-.095,mz:-.255},
  'ПКМ':                  {L:.48,h:.088,w:.056,rc:'m',B:.38,hl:.20,ht:'t',hm:'w',st:'w',mg:'b',mc:'od',gm:'w',gt:1,bp:1,belt:1,carry:1,gz:-.090,mz:-.240},
@@ -1515,15 +1546,6 @@ function sideSolid(pts,holes,wd,mat){
  const geo=new THREE.ExtrudeGeometry(sh,{depth:wd,bevelEnabled:false,curveSegments:24});
  geo.translate(0,0,-wd/2);geo.rotateY(-Math.PI/2);
  return new THREE.Mesh(geo,mat)}
-function svdFore(g,s,zf){
- const hl=s.hl,zc=zf-hl/2;
- g.add(vb(.048,.040,hl,0,-.011,zc,MAT.w));
- g.add(vb(.040,.032,hl*.92,0,.016,zc-hl*.02,MAT.w));
- g.add(vb(.046,.044,.010,0,-.004,zf-hl+.003,MAT.m));
- for(let i=0;i<5;i++){const z=zf-.040-i*.047;
-  g.add(vb(.003,.012,.030,.0245,-.011,z,MAT.b));
-  g.add(vb(.003,.012,.030,-.0245,-.011,z,MAT.b));}
-}
 
 /* ===== Хелперы для MP5: конусный параллелепипед, профильная экструзия, кольцо с отверстием ===== */
 function loftBox(z1,z2,a,b,mat){
@@ -1928,6 +1950,141 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vcone(.014,.024,.032,0,-.016,zf-s.hl-.016,MAT.od));
   g.add(vb(.020,.010,s.L*.86,0,yTop+.005,z0-s.L*.45,MAT.b));
   g.add(vc(s.br,s.B,0,.014,zf-s.B/2,MAT.b,16));
+ }else if(u==='svd'){
+   // === СВД (снайперская винтовка Драгунова, 1963) ===
+   // Размеры взяты с опорного фото и из ТТХ: длина 1225 мм, ствол 547 мм + пламегаситель ≈65 мм, цевьё ≈270 мм,
+   // ПСО-1 (длина 375 мм, ×4, ось прицела на ≈64 мм выше канала ствола), магазин на 10 патронов 7,62×54R.
+   // Приклад, ствольная коробка, магазин и скоба — гладкие профильные экструзии со скруглением (без «лесенок»),
+   // цилиндрические детали — токарные профили; всё стыкуется вплотную.
+   const KMM=.5935, bY=.012;
+   const zd=d=>z0+(251-d)*.001;                 // d — расстояние от затылка приклада, мм (ствольная коробка: 251…564)
+   const yb=v=>bY+v*.001;                       // v — высота над осью канала ствола, мм
+   const px=(a,b)=>[zd((1110-a)*KMM),yb((458-b)*KMM)]; // точка опорного фото → (z,y) модели
+   const PP=a=>a.map(p=>px(p[0],p[1]));
+   const WH=MAT.svd_wood, WV=MAT.svd_woodv, ST=MAT.m, DK=MAT.b, PT=MAT.svd_paint, RB=MAT.svd_rubber, SV=MAT.s, BRS=MAT.br;
+   // скругление углов контура (квадратичные дуги)
+   const rp=(Q,r,seg)=>{const out=[],n=Q.length;seg=seg||4;
+    for(let i=0;i<n;i++){
+     const a=Q[(i+n-1)%n],b=Q[i],c=Q[(i+1)%n];
+     const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];
+     const l1=Math.hypot(v1[0],v1[1])||1,l2=Math.hypot(v2[0],v2[1])||1;
+     const rr=Math.min(r,l1*.45,l2*.45);
+     const p1=[b[0]+v1[0]/l1*rr,b[1]+v1[1]/l1*rr],p2=[b[0]+v2[0]/l2*rr,b[1]+v2[1]/l2*rr];
+     for(let k=0;k<=seg;k++){const t=k/seg,m=1-t;
+      out.push([m*m*p1[0]+2*m*t*b[0]+t*t*p2[0],m*m*p1[1]+2*m*t*b[1]+t*t*p2[1]]);}
+    }
+    return out};
+   // экструзия бокового контура (z,y) поперёк оси X, со скошенной (скруглённой) кромкой
+   const ex=(pts,holes,wd,mat,bv,x0)=>{
+    const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+    (holes||[]).forEach(h=>{const hp=new THREE.Path();h.forEach((p,i)=>i?hp.lineTo(p[0],p[1]):hp.moveTo(p[0],p[1]));sh.holes.push(hp)});
+    bv=bv||0;const dd=Math.max(.0008,wd-2*bv);
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:dd,bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:3,curveSegments:12});
+    geo.translate(0,0,-dd/2);geo.rotateY(-Math.PI/2);
+    const m=new THREE.Mesh(geo,mat);m.position.x=x0||0;return m};
+   const cy=(r,h,x,y,z,mat,seg)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||24),mat);m.position.set(x,y,z);return m}; // ось по Y
+   const yS=yb(64);                                         // ось ПСО-1
+   const sc=(d,r)=>({z:zd(d),w:2*r*.001,t:yS+r*.001,b:yS-r*.001,n:2}); // круглое сечение прицела
+
+   // 1. ПРИКЛАД: скелетный, с большим окном под большой палец и малым окном в затылке (контур снят с фото)
+   const stockOut=rp(PP([[1110,488],[1110,684],[1000,668],[900,651],[760,633],[748,646],[735,662],[690,677],[648,684],[618,664],[597,626],[585,586],[581,550],[586,525],[640,500],[700,481],[900,484]]),.005,4);
+   const thumbH=rp(PP([[705,510],[835,510],[842,522],[900,522],[900,620],[758,620],[705,588]]),.006,4);
+   const buttH=rp(PP([[990,512],[1072,512],[1072,598],[990,598]]),.011,6);
+   g.add(ex(stockOut,[thumbH,buttH],.041,WH,.0028));
+   g.add(ex(rp(PP([[1117,485],[1117,687],[1103,686],[1103,486]]),.003,4),null,.0425,RB,.0015)); // затыльник
+   {const q=px(1022,556);g.add(cy(.0018,.0427,0,q[1],q[0],SV,8));} // ремённая планка в окне затылка
+
+   // 2. СТВОЛЬНАЯ КОРОБКА (фрезерованная) + крышка
+   g.add(ex(rp(PP([[160,438],[655,438],[686,458],[686,484],[600,520],[588,529],[228,529],[228,503],[160,503]]),.004,4),null,.042,ST,.0025));
+   g.add(roundLoft([{z:zd(264),w:.034,t:yb(18.5),b:yb(6),n:2.4},{z:zd(560),w:.034,t:yb(18.5),b:yb(6),n:2.4}],ST,32));
+   // левая сторона: фрезерованные окна коробки
+   [[546,-10.7,.030,.009],[503,-18,.026,.010],[338,-22,.044,.008]].forEach(a=>g.add(vb(.0022,a[3],a[2],-.0213,yb(a[1]),zd(a[0]),DK)));
+   // правая сторона: окно выброса, предохранитель, подвижные затвор и рукоятка (анимируются при выстреле)
+   g.add(vb(.0010,.017,.075,.0214,yb(5),zd(385),DK));
+   g.add(vb(.0018,.014,.140,.0216,yb(-9),zd(350),ST));
+   g.add(vb(.0018,.009,.022,.0216,yb(-14),zd(290),ST));
+   const BG=g.userData.bolt;
+   if(BG){
+    BG.add(vb(.0012,.011,.060,.0226,yb(5),zd(380),SV));
+    BG.add(vb(.0035,.0045,.008,.0255,yb(8.5),zd(402),ST));
+    BG.add(vb(.0120,.0040,.007,.0285,yb(8.5),zd(402),ST));
+    const kn=new THREE.Mesh(new THREE.SphereGeometry(.0055,14,12),ST);kn.position.set(.0355,yb(8.5),zd(402));BG.add(kn);
+   }
+   g.userData.ejectPos=new THREE.Vector3(.0235,yb(7),zd(395));
+   g.userData.ejectDir=new THREE.Vector3(1.0,.45,-.1).normalize();
+
+   // 3. СПУСКОВАЯ СКОБА, КРЮЧОК, МАГАЗИН
+   {const gO=[],gI=[];
+    for(let i=0;i<40;i++){const t=i/40*Math.PI*2,c=Math.cos(t),sn=Math.sin(t),e=2/2.6;
+     const qa=Math.sign(c)*Math.pow(Math.abs(c),e),qb=Math.sign(sn)*Math.pow(Math.abs(sn),e);
+     gO.push(px(535+52*qa,566+40*qb));gI.push(px(535+45.5*qa,566+33.5*qb));}
+    g.add(ex(gO,[gI],.008,ST,.0012));
+    const tq=px(527,562);g.add(tilt(vb(.005,.022,.006,0,tq[1],tq[0],ST),.35));
+   }
+   g.add(ex(rp(PP([[380,516],[228,512],[222,650],[223,672],[226,690],[372,690],[368,650]]),.003,3),null,.030,DK,.0015)); // коробчатый магазин на 10 патронов
+   g.add(ex(rp(PP([[377,683],[219,683],[219,697],[377,697]]),.002,3),null,.033,ST,.001));                              // основание магазина
+   [-1,1].forEach(sd=>{
+    [262,305,348].forEach(a=>{const q=px(a,590);g.add(vb(.0016,.066,.0045,sd*.0158,q[1],q[0],ST))});
+    [552,600].forEach(b=>{const q=px(303,b);g.add(vb(.0016,.0045,.080,sd*.0158,q[1],q[0],ST))});
+   });
+   {const q=px(392,562);g.add(vb(.010,.022,.008,0,q[1],q[0],ST));} // защёлка магазина
+
+   // 4. СТВОЛ, ПЛАМЕГАСИТЕЛЬ, МУШКА, ГАЗОВЫЙ БЛОК И ТРУБКА
+   g.add(vc(.0088,.610,0,bY,zd(865),ST,20));
+   g.add(vc(.0092,.066,0,bY,zd(1192),ST,20));
+   g.add(vc(.0099,.005,0,bY,zd(1160),ST,20));
+   g.add(vc(.0096,.005,0,bY,zd(1222),ST,20));
+   g.add(vb(.0030,.0016,.034,0,bY+.0092,zd(1192),DK));
+   [-1,1].forEach(sd=>g.add(vb(.0016,.0030,.034,sd*.0092,bY,zd(1192),DK)));
+   g.add(vc(.0050,.0012,0,bY,zd(1225)-.0002,DK,14));
+   {const fz=zd(1126);
+    g.add(vc(.0108,.014,0,bY,fz,ST,18));
+    g.add(vb(.0072,.026,.011,0,bY+.0178,fz,ST));
+    const hood=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.015,20,1,true),MAT.svd_hood);
+    hood.rotation.x=Math.PI/2;hood.position.set(0,bY+.0382,fz);g.add(hood);
+    g.add(vb(.0018,.0105,.0030,0,bY+.0382,fz,DK));
+    g.add(vb(.0080,.010,.013,0,bY-.0148,fz,ST));
+   }
+   g.add(vc(.0125,.034,0,bY,zd(938),ST,22));
+   g.add(vc(.0075,.100,0,yb(16),zd(905),ST,18));
+   g.add(vc(.0085,.012,0,yb(16),zd(958),ST,18));
+
+   // 5. ЦЕВЬЁ (дерево, два ряда вентиляционных прорезей) + стальные кольца + открытый целик
+   g.add(roundLoft([{z:zd(849),w:.0430,t:yb(29),b:yb(-31),n:2.4},{z:zd(710),w:.0442,t:yb(29.8),b:yb(-31.4),n:2.4},{z:zd(572),w:.0450,t:yb(30),b:yb(-31.5),n:2.4}],WV,40));
+   g.add(roundLoft([{z:zd(861),w:.0446,t:yb(31.2),b:yb(-32.2),n:2.4},{z:zd(847),w:.0446,t:yb(31.2),b:yb(-32.2),n:2.4}],ST,40));
+   g.add(roundLoft([{z:zd(579),w:.0462,t:yb(32),b:yb(-33),n:2.4},{z:zd(565),w:.0462,t:yb(32),b:yb(-33),n:2.4}],ST,40));
+   [[835,811,12],[782,758,12],[728,702,12],[810,785,1.5],[756,731,1.5],[702,678,1.5]].forEach(a=>{
+    const L=(a[0]-a[1])*.001,c=zd((a[0]+a[1])/2);
+    [-1,1].forEach(sd=>g.add(vb(.0020,.006,L,sd*(a[2]>5?.0206:.0215),yb(a[2]),c,DK)));
+   });
+   g.add(vb(.020,.0075,.050,0,yb(33.2),zd(595),ST));
+   g.add(tilt(vb(.014,.0030,.044,0,yb(39),zd(598),ST),-.20));
+   [-1,1].forEach(sd=>g.add(vb(.0035,.0065,.004,sd*.0033,yb(45),zd(577.5),ST)));
+
+   // 6. ПСО-1: объектив с блендой, корпус с барабанами, окулярная трубка, резиновый наглазник
+   g.add(vc(.0195,.020,0,yS,zd(543),PT,28));
+   g.add(vc(.0166,.0016,0,yS,zd(553.4),MAT.gl,28));
+   g.add(vc(.0178,.072,0,yS,zd(497),PT,28));
+   g.add(vc(.0232,.096,0,yS,zd(415),PT,32));
+   g.add(roundLoft([sc(369,17.5),sc(357,12.6)],PT,28));
+   g.add(vc(.0126,.060,0,yS,zd(333),PT,24));
+   g.add(roundLoft([sc(303,13.5),sc(299,21.5),sc(262,22.4),sc(226,22.4),sc(214,21.4),sc(200,19.8),sc(190,18.6),sc(181,17.6)],RB,32));
+   [266,254,242,230,218].forEach(d=>g.add(vc(.0236,.0034,0,yS,zd(d),RB,28)));
+   g.add(vc(.0150,.0012,0,yS,zd(181)+.0003,MAT.gl,24));
+   // барабан установки прицела (сверху), боковой барабан (справа) и пластина с винтами (слева)
+   g.add(cy(.0145,.0125,0,yS+.02875,zd(417),PT,26));
+   g.add(cy(.0128,.0050,0,yS+.0375,zd(417),SV,26));
+   g.add(vcx(.0125,.011,.0278,yS,zd(417),PT,22));
+   g.add(vcx(.0104,.0040,.0355,yS,zd(417),SV,22));
+   g.add(vb(.0030,.020,.030,-.0232,yS+.001,zd(420),PT));
+   [-.007,.007].forEach(dz=>g.add(vcx(.0024,.0030,-.0254,yS,zd(420)+dz,BRS,10)));
+
+   // 7. КРЕПЛЕНИЕ ПСО-1 на левой боковой планке коробки: две стойки, седло, винты
+   g.add(vb(.0045,.014,.150,-.0232,yb(-8),zd(423),ST));
+   g.add(ex(rp(PP([[300,385],[362,385],[362,470],[372,478],[372,515],[300,515]]),.002,3),null,.005,ST,.0008,-.0235));
+   g.add(ex(rp(PP([[445,385],[492,385],[492,515],[445,515]]),.002,3),null,.005,ST,.0008,-.0235));
+   g.add(vb(.018,.024,.106,-.018,yb(49),zd(425),ST));
+   [[327,470],[327,487],[455,470],[455,487]].forEach(a=>{const q=px(a[0],a[1]);g.add(vcx(.0030,.0030,-.0267,q[1],q[0],BRS,10))});
  }else if(u==='svt'){
   // === СВТ-40 (Самозарядная винтовка Токарева обр. 1940 г.) ===
   const WD=MAT.svt_wood, ST=MAT.svt_steel, SH=MAT.svt_shroud, BL=MAT.svt_bolt, DK=MAT.b, MT=MAT.m;
@@ -3759,12 +3916,12 @@ function model(w){
    g.add(vb(s.w*.56,.005,.072,0,-s.h*.395,z0-s.L*.52,MAT.s));
   }else if(s.u==='m4'){
    /* верхний ресивер M4 строится в extraParts */
-  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'||s.u==='aug'){
+  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'||s.u==='aug'||s.u==='svd'){
    /* ресивер строится в extraParts */
   }else{
    g.add(vb(s.w,s.h*.54,s.L,0,s.h*.16,z0-s.L/2,M(s.rc)));
   }
-  const barrelY = s.ak ? -0.006 : (s.rem ? 0.016 : (s.u==='svt' ? 0.012 : 0.014));
+  const barrelY = s.ak ? -0.006 : (s.rem ? 0.016 : (s.u==='svt'||s.u==='svd' ? 0.012 : 0.014));
 
   if(s.ak){
    if(s.akCover==='classic'){
@@ -3784,12 +3941,12 @@ function model(w){
     g.add(vb(s.w,s.h*.24,s.L,0,yTop,z0-s.L/2,M(s.rc)));
    }
   }
-  if(!s.rem&&s.u!=='m4'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'){
+  if(!s.rem&&s.u!=='m4'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd'){
    const lowL=s.ak?s.L:s.L*.86, lowZ=s.ak?(z0-s.L/2):(z0-s.L*.46);
    g.add(vb(s.w*.92,s.h*.42,lowL,0,-s.h*.24,lowZ,M(s.rc)));
   }
-  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug')g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
-  if(kindB==='auto'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'){BG.add(vb(.0022,.012,.020,s.w*.51+.0034,s.h*.18,z0-s.L*.48-.016,MAT.s));BG.add(vb(.0022,.003,.020,s.w*.51+.0034,s.h*.18+.0075,z0-s.L*.48-.016,MAT.b))}
+  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd')g.add(vb(.006,.018,.055,s.w*.51,s.h*.18,z0-s.L*.48,MAT.b));
+  if(kindB==='auto'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd'){BG.add(vb(.0022,.012,.020,s.w*.51+.0034,s.h*.18,z0-s.L*.48-.016,MAT.s));BG.add(vb(.0022,.003,.020,s.w*.51+.0034,s.h*.18+.0075,z0-s.L*.48-.016,MAT.b))}
   if(s.ak){
    // Защёлка магазина вплотную между спусковой скобой и магазином
    const latchZ=s.mz+(s.mw||.068)*.5-.005;
@@ -3809,7 +3966,7 @@ function model(w){
    g.add(vb(.0028,.017,.013,.0082,.052,fsZ,MAT.b));
    g.add(vb(.0022,.013,.0025,0,.053,fsZ,MAT.b));
   }
-  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug')g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,MAT.m,14));
+  if(s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='aug'&&s.u!=='svd')g.add(vc(s.br,s.B,0,barrelY,zf-s.B/2,MAT.m,14));
   if(s.ak){
    g.add(vc(s.br*1.22,s.hl+.02,0,barrelY,zf-(s.hl+.02)/2,MAT.b,14));
    g.add(vc(s.br*1.15,.016,0,barrelY,tz+.046,MAT.b,14));
@@ -3836,9 +3993,8 @@ function model(w){
   }else if(s.tube){
    g.add(vc(s.br*.95,s.B*.88,0,-.016,zf-s.B*.44,MAT.m,14));
   }
-  if(s.hl&&s.u!=='awm'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'){
-   if(s.st==='svd')svdFore(g,s,zf);
-   else if(s.rem){
+  if(s.hl&&s.u!=='awm'&&s.u!=='mp5'&&s.u!=='fal'&&s.u!=='benellim4'&&s.u!=='svt'&&s.u!=='svd'){
+   if(s.rem){
     // Деревянное / полимерное цевьё Remington 870: обхватывает трубку магазина снизу и с боков, стоит сразу перед коробкой
     const fzStart = zf - .045;
     const fLen = s.hl;
@@ -4007,16 +4163,6 @@ function model(w){
    g.add(vc(.006,.21,.016,.004,z0+.105,MAT.m,10));
    g.add(vc(.006,.21,-.016,.004,z0+.105,MAT.m,10));
    g.add(vb(.036,.076,.015,0,-.014,z0+.21,MAT.b));
-  }else if(s.st==='svd'){
-   g.add(vb(.034,.054,.045,0,-.016,z0+.018,MAT.w));
-   g.add(tilt(vb(.034,.082,.040,0,-.048,z0+.032,MAT.w),-.26));
-   g.add(tilt(vb(.034,.022,.235,0,.001,z0+.122,MAT.w),-.04));
-   g.add(tilt(vb(.034,.022,.215,0,-.074,z0+.132,MAT.w),.06));
-   g.add(vb(.032,.076,.022,0,-.038,z0+.145,MAT.w));
-   g.add(vb(.038,.098,.024,0,-.038,z0+.240,MAT.w));
-   g.add(vb(.040,.100,.014,0,-.038,z0+.256,MAT.b));
-   g.add(vb(.040,.018,.105,0,.018,z0+.135,MAT.g));
-   g.add(vb(.038,.008,.095,0,.010,z0+.135,MAT.m));
   }else if(s.st==='awm_stock'){
    const stk=sideSolid([[-.03,-.004],[0,.006],[.12,.010],[.268,.008],[.268,-.108],[.19,-.102],[.082,-.098],[.050,-.098],[.030,-.040],[.022,-.026],[-.03,-.026]],[[.150,-.040,.021]],.046,MAT.od);
    stk.position.z=z0;g.add(stk);
@@ -4068,9 +4214,9 @@ function model(w){
    // Спусковой крючок (изогнутый, чуть вынесен вперёд)
    g.add(tilt(vb(.005,.022,.006,0,-.0425,z0-.056,MAT.m),.14));
    g.add(tilt(vb(.005,.008,.006,0,-.043,z0-.0575,MAT.m),.45));
-  }else if(s.u==='awm'||s.st==='svd'){
+  }else if(s.u==='awm'){
    rifleGuard(g,z0+(s.u==='awm'?.034:.014),-.022,-.052);
-  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'||s.u==='aug'){
+  }else if(s.u==='mp5'||s.u==='fal'||s.u==='benellim4'||s.u==='svt'||s.u==='aug'||s.u==='svd'){
    /* спусковая скоба строится в extraParts */
   }else{
    const uziDrop=(s.u==='uzi'||s.u==='microuzi')?.013:0;
