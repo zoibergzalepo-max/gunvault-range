@@ -1171,6 +1171,8 @@ try{const q=new URLSearchParams(location.search);if(q.has('g')||q.has('sk')){SKL
 const lvlOf=(xp,k)=>Math.min(50,Math.floor(Math.sqrt(Math.max(0,xp)/k)));
 const wLvl=w=>lvlOf(SKL.w[fk(w.n)]||0,8),gLvl=()=>lvlOf(SKL.g,16);
 function skillOf(w){const sw=1-Math.exp(-wLvl(w)/16),sg=1-Math.exp(-gLvl()/22);return Math.min(.96,sw*.8+sg*.2)}
+// опыт для бота: округляем до 0.1 и шлём только то, что есть (лимит sendData — 4096 байт)
+const xpPack=()=>{const w={};for(const k in SKL.w){const v=Math.round(SKL.w[k]*10)/10;if(v>0)w[k]=v}return{g:Math.round(SKL.g*10)/10,w}};
 function saveSkill(){skDirty=0;try{localStorage.setItem(SK_KEY,JSON.stringify(SKL))}catch(e){}}
 addEventListener('pagehide',saveSkill);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSkill()});
 let ntT=0;function notify(t){log('⬆ '+t);const h=E('hint');h.textContent=t;clearTimeout(ntT);ntT=setTimeout(()=>{h.textContent=''},2600)}
@@ -8764,7 +8766,7 @@ function updFm(){const b=E('fmb'),w=cur;if(!b)return;const multi=w.modes.length>
  b.textContent=w.fm==='b'?'×'+w.burst:w.fm==='a'?'A':'1';b.title='Режим огня: '+(w.fm==='b'?'отсечка по '+w.burst:FM_NAME[w.fm].toLowerCase())+' (B)'}
 function cycleFm(){const w=cur;if(w.modes.length<2)return;burstLeft=0;firing=false;w.fm=w.modes[(w.modes.indexOf(w.fm)+1)%w.modes.length];updFm();log('Режим огня: '+(w.fm==='b'?'отсечка по '+w.burst:FM_NAME[w.fm].toLowerCase()))}
 E('fmb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleFm()});
-if(TR_){const t=E('trs');t.style.display='';t.onclick=()=>{try{saveSkill();Telegram.WebApp.sendData(JSON.stringify({train:1,xp:{g:SKL.g,w:SKL.w},shots:TRSH,spent:amSpentAll()}));t.textContent='Отправлено!';t.disabled=true}catch(e){t.textContent='Открой из бота'}}}
+if(TR_){const t=E('trs');t.style.display='';t.onclick=()=>{try{saveSkill();Telegram.WebApp.sendData(JSON.stringify({train:1,xp:xpPack(),shots:TRSH,spent:amSpentAll()}));t.textContent='Отправлено!';t.disabled=true}catch(e){t.textContent='Открой из бота'}}}
 {const gb=document.createElement('button');gb.id='sgb';gb.textContent='⚙';const gp=document.createElement('div');gp.id='sgp';
  gp.innerHTML='<b>Настройки прицеливания</b><label>Чувствительность сенсора <span id="sgv1"></span><input id="sg1" type="range" min="0.4" max="3" step="0.05"></label><label>Чувствительность в прицеле <span id="sgv2"></span><input id="sg2" type="range" min="0.3" max="1.5" step="0.05"></label>';
  V.appendChild(gb);V.appendChild(gp);
@@ -8774,9 +8776,9 @@ if(TR_){const t=E('trs');t.style.display='';t.onclick=()=>{try{saveSkill();Teleg
 const CDN=document.createElement('div');CDN.id='cdn';V.appendChild(CDN);
 const Q_={sh:0,hit:0,run:0,mx:0,d:{},w:{},t:[],cl:[]};   // телеметрия для ежедневных заданий
 function qReset(){Q_.sh=0;Q_.hit=0;Q_.run=0;Q_.mx=0;Q_.d={};Q_.w={};Q_.t=[];Q_.cl=[]}
-function qShot(hit,wn){Q_.sh++;if(targetMode==='chest'&&Q_.cl.length<300)Q_.cl.push(cHit?cBest:0);if(!hit){Q_.run=0;return}Q_.hit++;Q_.run++;if(Q_.run>Q_.mx)Q_.mx=Q_.run;
+function qShot(hit,wn){Q_.sh++;if(targetMode==='chest'&&Q_.cl.length<150)Q_.cl.push(cHit?cBest:0);if(!hit){Q_.run=0;return}Q_.hit++;Q_.run++;if(Q_.run>Q_.mx)Q_.mx=Q_.run;
  const dm=String(Math.round(-targetZ));Q_.d[dm]=(Q_.d[dm]||0)+1;Q_.w[wn]=(Q_.w[wn]||0)+1;
- if(Q_.t.length<300)Q_.t.push(Math.round(performance.now()-R_.t0))}
+ if(Q_.t.length<150)Q_.t.push(Math.round(performance.now()-R_.t0))}
 // Патроны (экономика бота): работают только в раунде, если бот передал ?am= и ?wc=
 // am = калибр:количество,... · wc = номер_оружия:калибр,...
 let SESS_SHOTS=0;
@@ -8836,7 +8838,7 @@ function exFinish(ok){if(EX.end)return;EX.end=true;CDN.style.display='none';EX.o
  const done=EX.si+(ok?1:0),ov=E('ov');
  ov.innerHTML='<h2>'+(ok?'✅ Норматив выполнен!':'❌ Норматив не выполнен')+'</h2><p>Этапов: '+done+'/'+EX.stages.length+'<br>Выстрелов: '+EX.shots+'/'+EX.rd+' · Время: '+(EX.ms/1000).toFixed(1)+' с<br><br><b style="color:#fbbf24">⚠ Отправь результат боту сейчас: через 10 минут он сбросится.</b></p><button id="exsv">Отправить результат боту</button>';
  ov.style.display='flex';
- E('exsv').onclick=()=>{const b=E('exsv');try{Telegram.WebApp.sendData(JSON.stringify({exam:1,tok:EX.tok,disc:EX.disc,rank:EX.rank,ok:ok?1:0,pts:EX.pts,stages:done,shots:EX.shots,ms:EX.ms,xp:{g:SKL.g,w:SKL.w}}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы отправить'}}}
+ E('exsv').onclick=()=>{const b=E('exsv');try{Telegram.WebApp.sendData(JSON.stringify({exam:1,tok:EX.tok,disc:EX.disc,rank:EX.rank,ok:ok?1:0,pts:EX.pts,stages:done,shots:EX.shots,ms:EX.ms,xp:xpPack()}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы отправить'}}}
 function roundUI(){const ov=E('ov'),fin=E('fin');if(!R_.on){ov.style.display='none';fin.style.display='none';return}
  fin.style.display='';E('rs').style.display='none';ov.innerHTML='<h2>Рейтинговый раунд · 60 сек</h2><p>Набирай очки за урон, хедшоты и убийства.<br>В конце можно сохранить результат.</p><button id="st">Начать раунд</button>';
  E('st').onclick=()=>{ov.style.display='none';blockLook(500);startRound()};fin.onclick=()=>{if(R_.t0&&!R_.end)endRound()}}
@@ -8848,7 +8850,7 @@ function endRound(){R_.end=true;firing=false;scoped=false;if(document.exitPointe
  ov.innerHTML='<h2>Раунд завершён</h2><div style="font-size:32px;font-weight:800;color:#fb923c">'+R_.score+' очков</div><p>'+(isC?'Попадания: '+(rs||'нет')+'<br>Выстрелов: '+R_.shots:'Убийств: '+R_.kills+' · Точность: '+acc+'% · Хедшоты: '+R_.head)+'<br>Лучшее оружие: '+wn+(AM.on?'<br>Патронов потрачено: '+amTotal():'')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="sv">Сохранить в рейтинг</button><button id="ag" style="background:#334155">Ещё раз</button></div>';
  ov.style.display='flex';
  E('ag').onclick=()=>{ov.style.display='none';startRound()};
- E('sv').onclick=()=>{const b=E('sv');try{Telegram.WebApp.sendData(JSON.stringify({score:R_.score,kills:R_.kills,acc,head:R_.head,weapon:wn,shots:SESS_SHOTS+R_.shots,xp:{g:SKL.g,w:SKL.w},spent:amSpentAll(),q:{sh:Q_.sh,hit:Q_.hit,mx:Q_.mx,d:Q_.d,w:Q_.w,t:Q_.t,cl:Q_.cl}}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы сохранить'}}}
+ E('sv').onclick=()=>{const b=E('sv');try{Telegram.WebApp.sendData(JSON.stringify({score:R_.score,kills:R_.kills,acc,head:R_.head,weapon:wn,shots:SESS_SHOTS+R_.shots,xp:xpPack(),spent:amSpentAll(),q:{sh:Q_.sh,hit:Q_.hit,mx:Q_.mx,d:Q_.d,w:Q_.w,t:Q_.t,cl:Q_.cl}}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы сохранить'}}}
 E('tm_d').onclick=()=>setTargetMode('dummy');E('tm_c').onclick=()=>setTargetMode('chest');E('tm_g').onclick=()=>setTargetMode('gong');E('tm_t').onclick=()=>setTargetMode('star');for(const d of [100,150,200])E('ts_'+d).onclick=()=>setStarSize(d);for(let k=1;k<=6;k++)E('gn_'+k).onclick=()=>setGongCount(k);E('gn_4').classList.add('on');['s','r','l','x','q'].forEach(k=>E('gm_'+k).onclick=()=>setGongMove(k));for(let k=1;k<=3;k++)E('gs_'+k).onclick=()=>setGongSpeed(k);
 roundUI();examUI();if(EMPTY){E('ov').innerHTML='<h2>Нет оружия</h2><p>Открой «🔫 Полигон» из инвентаря в боте,<br>чтобы стрелять из своего оружия.</p>';E('ov').style.display='flex'}
 
