@@ -1176,8 +1176,19 @@ const xpPack=()=>{const w={};for(const k in SKL.w){const v=Math.round(SKL.w[k]*1
 function saveSkill(){skDirty=0;try{localStorage.setItem(SK_KEY,JSON.stringify(SKL))}catch(e){}}
 addEventListener('pagehide',saveSkill);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSkill()});
 let ntT=0;function notify(t){log('⬆ '+t);const h=E('hint');h.textContent=t;clearTimeout(ntT);ntT=setTimeout(()=>{h.textContent=''},2600)}
+// Множители опыта за выстрел (один выстрел — один вызов):
+//  темп      — между выстрелами меньше 0.6 с опыт режется (зажатая кнопка на автомате почти не качает);
+//  дистанция — вблизи опыт мал, на «рабочей» дистанции класса оружия — полный, дальше — до ×1.5;
+//  класс     — подстройка скорости прокачки (медленные снайперки получают больше, пулемёты меньше).
+const XP_REF_D={pistol:25,smg:30,shotgun:25,rifle:100,lmg:100,sniper:300};   // «нормальная» дистанция класса, м
+const XP_CLS={pistol:1,smg:.9,shotgun:1.2,rifle:1,lmg:.8,sniper:1.25};
+let xpLast=0;
+function xpMods(w){const n=performance.now(),dt=n-xpLast;xpLast=n;
+ const rate=Math.max(.1,Math.min(1,dt/600)),
+  dm=Math.max(.15,Math.min(1.5,Math.pow(Math.abs(targetZ)/(XP_REF_D[w.cls]||100),.7)));
+ return rate*dm*(XP_CLS[w.cls]||1)}
 function gainXP(w,q){
- if(w.rpg)return;const s=skillOf(w);let x=(.8+q)*(scoped?1:.35);if(w.fm==='a')x*=.45;else if(w.fm==='b')x*=.7;x*=1-.5*s;
+ if(w.rpg)return;const s=skillOf(w);let x=(.8+q)*(scoped?1:.35);if(w.fm==='a')x*=.45;else if(w.fm==='b')x*=.7;x*=1-.5*s;x*=xpMods(w);
  const l0=wLvl(w),g0=gLvl();SKL.w[fk(w.n)]=(SKL.w[fk(w.n)]||0)+x;SKL.g+=x*.5;
  const l1=wLvl(w),g1=gLvl();if(l1>l0)notify('Навык «'+w.n+'»: ур. '+l1);if(g1>g0)notify('Общий навык стрельбы: ур. '+g1);
  if(++skDirty>=12||l1>l0||g1>g0)saveSkill();
@@ -1232,6 +1243,10 @@ const VM_CLASS={
  lmg:     {x:.17, y:-.086, z:-.62, adsZ:-.42, ax:-.09, ay:.050, sc:.82},
  launcher:{x:.18, y:-.090, z:-.52, adsZ:-.38, ax:-.10, ay:.048, sc:.76},
 };
+// Поза от бедра: ствол смотрит в точку схождения с линией прицеливания (пули летят из центра экрана).
+// Раньше ствол был наклонён вниз-влево (ax,ay выше) и «целился» мимо перекрестия. VM_CONV — дистанция схождения, м.
+const VM_CONV=25;
+for(const k in VM_CLASS){const c=VM_CLASS[k];c.ax=Math.atan(-c.y/(VM_CONV+c.z));c.ay=Math.atan(c.x/(VM_CONV+c.z))}
 
 // профиль верхней кромки оружия по оси z (в координатах оружия) — чтобы глаз при прицеливании не уходил внутрь приклада
 function weaponTopProfile(m){
@@ -1263,7 +1278,9 @@ function adsEyeZ(m,camZ0,sc,aimY){
  let res=camZ0;
  const pr=weaponTopProfile(m);
  if(aimY!==undefined&&pr.zMax>.12){
-  const target=Math.max(pr.zMax*.5,.14),win=.10/sc;
+  let zObs=-9;
+  for(let b=0;b<pr.top.length;b++){const zb=b*.01-1+.005;if(zb<camZ0-.05&&pr.top[b]>aimY-.010&&zb>zObs)zObs=zb}
+  const target=Math.max(pr.zMax*.5,.14,zObs+.17/sc),win=.10/sc;
   const ok=zc=>{const b0=Math.max(0,Math.floor((zc-win+1)/.01)),b1=Math.min(pr.top.length-1,Math.floor((zc+.03+1)/.01));
    for(let b=b0;b<=b1;b++)if(pr.top[b]>aimY-.006)return false;return true};
   for(let zc=target;zc<camZ0;zc+=.01){if(ok(zc)){res=zc;break}}
@@ -2091,10 +2108,10 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
   g.add(tilt(vb(.018,.030,.018,0,yTop+.022,hZC+hLen/2-.014,MAT.b),.15));
   g.add(tilt(vb(.018,.030,.018,0,yTop+.022,hZC-hLen/2+.014,MAT.b),-.18));
   // Задний узел целика (ушки + барабанчик поправок)
-  g.add(vb(.022,.012,.024,0,yTop+.042,hZC+hLen/2-.018,MAT.b));
-  g.add(vb(.004,.012,.014,-.008,yTop+.048,hZC+hLen/2-.018,MAT.b));
-  g.add(vb(.004,.012,.014,.008,yTop+.048,hZC+hLen/2-.018,MAT.b));
-  g.add(vb(.004,.006,.004,0,yTop+.046,hZC+hLen/2-.018,MAT.m));
+  g.add(vb(.022,.006,.024,0,yTop+.0405,hZC+hLen/2-.018,MAT.b));
+  g.add(vb(.004,.016,.014,-.0075,yTop+.0505,hZC+hLen/2-.018,MAT.b));
+  g.add(vb(.004,.016,.014,.0075,yTop+.0505,hZC+hLen/2-.018,MAT.b));
+  g.add(ringPlate(.0066,.0036,.006,0,yTop+.044,hZC+hLen/2-.018,MAT.b));
  }else if(type==='p'){
   const zf=z0-L;
   if(s_uzi_mode){
@@ -2104,13 +2121,12 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
    g.add(vb(.024,.010,.026,0,yTop+.005,fsZ,MAT.b));
    g.add(vb(.0035,.024,.022,-.0105,yTop+.015,fsZ,MAT.b));
    g.add(vb(.0035,.024,.022,.0105,yTop+.015,fsZ,MAT.b));
-   g.add(vb(.003,.014,.004,0,yTop+.014,fsZ,MAT.s));
+   g.add(vb(.003,.0115,.004,0,yTop+.00975,fsZ,MAT.s));
    // Задний диоптрический целик + два защитных крыла
    g.add(vb(.026,.010,.028,0,yTop+.005,rsZ,MAT.b));
    g.add(vb(.0035,.025,.024,-.011,yTop+.0155,rsZ,MAT.b));
    g.add(vb(.0035,.025,.024,.011,yTop+.0155,rsZ,MAT.b));
-   g.add(vb(.012,.012,.005,0,yTop+.013,rsZ,MAT.m));
-   g.add(vb(.003,.006,.006,0,yTop+.016,rsZ,MAT.b));
+   g.add(ringPlate(.0066,.0036,.004,0,yTop+.015,rsZ,MAT.b));
   }else{
    // Стойка мушки на переднем крае ствольной коробки (zf + 0.018), а не в воздухе над стволом
    const fsZ=zf+.018, rsZ=z0-.024;
@@ -2541,7 +2557,7 @@ function scarBuild(g,s,BG){
 
  // ---------- 3. ЦЕЛИК: складной диоптр на планке ----------
  g.add(vb(.0300,.0170,.062,0,.0805,-.034,BLK));
- both(k=>g.add(vb(.0030,.0360,.0137,k*.0078,.1070,-.030,BLK)));
+ both(k=>g.add(vb(.0030,.0200,.0137,k*.0078,aimY+.0005,-.030,BLK)));
  g.add(vb(.0150,.0100,.0137,0,.0955,-.030,BLK));
  g.add(ringPlate(.0072,.0034,.0040,0,aimY,-.030,BLK));
  both(k=>g.add(vcx(.0050,.0040,k*.0152,.0840,-.052,STL,14)));
@@ -3426,7 +3442,7 @@ function pechBuild(g,s,BG){
  // целик на коробке
  g.add(rb(.026,.010,.054,0,CT+.0050,-.1050,BLK));
  [-1,1].forEach(sd=>g.add(rb(.0040,.0135,.0160,sd*.0075,aimY+.0020,-.1050,BLK)));
- g.add(ringPlate(.0062,.0034,.0035,0,aimY,-.1050,BLK));
+ g.add(ringPlate(.0072,.0044,.0035,0,aimY,-.1050,BLK));
 
  // ---------- 7. САШКИ ----------
  g.add(rb(.036,.016,.030,0,bY-.0260,-.8050,BLK));               // кронштейн сошек
@@ -5650,8 +5666,8 @@ function extraParts(g,s,z0,zf,tz,yTop){
   // Рукоятка взведения сверху ствольной коробки и её направляющий паз
   const chZ=isFull?(z0-s.L*.46):(z0-s.L*.44);
   g.add(vb(.012,.004,s.L*.36,0,yTop+.001,chZ,MAT.b));
-  g.add(vc(.009,.014,0,yTop+.009,chZ,MAT.m,12));
-  g.add(vc(.012,.007,0,yTop+.017,chZ,MAT.b,14));
+  g.add(vb(.022,.005,.016,0,yTop+.005,chZ,MAT.m));      // низкая плоская рукоятка взвода: не перекрывает линию прицеливания
+  g.add(vb(.010,.006,.010,0,yTop+.0095,chZ,MAT.b));
   // Окно выброса гильз справа и блестящий затвор внутри
   g.add(vb(.005,.020,.048,s.w*.49,.012,z0-s.L*.46,MAT.s));
   // Гайка крепления ствола с насечками на переднем торце ствольной коробки (zf)
@@ -6354,8 +6370,8 @@ function extraParts(g,s,z0,zf,tz,yTop){
    const rOut=.0145, rIn=.0125;
    // Боковые стойки ручки-моста (по бокам, чтобы не перекрывать линию прицеливания)
    [-1,1].forEach(sd=>{
-    g.add(tilt(vb(.006,.0285,.016,sd*.0100,.04275,.014,REC),-.26));
-    g.add(tilt(vb(.006,.0285,.016,sd*.0100,.04275,-.116,REC),.34));
+    g.add(tilt(vb(.006,.0200,.016,sd*.0100,.0385,.014,REC),-.26));
+    g.add(tilt(vb(.006,.0200,.016,sd*.0100,.0385,-.116,REC),.34));
     // боковые рейки под трубкой
     g.add(vb(.004,.010,.118,sd*.0105,.0505,scMid,REC));
    });
@@ -6366,8 +6382,8 @@ function extraParts(g,s,z0,zf,tz,yTop){
    const inner=new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,tubeL,28,1,true),BLK.clone());
    inner.material.side=THREE.BackSide;
    inner.rotation.x=Math.PI/2;inner.position.set(0,scY,scMid);g.add(inner);
-   g.add(ringPlate(rOut,rIn,.003,0,scY,scMid-tubeL/2+.0015,REC));
-   g.add(ringPlate(rOut,rIn,.003,0,scY,scMid+tubeL/2-.0015,REC));
+   g.add(ringPlate(rOut,rIn,.003,0,scY,scMid-tubeL/2+.0015,BLK));
+   g.add(ringPlate(rOut,rIn,.003,0,scY,scMid+tubeL/2-.0015,BLK));
 
    // Резервный механический прицел (мушка и целик) сверху трубки
    g.add(vb(.004,.005,.006,0,scY+.0165,scMid-tubeL/2+.010,REC));
@@ -6706,7 +6722,7 @@ function extraParts(g,s,z0,zf,tz,yTop){
   g.add(vb(.012,.009,.026,0,.066,fsZ,MAT.b));
   g.add(vb(.003,.014,.011,-.007,.074,fsZ,MAT.b));
   g.add(vb(.003,.014,.011,.007,.074,fsZ,MAT.b));
-  g.add(vb(.0025,.011,.003,0,.074,fsZ,MAT.m));
+  g.add(vb(.0025,.011,.003,0,.0705,fsZ,MAT.m));
   // Антабка под стойкой мушки
   g.add(vb(.008,.012,.014,0,-.004,fsZ,MAT.m));
   // Ступенчатый ствол с выемкой под M203 и пламегаситель A2 Birdcage
@@ -7313,14 +7329,13 @@ function extraParts(g,s,z0,zf,tz,yTop){
   // 8. ПРИЦЕЛЬНЫЕ ПРИСПОСОБЛЕНИЯ (диоптрический целик и мушка с намушником на высоте aimY)
   g.add(vb(.026,.016,.026,0,.072,rsZ,BLK));
   [-1,1].forEach(sd=>g.add(vb(.0035,.018,.020,sd*.0105,.084,rsZ,BLK)));
-  g.add(vb(.016,.012,.006,0,.083,rsZ,PRK));
-  g.add(vc(.0022,.007,0,aimY,rsZ,MAT.g,10));
+  g.add(ringPlate(.0072,.0040,.006,0,aimY,rsZ,BLK));
   g.add(vcx(.0055,.010,.016,.075,rsZ,SLV,14));
   g.add(vc(.0135,.022,0,bY,fsZ,BLK,20));
   g.add(vb(.012,.048,.018,0,.048,fsZ,BLK));
   g.add(vb(.018,.006,.016,0,.074,fsZ,PRK));
   [-1,1].forEach(sd=>g.add(vb(.0026,.020,.014,sd*.0082,.085,fsZ,BLK)));
-  g.add(vb(.0020,.012,.0022,0,aimY-.004,fsZ,SLV));
+  g.add(vb(.0020,.012,.0022,0,aimY-.006,fsZ,SLV));
   g.userData.aimY=aimY;
  }catch(err){console.error('M249 build',err);g.userData.aimY=.086;if(window.__showErr)window.__showErr('M249: '+err.message);}
  }
@@ -7618,13 +7633,15 @@ function model(w){
     g.add(tilt(vb(w*.84,.0040,.036,0,heelY-.007,heelZ,MAT.gsd),ga));
    }
    // ===== ПРИЦЕЛЬНЫЕ ПРИСПОСОБЛЕНИЯ: белые точки =====
-   SL.add(vb(.0058,.0090,.0120,0,yTop+.0040,-L+.014,MAT.b));
-   SL.add(vb(.0030,.0030,.0030,0,yTop+.0080,-L+.0125,MAT.gw));
-   SL.add(vb(.0185,.0090,.0140,0,yTop+.0040,-.014,MAT.b));
-   SL.add(vb(.0040,.0050,.0016,-.0045,yTop+.0070,-.0070,MAT.gw));
-   SL.add(vb(.0040,.0050,.0016,.0045,yTop+.0070,-.0070,MAT.gw));
-   SL.add(vb(.0035,.0090,.0100,0,yTop+.0040,-.0112,MAT.gsd));
-   g.userData.aimY=yTop+.007;
+   const gTop=h*.65, gAim=gTop+.0075;
+   SL.add(vb(.0030,.0075,.0120,0,gTop+.00375,-L+.014,MAT.b));
+   SL.add(vb(.0022,.0022,.0010,0,gAim-.0030,-L+.0078,MAT.gw));
+   SL.add(vb(.0185,.0030,.0140,0,gTop+.0015,-.014,MAT.b));
+   [-1,1].forEach(sd=>{
+   SL.add(vb(.0070,.0075,.0140,sd*.0053,gTop+.00375,-.014,MAT.b));
+   SL.add(vb(.0030,.0028,.0010,sd*.0053,gAim-.0030,-.0210,MAT.gw));
+   });
+   g.userData.aimY=gAim;
    tip=-L-.014;
   }else if(p.deagle){
    const GD=MAT.degold, BK=MAT.deblk, HG=MAT.dehog, ST=MAT.s, DK=MAT.b, GW=MAT.gw;
@@ -8911,6 +8928,7 @@ let last=performance.now();{let i0=0;try{const n=localStorage.getItem('gv_last')
  const adsY=cur._m&&cur._m.userData.aimY!==undefined?-cur._m.userData.aimY*scCur:0;
  const adsX=cur._m&&cur._m.userData.aimX!==undefined?-cur._m.userData.aimX*scCur:0;
  const baseZ=vcCfg.z+((vcCfg.adsZ||vcCfg.z)-vcCfg.z)*easeAp;
+ {const wantNear=easeAp>.04?Math.max(.02,cam.far/20000):.08;if(cam.near!==wantNear){cam.near=wantNear;cam.updateProjectionMatrix()}}   // при прицеливании приклад у самой камеры: близкая плоскость отсечения не должна его «съедать»; на дальних дистанциях (far растёт) чуть дальше, чтобы не мерцала глубина
  // прицеливание ближе к прицелу: глаз у середины приклада (кроме снайперских и болтовых винтовок)
  let adsPull=0;
  if(easeAp>0&&!cur.sn&&cur.cls!=='sniper'&&cur._m){
