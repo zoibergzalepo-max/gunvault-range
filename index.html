@@ -2233,8 +2233,8 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
  }
 }
 const SPEC={
- 'Макаров ПМ':           {pm:'pm', L:.162,h:.038,w:.026,gh:.074,sm:'m',fm:'m',gm:'bak',trig:1,ham:1},
- 'ПММ':                  {pm:'pmm',L:.168,h:.042,w:.029,gh:.078,sm:'b',fm:'m',gm:'g',mx:.018,trig:1,ham:1},
+ 'Макаров ПМ':           {pm:'pm', L:.160,h:.038,w:.0225,gh:.074,sm:'m',fm:'m',gm:'bak',trig:1,ham:1},
+ 'ПММ':                  {pm:'pmm',L:.160,h:.042,w:.029,gh:.078,sm:'b',fm:'m',gm:'g',mx:.018,trig:1,ham:1},
  'Colt M1911':           {c1911:'classic',L:.212,h:.044,w:.029,gh:.084,sm:'s',fm:'s',gm:'c1911g',br:.012,trig:1,ham:1},
  'M45A1':                {c1911:'m45',L:.212,h:.045,w:.030,gh:.084,sm:'t',fm:'t',gm:'g',br:.012,trig:1,ham:1,rail:1},
  'Glock 17':             {glk:17,L:.192,h:.044,w:.031,gh:.080,sm:'b',fm:'b',gm:'g',trig:1,rail:1},
@@ -2252,7 +2252,7 @@ const SPEC={
  'M4A1':                 {L:.151,h:.064,w:.044,rc:'m4r',B:.355,hl:.195,ht:'r',hm:'b',st:'m4',mg:'m4s',ml:.118,mw:.055,mxw:.025,mc:'m4m',gm:'g',sg:'m4carry',mb:0,u:'m4',gz:-.042,mz:-.118,gr:0,aimY:.076},
  'HK416':                {u:'hk416',L:.1975,B:.258,h:.068,w:.045,ml:.145,aimY:.064},
  'HK417':                {u:'hk417',L:.2558,B:.3517,h:.072,w:.050,ml:.095,aimY:.0695},
- 'FN FAL':               {L:.30,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.125,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
+ 'FN FAL':               {L:.2005,h:.066,w:.044,rc:'m',B:.46,br:.011,hl:.25,ht:'none',hm:'w',st:'none',mg:0,ml:.10,mc:'m',gr:0,gm:'w',sg:'none',mb:0,u:'fal',gz:-.048,mz:-.152,aimY:.056},
  'FN SCAR-H':            {u:'scar',L:.466,B:.255,h:.078,w:.054,br:.0084,hl:0,ht:'none',hm:'t',st:'none',mg:0,ml:.095,mc:'t',mz:-.197,gr:0,gm:'g',sg:'none',mb:0,gz:-.045,aimY:.109},
  'Steyr AUG':            {z0:.235,L:.38,h:.076,w:.046,rc:'aug_od',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_od',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.116,gr:0,gm:'aug_od',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a1',aimY:.066,fov:36},
  'Steyr AUG A3':         {z0:.235,L:.38,h:.076,w:.046,rc:'aug_blk',B:.275,br:.0095,hl:0,ht:'none',hm:'aug_blk',st:'none',mg:0,ml:.115,mc:'aug_mag',mz:.116,gr:0,gm:'aug_blk',gz:-.115,fg:0,sg:'none',mb:0,u:'aug',augVar:'a3',aimY:.063,fov:44},
@@ -4892,12 +4892,12 @@ function extraParts(g,s,z0,zf,tz,yTop){
    g.add(vcx(.0048,.0025,sd*(W/2+.0006),-.012,zf+.014,SIL,14));
   });
   // Окно выброса гильз справа и подвижная затворная рама (ходит назад при выстреле!)
-  g.add(vb(.0024,.016,.068,W/2+.0004,.014,z0-s.L*.45,DRK));
+  g.add(vb(.0024,.016,.068,W/2+.0004,.014,s.mz,DRK));
   if(g.userData.bolt){
-   const bMesh=vb(.0036,.0135,.064,W/2+.0008,.014,z0-s.L*.45,SIL);
+   const bMesh=vb(.0036,.0135,.064,W/2+.0008,.014,s.mz,SIL);
    g.userData.bolt.add(bMesh);
    // Декоративная выемка под палец на затворной раме FAL
-   g.userData.bolt.add(vb(.0015,.006,.024,W/2+.0022,.014,z0-s.L*.45,DRK));
+   g.userData.bolt.add(vb(.0015,.006,.024,W/2+.0022,.014,s.mz,DRK));
   }
   g.add(vb(.0025,.005,.115,-W/2-.0004,.013,z0-s.L*.55,DRK));
   g.add(vcx(.0042,.014,-W/2-.007,.013,z0-s.L*.42,DRK,12));
@@ -4918,7 +4918,6 @@ function extraParts(g,s,z0,zf,tz,yTop){
    {z:z0+.271, w:.0525, t:.0045, b:-.1165, n:3.1},
    {z:z0+.284, w:.0515, t:.0035, b:-.1185, n:3.1}
   ], DRK, 40));
-  g.add(vb(.011,.008,.022,0,-.106,z0+.220,STL));
 
   // 3. ПИСТОЛЕТНАЯ РУКОЯТКА (наклонена НАЗАД в сторону приклада, как у настоящего FAL)
   const gripMesh=falBev([
@@ -4931,26 +4930,35 @@ function extraParts(g,s,z0,zf,tz,yTop){
    [.002,-.082],
    [-.012,-.052]
   ], .034, WD, .0035);
-  gripMesh.position.z=z0;g.add(gripMesh);
-  g.add(tilt(vb(.033,.006,.044,0,-.109,z0-.006,DRK),.24));
+  gripMesh.position.z=z0+.0008;g.add(gripMesh);
+  g.add(tilt(vb(.033,.006,.044,0,-.109,z0-.006+.0008,DRK),.24));
 
   // Спусковая скоба и спусковой крючок
-  const gRear=z0-.065, gFront=z0-.114, gBot=-.056;
-  g.add(tilt(vb(.011,.026,.006,0,-.042,gRear,DRK),-.22));
-  g.add(tilt(vb(.011,.026,.006,0,-.042,gFront,DRK),.26));
-  g.add(vb(.011,.0055,gRear-gFront-.002,0,gBot,(gRear+gFront)/2,DRK));
+  const gdS=new THREE.Shape();
+  gdS.moveTo(-.058,-.026);gdS.lineTo(-.058,-.046);
+  gdS.quadraticCurveTo(-.058,-.061,-.072,-.061);gdS.lineTo(-.104,-.061);
+  gdS.quadraticCurveTo(-.122,-.061,-.122,-.040);gdS.lineTo(-.122,-.026);gdS.closePath();
+  const gdH=new THREE.Path();
+  gdH.moveTo(-.0655,-.030);gdH.lineTo(-.0655,-.046);
+  gdH.quadraticCurveTo(-.0655,-.0545,-.074,-.0545);gdH.lineTo(-.102,-.0545);
+  gdH.quadraticCurveTo(-.1145,-.0545,-.1145,-.040);gdH.lineTo(-.1145,-.030);gdH.closePath();
+  gdS.holes.push(gdH);
+  const gdGeo=new THREE.ExtrudeGeometry(gdS,{depth:.0056,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2,curveSegments:14});
+  gdGeo.translate(0,0,-.0028);gdGeo.rotateY(-Math.PI/2);
+  const gdM=new THREE.Mesh(gdGeo,DRK);gdM.position.z=z0;g.add(gdM);
+  const gRear=z0-.065;
   g.add(tilt(vb(.0045,.020,.0055,0,-.041,gRear-.020,SIL),.30));
 
   // Защёлка магазина и магазин на 20 патронов
   g.add(vb(.012,.018,.010,0,-.038,z0-.121,STL));
   const mwZ=s.mz;
   g.add(vb(W*.84,.016,.064,0,-.034,mwZ,DRK));
-  g.add(vb(.027,s.ml,.058,0,-.036-s.ml/2,mwZ,STL));
+  g.add(vb(.027,s.ml,.0586,0,-.036-s.ml/2,mwZ+.0003,STL));
   [-1,1].forEach(sd=>{
    g.add(vb(.0018,s.ml*.86,.006,sd*.014,-.036-s.ml/2,mwZ-.014,DRK));
    g.add(vb(.0018,s.ml*.86,.006,sd*.014,-.036-s.ml/2,mwZ+.014,DRK));
   });
-  g.add(vb(.030,.007,.062,0,-.036-s.ml-.002,mwZ,DRK));
+  g.add(vb(.030,.007,.0626,0,-.036-s.ml-.002,mwZ+.0003,DRK));
 
   // 4. РУЧКА ДЛЯ ПЕРЕНОСКИ
   g.add(vc(.016,.014,0,bY,zf+.005,DRK,16));
@@ -7599,70 +7607,103 @@ function model(w){
    g.userData.aimY=rsBaseY+.0054;
    tip=-L-.006;
   }else if(p.pm){
+   // === ПМ / ПММ: контуры сняты с фотографии (15,6 пикс/мм), модель строится по реальным силуэтам ===
    const isPMM=p.pm==='pmm';
-   const PB=MAT.pb,PF=MAT.pf,PW=MAT.pw,PG=MAT.g;
-   const cx=(r,l,x,y,z,m,seg=12)=>{const o=new THREE.Mesh(gc('cx'+r+'|'+l+'|'+seg,()=>new THREE.CylinderGeometry(r,r,l,seg)),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);return o};
-   const sT=p.h*.24+p.w*.5,sightTop=sT+.0024;
-   // --- затвор: круглый профиль + плоская верхняя грань, линия разъёма ---
-   SL.add(vc(p.w*.50,p.L,0,p.h*.24,-p.L/2,PB,18));
-   SL.add(vb(p.w,p.h*.46,p.L,0,0,-p.L/2,PB));
-   SL.add(vb(p.w*.56,.0030,p.L*.97,0,sT-.0010,-p.L*.485,PB));
-   SL.add(vb(p.w*1.012,.0010,p.L*.90,0,-p.h*.22,-p.L*.54,PG));
-   // --- ствол, дульный срез ---
-   g.add(vc(.0062,p.L+.008,0,p.h*.16,-p.L/2-.004,MAT.s,14));
-   g.add(vc(.0072,.0014,0,p.h*.16,-p.L-.0075,PW,14));
-   g.add(vc(.0042,.004,0,p.h*.16,-p.L-.007,MAT.b,12));
-   // --- окно для выброса гильз ---
-   SL.add(vb(p.w*.45,.006,.034,.005,p.h*.44,-p.L*.45,MAT.b));
-   // --- рифление затвора (11 насечек) ---
-   for(let k=0;k<11;k++)SL.add(vb(p.w*1.03,p.h*.48,.0018,0,.004,-.013-k*.0036,MAT.b));
-   // --- прицел как у оригинала: низкая мушка у дульного среза + П-образный целик на заднем срезе затвора ---
-   SL.add(vb(.0170,.0012,.0075,0,sT,-.0040,PB));
-   for(const s of[-1,1])SL.add(vb(.0052,.0027,.0072,s*.0043,sT+.0009,-.0040,PB));
-   SL.add(vb(.0074,.0012,.0150,0,sT-.0001,-p.L+.0100,PB));
-   SL.add(vb(.0034,.0030,.0090,0,sT+.0010,-p.L+.0100,PB));
-   SL.add(tilt(vb(.0034,.0024,.0042,0,sT+.0008,-p.L+.0062,PB),-.55));
-   // --- рамка и тыльник ---
-   g.add(vb(p.w*.82,p.h*.32,p.L*.96,0,-p.h*.26,-p.L*.48,PF));
-   g.add(vb(p.w*.50,.010,.010,0,p.h*.08,.002,PF));
-   // --- рукоять ---
-   const ga=-.22,gy=-p.h*.30-p.gh/2,gz=-.018;
-   const gripW=isPMM?p.w*1.26:p.w*1.02;
-   const gripD=isPMM?.046:.037;
-   g.add(tilt(vb(p.w*.84,p.gh,.034,0,gy,gz,PF),ga));
-   g.add(tilt(vb(gripW,p.gh*.88,gripD,0,gy,gz+.002,isPMM?MAT.pgd:MAT.pgr),ga));
-   const gg=new THREE.Group();gg.position.set(0,gy,gz+.002);gg.rotation.x=ga;g.add(gg);
-   // винт щёчек
-   for(const s of[-1,1])gg.add(cx(.0022,.0010,s*(gripW/2+.0004),p.gh*.30,0,PW,10));
-   // --- скоба, спуск ---
-   const guardRearZ=gz-gripD*.44;
-   addGuard(g,-p.h*.38,guardRearZ,PF);
-   g.add(tilt(vb(.0045,.017,.005,0,-p.h*.48,guardRearZ-.019,PW),.32));
-   // --- флажок предохранителя (слева на затворе) ---
-   const sf=new THREE.Group();sf.position.set(-p.w*.5-.0016,p.h*.20,-.012);sf.rotation.x=-.25;SL.add(sf);
-   sf.add(cx(.0042,.0030,0,0,0,PW,14));
-   sf.add(vb(.0026,.0050,.0185,0,0,-.0085,PW));
-   sf.add(cx(.0029,.0026,0,0,-.0185,PW,12));
-   // --- курок с кольцевым шпорцем ---
-   const hm=new THREE.Mesh(gc('tor3',()=>new THREE.TorusGeometry(.0046,.0013,8,16)),PW);
-   hm.rotation.y=Math.PI/2;hm.position.set(0,p.h*.17,.0085);g.add(hm);
-   g.add(tilt(vb(.0060,.0090,.0070,0,p.h*.15,.0030,PW),-.35));
-   if(isPMM){
-    g.add(tilt(vb(gripW*1.06,p.gh*.46,gripD*1.08,0,gy-p.gh*.22*Math.cos(ga),gz-p.gh*.22*Math.sin(ga)+.002,MAT.g),ga));
-    const my=gy+(-p.gh/2-p.mx/2)*Math.cos(ga),mz=gz+(-p.gh/2-p.mx/2)*Math.sin(ga)+.002;
-    g.add(tilt(vb(gripW*1.04,p.mx,.044,0,my,mz,MAT.b),ga));
-   }else{
-    // звезда на накладках
-    const sg=gc('pl'+gripD,()=>new THREE.PlaneGeometry(gripD*.72,gripD*.72));
-    for(const s of[-1,1]){const st=new THREE.Mesh(sg,MAT.pst);st.rotation.y=s*Math.PI/2;st.position.set(s*(gripW/2+.0005),-p.gh*.08,0);gg.add(st)}
-    // пятка рукояти, кольцо для ремешка, защёлка магазина
-    gg.add(vb(gripW*.96,.008,.038,0,-p.gh/2-.003,0,PB));
-    gg.add(vb(.0060,.0040,.0060,0,-p.gh/2-.0075,gripD*.38,PB));
-    const lr=new THREE.Mesh(gc('tor2',()=>new THREE.TorusGeometry(.0034,.0008,6,14)),PW);
-    lr.rotation.y=Math.PI/2;lr.position.set(0,-p.gh/2-.0100,gripD*.38);gg.add(lr);
-    gg.add(vb(.0060,.0034,.0100,0,-p.gh/2-.0085,-gripD*.30,PW));
+   const PW=MAT.pw;
+   if(!window.PMD){window.PMD={"gl":[[0.25,[[-11229,-685,-11210,-775,-11140,-833,-11120,-1038,-11146,-1044,-11178,-1249,-11338,-1633,-11332,-1703,-11076,-1697,-10980,-1441,-10864,-1242,-10768,-1127,-10583,-974,-10391,-903,-9609,-775,-8752,-878,-7618,-1185,-7612,-1242,-7465,-1236,-7273,-1313,-7151,-1422,-7068,-1441,-7042,-1518,-6978,-1524,-6978,-1614,-6953,-1614,-6921,-1665,-6895,-1812,-6844,-1870,-6812,-2056,-6786,-2062,-6735,-2286,-6709,-2299,-6716,-2548,-6741,-2574,-6761,-2715,-6799,-2766,-6831,-2888,-6882,-2913,-6908,-3016,-6959,-3029,-7042,-3112,-7138,-3304,-7196,-3323,-7196,-3349,-7254,-3394,-7362,-3413,-7369,-3445,-7420,-3451,-7458,-3496,-7708,-3566,-7727,-3842,-7567,-3829,-7561,-3854,-7305,-3816,-6735,-3803,-6639,-3707,-6536,-3541,-6408,-3419,-6274,-3208,-6197,-3022,-6197,-1799,-6389,-1268,-6479,-1121,-6665,-942,-6978,-743,-7145,-666,-7561,-545,-11076,-545]]],[0.5,[[-11229,-685,-11210,-775,-11140,-833,-11120,-993,-11197,-1319,-10941,-1255,-10807,-1178,-10583,-974,-10480,-929,-9609,-775,-8752,-878,-7618,-1185,-7273,-1306,-7068,-1435,-6972,-1524,-6837,-1870,-6812,-2056,-6786,-2062,-6735,-2286,-6709,-2299,-6697,-2420,-6761,-2715,-6799,-2766,-6831,-2894,-6901,-3016,-7068,-3189,-7292,-3522,-7337,-3669,-7343,-3822,-6735,-3803,-6639,-3707,-6536,-3541,-6408,-3419,-6274,-3208,-6197,-3022,-6197,-1799,-6389,-1268,-6479,-1121,-6665,-942,-6978,-743,-7145,-666,-7561,-545,-11076,-545]]],[0.75,[[-11229,-685,-11210,-775,-11140,-833,-11127,-942,-11069,-922,-10960,-826,-9866,-826,-9565,-775,-9155,-826,-7593,-826,-7266,-922,-7113,-993,-6857,-1153,-6690,-1313,-6479,-1844,-6479,-2965,-6620,-3227,-6748,-3349,-6953,-3630,-6991,-3803,-6735,-3803,-6639,-3707,-6536,-3541,-6408,-3419,-6274,-3208,-6197,-3022,-6197,-1799,-6389,-1268,-6479,-1121,-6665,-942,-6978,-743,-7145,-666,-7561,-545,-11076,-545]]]],"guard":[-11229,-685,-11210,-775,-11140,-833,-11120,-1038,-11146,-1044,-11178,-1249,-11338,-1633,-11344,-2081,-11300,-2401,-11152,-2805,-10948,-3073,-10948,-3125,-10775,-3272,-10461,-3458,-10096,-3611,-9494,-3726,-8732,-3822,-8207,-3861,-7823,-3854,-7804,-3880,-7740,-3880,-7734,-3848,-7567,-3829,-7561,-3854,-7305,-3816,-6735,-3803,-6639,-3707,-6536,-3541,-6408,-3419,-6274,-3208,-6197,-3022,-6197,-1799,-6389,-1268,-6479,-1121,-6665,-942,-6978,-743,-7145,-666,-7561,-545,-11076,-545],"guardHoles":[[-10948,-1377,-10775,-1134,-10544,-954,-10391,-903,-9609,-775,-8752,-878,-7618,-1185,-7612,-1242,-7465,-1236,-7273,-1313,-7151,-1422,-7068,-1441,-7042,-1518,-6978,-1524,-6978,-1614,-6953,-1614,-6921,-1665,-6895,-1812,-6844,-1870,-6812,-2056,-6786,-2062,-6786,-2126,-6703,-2331,-6703,-2465,-6761,-2715,-6799,-2766,-6831,-2888,-6882,-2913,-6908,-3016,-7023,-3086,-7138,-3304,-7196,-3323,-7228,-3381,-7337,-3400,-7458,-3496,-7843,-3586,-7881,-3618,-8297,-3669,-8585,-3650,-9808,-3477,-10122,-3406,-10410,-3285,-10711,-3080,-10877,-2913,-11056,-2619,-11140,-2299,-11140,-1966,-11063,-1652]],"slide":[-16050,1850,-16056,1274,-16012,947,-15890,582,-15749,384,-15679,89,-15615,-13,-15519,-58,-14110,-71,-13464,-128,-11780,108,-11421,115,-64,-122,0,-77,-70,403,-320,710,-442,1024,-429,1094,-282,1299,-531,1158,-794,1126,-999,1190,-1146,1306,-1229,1421,-1287,1581,-1293,1754,-1255,1959,-1415,2100,-1485,2100,-1530,2100,-1607,2100,-15602,2100,-15666,2100,-15890,2100],"sights":[[-2145,3034,-2324,3034,-2343,3002,-2369,3002,-2452,2900,-2471,2746,-2132,2746,-2138,2932,-2164,2938]],"frame":[-13387,-122,-13367,-257,-13278,-314,-12574,-436,-11658,-500,-11357,-583,-11261,-685,-11076,-538,-7561,-538,-6978,-737,-6665,-935,-6472,-1121,-6383,-1268,-6191,-1799,-6191,-3022,-6364,-3368,-6530,-3541,-6703,-3803,-6408,-3880,-5980,-4130,-5819,-4328,-5691,-4591,-5019,-9047,-5128,-9168,-5314,-9309,-5352,-9309,-5359,-9379,-5282,-9463,-4795,-9495,-4757,-9552,-4712,-9552,-4680,-9495,-2631,-9546,-1901,-9514,-1748,-9597,-1639,-9610,-1485,-9584,-1402,-9540,-1312,-9431,-1197,-9354,-237,-9187,-134,-9111,0,-8784,102,-8176,90,-7555,-83,-6473,-339,-5423,-685,-4373,-999,-3554,-1402,-2657,-1440,-2459,-1440,-2235,-1312,-1819,-1325,-1671,-1133,-1447,-807,-1223,-166,-1025,-6,-942,38,-807,13,-128,-11735,108],"frameHoles":[],"shell":[-6056,-1428,-6024,-2088,-5871,-2779,-5416,-3233,-5134,-3752,-4846,-4885,-4616,-6281,-4232,-9405,-1108,-9405,-173,-9219,-77,-9130,45,-8842,134,-8432,160,-7721,102,-7177,-90,-6166,-333,-5237,-832,-3810,-1364,-2568,-1376,-2190,-1261,-1857,-1242,-1716,-1396,-1716,-2081,-1543,-2478,-1178,-3367,-897,-4667,-897,-5423,-1050],"trig":[-7618,-1191,-8726,-890,-8803,-884,-8809,-1479,-8828,-1652,-8931,-1979,-9065,-2203,-9245,-2401,-9449,-2548,-9750,-2677,-10122,-2747,-10141,-2773,-10141,-2830,-10102,-2875,-9757,-2888,-9475,-2811,-9270,-2721,-9123,-2632,-8918,-2478,-8662,-2171,-8566,-2004,-8521,-1870,-8496,-1857,-8483,-1755,-8457,-1723,-8406,-1518,-8348,-1454,-8297,-1422,-8111,-1409,-7881,-1345,-7721,-1268,-7618,-1242],"check":[-1472,-2491,-1729,-2491,-2119,-2548,-2971,-3195,-3880,-3451,-4968,-3566,-4968,-3989,-4744,-4898,-4520,-6262,-4149,-9309,-1114,-9309,-243,-9149,-173,-9098,-102,-8951,38,-8413,64,-7741,6,-7196,-173,-6242,-429,-5257,-730,-4367,-1031,-3579,-1408,-2747]};}
+   const D=window.PMD;
+   const Zm=x=>(x-2727)/15620, Ym=y=>.0265-(y-242)/15620;
+   if(!window.__pmm4){
+    const mk=(fn,rep)=>{const c=document.createElement('canvas');c.width=c.height=128;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return t};
+    const lat=(x,base,dark,lite)=>{x.fillStyle=base;x.fillRect(0,0,128,128);x.lineWidth=3;
+     for(let i=-128;i<256;i+=16){x.strokeStyle=dark;x.beginPath();x.moveTo(i,0);x.lineTo(i+128,128);x.stroke();x.beginPath();x.moveTo(i+128,0);x.lineTo(i,128);x.stroke()}
+     x.lineWidth=1;x.strokeStyle=lite;for(let i=-128;i<256;i+=16){x.beginPath();x.moveTo(i+2,0);x.lineTo(i+130,128);x.stroke()}};
+    const sp=(x,base,a,b)=>{x.fillStyle=base;x.fillRect(0,0,128,128);for(let i=0;i<1600;i++){x.fillStyle=Math.random()>.5?a:b;x.fillRect(Math.random()*128,Math.random()*128,2,2)}};
+    const tbL=mk(x=>lat(x,'#2c0b08','rgba(6,1,1,.85)','rgba(120,45,32,.30)'),40);
+    const tbP=mk(x=>sp(x,'#2c0b08','rgba(6,1,1,.22)','rgba(120,45,32,.14)'),40);
+    const tpL=mk(x=>lat(x,'#101112','rgba(0,0,0,.9)','rgba(80,82,88,.30)'),40);
+    const tpP=mk(x=>sp(x,'#101112','rgba(50,52,56,.18)','rgba(0,0,0,.25)'),40);
+    const M=(t,b,r)=>new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:b,roughness:r,metalness:.05});
+    window.__pmm4={slide:new THREE.MeshStandardMaterial({color:0x1a2029,metalness:.30,roughness:.38}),
+     frame:new THREE.MeshStandardMaterial({color:0x151a21,metalness:.30,roughness:.42}),
+     groove:new THREE.MeshStandardMaterial({color:0x050607,roughness:.6,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),bakSide:new THREE.MeshStandardMaterial({color:0x2c0b08,roughness:.35,metalness:.05}),polSide:new THREE.MeshStandardMaterial({color:0x101112,roughness:.5,metalness:.05}),bakL:M(tbL,.0008,.38),bakP:M(tbP,.0006,.30),polL:M(tpL,.0008,.6),polP:M(tpP,.0005,.5)};
    }
-   g.userData.aimY=sightTop;
+   const PMX=window.__pmm4,PB=PMX.slide,PF=PMX.frame;
+   const cx=(r,l,x,y,z,m,seg=12)=>{const o=new THREE.Mesh(gc('cx'+r+'|'+l+'|'+seg,()=>new THREE.CylinderGeometry(r,r,l,seg)),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);return o};
+   // выдавливание плоского контура (z,y в единицах 0,01 мм) на ширину wd, с отступом-скруглением кромок
+   const mk2=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push(new THREE.Vector2(a[i]*1e-5,a[i+1]*1e-5));return r};
+   const pmSolid=(flat,holes,wd,mat,bev)=>{
+    const sh=new THREE.Shape(mk2(flat));(holes||[]).forEach(h=>sh.holes.push(new THREE.Path(mk2(h))));
+    const dep=Math.max(.0006,wd-2*bev);
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelOffset:-bev,bevelSegments:2,curveSegments:4});
+    geo.translate(0,0,-dep/2);geo.rotateY(-Math.PI/2);geo.computeVertexNormals();return new THREE.Mesh(geo,mat)};
+   const GRIPL=isPMM?PMX.polL:PMX.bakL, GRIPP=isPMM?PMX.polP:PMX.bakP;
+   const gripW=isPMM?.0270:.0220,fw=isPMM?.0200:.0180,gw2=isPMM?.0150:.0100;
+   const yTop=.0265,SE=.0055;
+   // --- затвор: контур с фото, сверху полуэллипс ---
+   SL.add(pmSolid(D.slide,null,p.w,PB,.0016));
+   {const z0=Zm(228),z1=Zm(2530);
+    const cap=vc(p.w/2,z1-z0,0,yTop-SE,(z0+z1)/2,PB,32);cap.scale.z=SE/(p.w/2);SL.add(cap);
+    // борозда по оси затвора: у ПММ широкая прицельная, у ПМ тонкая 3 мм
+    const gw=isPMM?.0090:.0030,zc=(Zm(640)+Zm(2180))/2,zl=Zm(2180)-Zm(640);
+    SL.add(rbox(gw,.0010,zl,0,yTop-.0005,zc,PMX.groove,.0003))}
+   // мушка и целик (контуры с фото)
+   {// мушка — у дульного среза; целик — единый блок у курка, без поперечной выемки
+    SL.add(rbox(.0018,.0050,.0040,0,yTop+.0005,Zm(440),PB,.0008));
+    SL.add(rbox(.0030,.0012,.0060,0,yTop+.0001,Zm(440),PB,.0005));
+    const zm=a=>{let m=-9;for(let i=0;i<a.length;i+=2)m=Math.max(m,a[i]);return m};
+    const rs=D.sights.slice().sort((a,b)=>zm(a)-zm(b)).pop();
+    let a0=9,a1=-9;for(let i=0;i<rs.length;i+=2){a0=Math.min(a0,rs[i]);a1=Math.max(a1,rs[i])}
+    {const hw=.0028,nw=.0010,yb=-.0010,yt=.0030,yn=.0008;
+     const sh=new THREE.Shape();sh.moveTo(-hw,yb);sh.lineTo(-hw,yt);sh.lineTo(-nw,yt);sh.lineTo(-nw,yn);sh.lineTo(nw,yn);sh.lineTo(nw,yt);sh.lineTo(hw,yt);sh.lineTo(hw,yb);sh.lineTo(-hw,yb);
+     const dz=.0024;
+     const geo=new THREE.ExtrudeGeometry(sh,{depth:dz,bevelEnabled:false,curveSegments:2});
+     geo.translate(0,yTop,-dz/2);geo.computeVertexNormals();
+     const rb=new THREE.Mesh(geo,PB);rb.position.z=(a0+a1)/2*1e-5;SL.add(rb)}
+   }
+   // дульный срез: канал ствола и выступ
+   SL.add(vc(.0064,.0024,0,Ym(430),Zm(222)-.0006,PMX.frame,24));
+   SL.add(vc(.0046,.0028,0,Ym(430),Zm(222)-.0006,MAT.b,20));
+   // рифление затвора: 12 косых пазов с обеих сторон
+   for(let i=0;i<12;i++){const xc=1700+i*37+31;for(const s of[-1,1]){const r=rbox(.0007,.0159,.0011,s*(p.w/2+.0001),Ym(530),Zm(xc),MAT.b,.0003);r.rotation.x=-.253;SL.add(r)}}
+   // --- флажок предохранителя (слева): листовидная накладка, гравированная площадка, красная точка ---
+   const ell=(cxp,cyp,a,b,rot,n)=>{const f=[];for(let i=0;i<n;i++){const t=i/n*6.2832,ex=Math.cos(t)*a,ey=Math.sin(t)*b,c=Math.cos(rot),sn=Math.sin(rot);
+     const X=cxp+ex*c-ey*sn,Y=cyp+ex*sn+ey*c;f.push(Math.round((X-2727)/15620*1e5),Math.round((.0265-(Y-242)/15620)*1e5))}return f};
+   {const pl=pmSolid(ell(2308,533,175,112,.35,28),null,.0016,PF,.0005);pl.position.x=-p.w/2-.0001;SL.add(pl);
+    const lf=pmSolid(ell(2313,463,162,70,.30,28),null,.0038,isPMM?PMX.polP:PMX.bakP,.0011);lf.position.x=-p.w/2-.0004;SL.add(lf);
+    SL.add(rbox(.0042,.0048,.0058,-p.w/2-.0012,Ym(420),Zm(2180),MAT.s,.0014));
+    const rd=new THREE.Mesh(gc('rdot',()=>new THREE.CylinderGeometry(.0017,.0017,.0008,16)),new THREE.MeshBasicMaterial({color:0xd01818}));
+    rd.rotation.z=Math.PI/2;rd.position.set(-p.w/2-.0002,Ym(545),Zm(2205));SL.add(rd)}
+   // --- курок: рифлёное колесо на оси сзади сверху ---
+   {const hm=new THREE.Group();hm.position.set(0,Ym(392),Zm(2613));g.add(hm);
+    const R=.0056;hm.add(cx(R,.0085,0,0,0,PW,28));
+    for(let i=0;i<18;i++){const a=i/18*6.2832;const r=new THREE.Mesh(gc('kn',()=>new THREE.BoxGeometry(.0088,.0011,.0013)),PW);r.position.set(0,Math.cos(a)*R,Math.sin(a)*R);r.rotation.x=-a;hm.add(r)}
+    g.add(rbox(.0060,.0105,.0075,0,Ym(470),Zm(2585),PW,.0022))}
+   // --- рамка со скобой (контур с фото, внутри — отверстие под спусковой крючок) ---
+   g.add(pmSolid(D.frame,D.frameHoles,fw,PF,.0014));
+   g.add(pmSolid(D.guard,D.guardHoles,gw2,PF,.0014));
+   for(const L of D.gl)for(const q of L[1])g.add(pmSolid(q,null,gw2+(fw-gw2)*L[0],PF,.0014));
+   g.add(rbox(fw+.0030,.0133,.0237,0,Ym(776),Zm(2515),PF,.0045));
+   // задержка затвора с рифлением, клейма, штифт
+   g.add(rbox(.0030,.0090,.0131,-(fw/2+.0002),Ym(740),Zm(1768),PW,.0012));
+   for(let k=0;k<3;k++)g.add(rbox(.0033,.0011,.0121,-(fw/2+.0002),Ym(783+k*14),Zm(1768),PW,.0005));
+   for(const q of[[2490,714,18],[2614,704,22]]){const st=new THREE.Mesh(gc('stp'+q[2],()=>new THREE.TorusGeometry(q[2]/15620,.0003,6,18)),MAT.b);st.rotation.y=Math.PI/2;st.position.set(-(fw+.0030)/2-.0001,Ym(q[1]),Zm(q[0]));g.add(st)}
+   g.add(cx(.0015,.0125,0,Ym(1184),Zm(1686),MAT.s,12));
+   // --- спусковой крючок ---
+   g.add(pmSolid(D.trig,null,.0068,PW,.0016));
+   // --- бакелитовая оболочка: боковины, тыльник и низ; передняя стойка металлическая ---
+   const BS=isPMM?PMX.polSide:PMX.bakSide;
+   g.add(pmSolid(D.shell,null,gripW,[GRIPP,BS],.0032));
+   g.add(pmSolid(D.check,null,gripW+.0006,[GRIPL,BS],.0004));
+   {const sx=Zm(2320),sy=Ym(1630);
+    if(!isPMM){
+     const sg=gc('plst',()=>new THREE.PlaneGeometry(.0150,.0150));
+     for(const s of[-1,1]){const st=new THREE.Mesh(sg,MAT.pst);st.rotation.y=s*Math.PI/2;st.position.set(s*(gripW/2+.0010),sy,sx);g.add(st);
+      const rim=new THREE.Mesh(gc('rim',()=>new THREE.TorusGeometry(.0062,.0007,6,32)),PF);rim.rotation.y=Math.PI/2;rim.position.set(s*(gripW/2+.0007),sy,sx);g.add(rim)}}
+    // скоба-ушко для ремешка внизу сзади
+    const lr=new THREE.Mesh(gc('tor2',()=>new THREE.TorusGeometry(.0030,.0007,8,16)),MAT.s);lr.rotation.y=Math.PI/2;lr.rotation.x=.5;lr.position.set(-(gripW/2+.0004),Ym(1985),Zm(2600));g.add(lr);
+    for(const s of[-1,1])g.add(cx(.0016,.0010,s*(gripW/2+.0003),Ym(1900),Zm(2420),PW,12))}
+   g.userData.aimY=.0296;
    tip=-p.L-.010;
   }else if(p.glk){
    const isG18=p.glk===18;
