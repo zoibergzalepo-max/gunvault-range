@@ -819,13 +819,18 @@ function gongSnd(dist,vol,f0,low){
    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*a*.5,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+(low?.25:1.1)/(1+k*.55));
    o.connect(g);g.connect(compNode);o.start(t);o.stop(t+1.2)});
   snd(.02,low?1800:5200,v*.5)}catch(e){}},delay)}
+// Очки за дальность (рейтинг): растут от ~2% максимума вблизи до 100% на 1000 м (степень 1,5: 50 м ≈ 3%, 100 м ≈ 5%, 300 м ≈ 18%, 500 м ≈ 36%)
+// Дистанция приводится к «винтовочной» по рабочей дистанции класса (XP_REF_D, как в опыте): пистолет на 25 м = винтовка на 100 м = снайперка на 300 м
+var SGAP=1e9;   // пауза перед текущим выстрелом, мс (для темпа)
+const dPts=(d,mx)=>{const rf=(typeof XP_REF_D!=='undefined'&&XP_REF_D[cur.cls])||100;d=Math.max(0,d)*100/rf;return Math.max(1,Math.round(mx*(.02+.98*Math.pow(Math.min(1,d/1000),1.5))))};
+function scoreAdd(p){if(R_.on&&!R_.end&&R_.t0){R_.score+=p;R_.per[cur.ci]=(R_.per[cur.ci]||0)+p;return true}return false}
 function gongHit(i,h,nrm){
  const g=GONG.list[i],o=h.object,dist=h.distance;
  spawnImpactSparks(h.point,nrm,false);stamp(h,decalR());
  if(!o.userData.plate){gongSnd(dist,.5,g.f0*.45,true);return}
  if(g.down){gongSnd(dist,.5,g.f0*.5,true);return}
  g.down=true;g.fall=0;g.dist=dist;GONG.downN++;gHit=1;scHit=performance.now();qHit('g',!!g.dir);
- gongSnd(dist,1,g.f0);popup('ГОНГ',h.point,'#e5e7eb');
+ gongSnd(dist,1,g.f0);{const pp=dPts(dist,1000);popup('ГОНГ'+(scoreAdd(pp)?' +'+pp:''),h.point,'#e5e7eb')}   // гонг: 1000 очков на 1 км
  E('cross').classList.add('hit');setTimeout(()=>E('cross').classList.remove('hit'),110);
  if(R_.on&&!R_.end&&R_.t0)R_.hits++;
  log('Гонг '+(i+1)+': попадание · '+GONG.downN+'/'+GONG.n+(GONG.downN===GONG.n?' · 🔔 все поражены!':''));if(EX.on)exGong()}
@@ -869,20 +874,21 @@ function placeStar(){if(!STAR)return;const on=targetMode==='star';STAR.root.visi
  if(!on)STAR.fall.forEach(f=>f.g.visible=false)}
 function starReset(){if(!STAR)return;const s=STAR.d/200;
  STAR.pl.forEach(pg=>{if(pg.parent!==STAR.rot)STAR.rot.add(pg);const h=pg.userData.home;pg.position.set(h.x,h.y,.03);pg.rotation.set(0,0,h.rz);pg.scale.set(s,s,1);pg.visible=true});
- STAR.fall=[];STAR.down=[0,0,0,0,0];STAR.downN=0;STAR.phi=Math.random()*Math.PI*2;STAR.w=0;STAR.rot.rotation.z=-STAR.phi}
+ STAR.fall=[];STAR.down=[0,0,0,0,0];STAR.downN=0;STAR.md=null;STAR.phi=Math.random()*Math.PI*2;STAR.w=0;STAR.rot.rotation.z=-STAR.phi}
 function setStarSize(d){STAR.d=d;for(const k of [100,150,200])E('ts_'+k).classList.toggle('on',k===d);RAYL=null;respawn()}
 function starHit(ud,h,nrm){
  spawnImpactSparks(h.point,nrm,false);stamp(h,decalR());
  const dist=h.distance;
  if(!ud.plate){gongSnd(dist,.45,520,true);return}
  const k=ud.star,pg=STAR.pl[k];
- STAR.down[k]=1;STAR.downN++;gHit=1;scHit=performance.now();qHit('s');
- gongSnd(dist,1,2100*Math.pow(200/STAR.d,.35)+k*120);popup('ТАРЕЛКА',h.point,'#e5e7eb');
+ STAR.down[k]=1;STAR.downN++;STAR.md=Math.min(STAR.md==null?1e9:STAR.md,dist);gHit=1;scHit=performance.now();qHit('s');
+ gongSnd(dist,1,2100*Math.pow(200/STAR.d,.35)+k*120);{const pp=dPts(dist,1000);popup('ТАРЕЛКА'+(scoreAdd(pp)?' +'+pp:''),h.point,'#e5e7eb')}   // тарелка звезды: 5 штук = до 5000 на 1 км
  E('cross').classList.add('hit');setTimeout(()=>E('cross').classList.remove('hit'),110);
  S.attach(pg);   // тарелка слетает с луча и падает
  STAR.fall.push({g:pg,vx:(Math.random()-.5)*1.2,vy:.6+Math.random()*.6,vz:-.6-Math.random()*.8,wx:(Math.random()-.5)*8,wz:(Math.random()-.5)*10,rest:false,t:0,d:dist});
  STAR.w+=(Math.random()-.5)*.5;   // лёгкий толчок от падения
  if(R_.on&&!R_.end&&R_.t0)R_.hits++;
+ if(STAR.downN===5&&STAR.md>=990&&R_.on&&!R_.end&&R_.t0){R_.star1k=1;log('🏆 Все 5 тарелок звезды на 1000 м! Спец-квест выходных (если ты первый)')}   // условие спец-квеста выходных
  log('Звезда: сбито '+STAR.downN+'/5'+(STAR.downN===5?' · все тарелки!':''))}
 function starStep(dt){if(!STAR)return;const sec=Math.min(.05,dt/1000);
  // падающие тарелки
@@ -9492,7 +9498,7 @@ function fire(){
  muzzleLight.intensity=2.8;
  playWeaponShot(w);actSound(w);casing(w);spawnShell(w);
  if(w.n==='Мосин-Нагана'&&w.inMag<=0)setTimeout(()=>{if(cur===w&&!rel&&w.inMag<=0)startReload()},520);   // последний патрон: затвор открыт, зарядка автоматически
- const gap=n-lastShotT;PATK=(PATK<0||gap>1000)?0:PATK+1;const sp=getSpread(w);lastShotT=n;shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};cHit=0;gHit=0;cBest=0;cBestPt=null;
+ const gap=n-lastShotT;SGAP=gap;PATK=(PATK<0||gap>1000)?0:PATK+1;const sp=getSpread(w);lastShotT=n;shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};cHit=0;gHit=0;cBest=0;cBestPt=null;
  const po=[0,0];hwSet(w);
  {const gl=gLvl();   // «ожидание выстрела»: новичок до 10 ур. иногда дёргает спуск — пуля уходит вниз (чаще) или в сторону; к 10 ур. пропадает совсем
   if(!w.rpg&&gl<10&&Math.random()<.35*(1-gl/10)){const sd=Math.random()<.3;
@@ -9503,7 +9509,7 @@ function fire(){
  const adsKick=(w.bl*1.65+w.rc*.0028)*(w.rcf||1);
  adsBloom=Math.min(adsBloom+adsKick,w.sp*1.15+w.mb*.35);
  let any=false;
- for(const k in agg){any=true;addScore(k,agg[k]);popup('-'+agg[k],aggPt[k],(k==='head'||k==='heart')?'#ef4444':'#facc15');
+ for(const k in agg){any=true;addScore(k,agg[k],aggPt[k]&&aggPt[k].distanceTo?cam.position.distanceTo(aggPt[k]):Math.abs(targetZ));popup('-'+agg[k],aggPt[k],(k==='head'||k==='heart')?'#ef4444':'#facc15');
   let m=(k==='heart'?'Сердце':NM[k])+': −'+agg[k];if(armorGone[k])m+=' (броня разрушена)';
   if((k==='head'||k==='heart')&&w.need>1&&shotCrit<w.need)m+=' · крит '+shotCrit+'/'+w.need;log(m)}
  if(any&&R_.on&&!R_.end&&R_.t0)R_.hits++;
@@ -9671,8 +9677,11 @@ function amStart(){for(const c in AM.spent)AM.tot[c]=(AM.tot[c]||0)+AM.spent[c];
  WS.forEach(w=>{if(AM.use(w)){w.inMag=0;w._am=0}});amLoad(cur)}
 function amSpentAll(){const o=Object.assign({},AM.tot);for(const c in AM.spent)o[c]=(o[c]||0)+AM.spent[c];return o}
 function amTotal(){return Object.values(amSpentAll()).reduce((a,b)=>a+b,0)}
-function addScore(k,dmg){if(!R_.on||R_.end||!R_.t0)return;if(k==='head'||k==='heart')R_.head++;
- const pts=Math.round(dmg*(k==='head'||k==='heart'?2:1));R_.score+=pts;R_.per[cur.ci]=(R_.per[cur.ci]||0)+pts}
+function addScore(k,dmg,dist){if(!R_.on||R_.end||!R_.t0)return;if(k==='head'||k==='heart')R_.head++;
+ // манекен: голова до 1000, грудь (торс/сердце) до 250, руки и ноги до 100 — растёт с дальностью (на 1 км максимум)
+ const mx=k==='head'?1000:(k==='heart'||k==='torso')?250:100;
+ const pts=Math.max(1,Math.round(dPts(dist,mx)*Math.max(.1,Math.min(1,SGAP/600))));R_.score+=pts;   // темп как в опыте: очереди и частые выстрелы режутся
+ R_.per[cur.ci]=(R_.per[cur.ci]||0)+pts}
 function onKill(tg){if(!R_.on||R_.end||!R_.t0)return;R_.kills++;R_.score+=150}
 
 // Норматив (разряды): патроны, время и этапы задаёт бот через ссылку.
@@ -9731,7 +9740,7 @@ function endRound(){R_.end=true;firing=false;scoped=false;if(document.exitPointe
  ov.innerHTML='<h2>Раунд завершён</h2><div style="font-size:32px;font-weight:800;color:#fb923c">'+R_.score+' очков</div><p>'+(isC?'Попадания: '+(rs||'нет')+'<br>Выстрелов: '+R_.shots:'Убийств: '+R_.kills+' · Точность: '+acc+'% · Хедшоты: '+R_.head)+'<br>Лучшее оружие: '+wn+(AM.on?'<br>Патронов потрачено: '+amTotal():'')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="sv">Сохранить в рейтинг</button><button id="ag" style="background:#334155">Ещё раз</button></div>';
  ov.style.display='flex';
  E('ag').onclick=()=>{ov.style.display='none';startRound()};
- E('sv').onclick=()=>{const b=E('sv');qMagNew();try{Telegram.WebApp.sendData(JSON.stringify({score:R_.score,kills:R_.kills,acc,head:R_.head,weapon:wn,shots:SESS_SHOTS+R_.shots,xp:xpPack(),spent:amSpentAll(),q:{sh:Q_.sh,hit:Q_.hit,mx:Q_.mx,w:Q_.w,cl:Q_.cl,cmin:Q_.cmin<1e9?Q_.cmin:0,dk:Q_.dk,tk:Q_.tk,mg:Q_.mg}}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы сохранить'}}}
+ E('sv').onclick=()=>{const b=E('sv');qMagNew();try{Telegram.WebApp.sendData(JSON.stringify({score:R_.score,s1k:R_.star1k?1:0,kills:R_.kills,acc,head:R_.head,weapon:wn,shots:SESS_SHOTS+R_.shots,xp:xpPack(),spent:amSpentAll(),q:{sh:Q_.sh,hit:Q_.hit,mx:Q_.mx,w:Q_.w,cl:Q_.cl,cmin:Q_.cmin<1e9?Q_.cmin:0,dk:Q_.dk,tk:Q_.tk,mg:Q_.mg}}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы сохранить'}}}
 E('tm_d').onclick=()=>setTargetMode('dummy');E('tm_c').onclick=()=>setTargetMode('chest');E('tm_g').onclick=()=>setTargetMode('gong');E('tm_t').onclick=()=>setTargetMode('star');for(const d of [100,150,200])E('ts_'+d).onclick=()=>setStarSize(d);for(let k=1;k<=6;k++)E('gn_'+k).onclick=()=>setGongCount(k);E('gn_4').classList.add('on');['s','r','l','x','q'].forEach(k=>E('gm_'+k).onclick=()=>setGongMove(k));for(let k=1;k<=3;k++)E('gs_'+k).onclick=()=>setGongSpeed(k);
 roundUI();examUI();if(EMPTY){E('ov').innerHTML='<h2>Нет оружия</h2><p>Открой «🔫 Полигон» из инвентаря в боте,<br>чтобы стрелять из своего оружия.</p>';E('ov').style.display='flex'}
 
