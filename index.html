@@ -34,13 +34,13 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #rbar span{position:absolute;inset:0;text-align:center;line-height:24px;color:#fff;font-size:13px;font-weight:700}
 #hint{position:absolute;left:0;right:0;top:8px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;z-index:2}
 .tb{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(220,38,38,.55);backdrop-filter:blur(4px);color:#fff;font-weight:800;display:none;touch-action:none;min-width:0;flex:none;cursor:pointer;z-index:3}
-#fb{right:12px;bottom:12px;width:78px;height:78px;font-size:14px}
-#sb{right:12px;bottom:98px;width:54px;height:54px;font-size:11px;background:rgba(30,30,30,.6)}
+#fb{right:12px;bottom:12px;width:90px;height:90px;font-size:15px}
+#sb{right:12px;bottom:110px;width:54px;height:54px;font-size:11px;background:rgba(30,30,30,.6)}
 .coarse #fb,.coarse #sb{display:block}
-#hb{display:block;right:98px;bottom:12px;width:70px;height:70px;font-size:11px;background:rgba(30,30,30,.62);z-index:3}
+#hb{display:block;right:110px;bottom:12px;width:58px;height:58px;font-size:11px;background:rgba(30,30,30,.62);z-index:3}
 #hb.on{background:rgba(2,132,199,.85);border-color:#fff}
-#rlb{display:block;right:74px;bottom:98px;width:30px;height:30px;font-size:15px;line-height:1;padding:0;background:rgba(30,30,30,.62);z-index:3}
-#fmb{display:none;right:74px;bottom:134px;width:30px;height:30px;font-size:11px;line-height:1;padding:0;background:rgba(30,30,30,.72);z-index:3}
+#rlb{display:block;right:74px;bottom:110px;width:30px;height:30px;font-size:15px;line-height:1;padding:0;background:rgba(30,30,30,.62);z-index:3}
+#fmb{display:none;right:74px;bottom:146px;width:30px;height:30px;font-size:11px;line-height:1;padding:0;background:rgba(30,30,30,.72);z-index:3}
 #bbar{position:absolute;left:50%;bottom:9%;width:34%;transform:translateX(-50%);height:5px;background:rgba(0,0,0,.5);border-radius:3px;display:none;overflow:hidden;z-index:3}
 #bbar i{display:block;height:100%;width:100%;background:#cbd5e1}
 .skb{height:4px;background:var(--bd);border-radius:2px;margin-top:3px;overflow:hidden;width:150px}
@@ -79,6 +79,8 @@ body.exam .wrap>*:not(#view):not(.ammo):not(#log){display:none!important}
 #view.fs #fsi{display:block}
 #cdn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);color:#fff;font-weight:800;font-size:88px;text-shadow:0 2px 10px #000;z-index:5;pointer-events:none;display:none}
 #cdn.sm{top:63%;font-size:20px;background:rgba(0,0,0,.35);padding:2px 10px;border-radius:8px}
+#dtb{position:absolute;left:4px;top:44px;display:none;gap:6px;z-index:6}#dtb button{height:28px;min-width:38px;border-radius:14px;border:1px solid rgba(255,255,255,.6);background:rgba(30,30,30,.6);color:#fff;font-size:13px;padding:0 8px;cursor:pointer}
+#view.fs #dtb{top:max(104px,calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 48px))}
 #sgb{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(30,30,30,.6);color:#fff;font-size:17px;z-index:6;cursor:pointer;padding:0}
 #sgp{position:absolute;right:10px;top:50px;width:230px;background:rgba(15,15,15,.88);color:#fff;border-radius:10px;padding:10px;font-size:12px;z-index:6;display:none}
 #sgp label{display:block;margin-top:6px}#sgp input{width:100%}
@@ -93,7 +95,7 @@ body.fsb{overflow:hidden}
 <div id="cross"><span class="l"></span><span class="r"></span><span class="t"></span><span class="b"></span></div>
 <div id="fl"></div><div id="rbar"><i></i><span></span></div><div id="bbar"><i></i></div><div id="hint"></div><div id="rh"></div><div id="ov"></div>
 <button class="tb" id="sb">Прицел</button><button class="tb" id="zb">×2</button><button class="tb" id="zu">▲</button><button class="tb" id="zdn">▼</button><button class="tb" id="hb">Дыхание</button><button class="tb" id="fb">ОГОНЬ</button><button class="tb" id="rlb" title="Перезарядка (R)">⟳</button><button class="tb" id="fmb"></button><button id="fsb" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="fsi"></div></div>
-<div class="card ammo"><div><div id="wn" style="font-weight:700"></div><div class="big" id="am"></div><div class="mut" id="skl"></div><div class="skb"><i id="skb"></i></div></div><div style="text-align:right"><div class="mut" id="ml">Магазины</div><div class="chips" id="mg"></div></div></div>
+<div class="card ammo"><div><div id="wn" style="font-weight:700"></div><div class="big" id="am"></div><div class="mut" id="ht"></div><div class="mut" id="skl"></div><div class="skb"><i id="skb"></i></div></div><div style="text-align:right"><div class="mut" id="ml">Магазины</div><div class="chips" id="mg"></div></div></div>
 <div class="row" id="wh"><button id="wt" type="button" style="text-align:left"></button></div>
 <div class="row" id="wb" style="display:none"></div>
 <div class="row"><button id="ib" type="button" title="Осмотр оружия (F)">🔍 Осмотр</button><button id="rs" class="rs">Респаун мишени</button><button id="fin" style="background:var(--ok);color:#fff;border-color:var(--ok)">Завершить раунд</button><button id="trs" style="display:none;background:var(--ok);color:#fff;border-color:var(--ok)">💾 Сохранить навык и выйти</button></div>
@@ -1053,7 +1055,8 @@ function playWeaponShot(w){
 let lastEcho=0;
 const ACT_BOLT=new Set(['Мосин-Нагана','AWM']),ACT_PUMP=new Set(['Remington 870','Remington 870 Tactical','SPAS-12']);
 function actSound(w){const t=(a,f,v,d=.03)=>setTimeout(()=>snd(d,f,v),a);
- if(ACT_BOLT.has(w.n)){t(550,2200,.32);t(800,1100,.38,.045);t(1150,1700,.34);t(1400,2600,.3)}
+ if(w.n==='Мосин-Нагана'&&w.inMag<=0){t(200,2200,.32);t(330,1100,.38,.045)}   // последний патрон: только открытие затвора
+ else if(ACT_BOLT.has(w.n)){t(550,2200,.32);t(800,1100,.38,.045);t(1150,1700,.34);t(1400,2600,.3)}
  else if(ACT_PUMP.has(w.n)){t(380,1500,.4,.04);t(560,2300,.38)}
  else if(w.cls==='pistol'&&!w.auto)t(40,3000,.12,.02)}
 function casing(w){
@@ -1136,6 +1139,7 @@ const RHO0=101325/(287.05*T0K),tK=()=>ATM_T+273.15,sndT=()=>20.05*Math.sqrt(tK()
 function recoilFactor(n,w){const d=BAL_DATA[n];if(!d)return 1;const mom=d[1]*(w.pel||1)/1000*d[2];return Math.max(.55,Math.min(2,Math.sqrt(mom/d[4]/2.4)))}
 // высота прицела над осью канала (м): пуля стартует ниже линии прицеливания
 const SIGHT_H={pistol:.025,smg:.045,rifle:.065,lmg:.065,shotgun:.04,sniper:.07};
+const R_EARTH=6371000;   // радиус Земли, м
 const gustK=t=>1+.28*Math.sin(t*.55+1.3)+.16*Math.sin(t*1.37+.2)+.08*Math.sin(t*3.1);
 // поперечный ветер (м/с, «+» = дует справа), порывистый
 const windNow=t=>WIND.on&&WIND.s?WIND.s*gustK(t)*Math.sin(WIND.dir*Math.PI/180):0;
@@ -1149,10 +1153,11 @@ function buildBal(d,w,std){
  while(nx<=BAL_MAX&&t<12){const dx=v*dt,va=Math.max(30,v+hw);v=Math.max(30,v-k*va*va*cdG1(va/snd)*dt);x+=dx;t+=dt;while(x>=nx&&nx<=BAL_MAX){Tt[nx]=t;Vv[nx]=v;nx++}}
  for(;nx<=BAL_MAX;nx++){Tt[nx]=Tt[nx-1]+.1;Vv[nx]=30}
  const at=(a,q)=>{q=Math.max(0,Math.min(BAL_MAX-.001,q));const i=q|0;return a[i]+(a[i+1]-a[i])*(q-i)};
- const h=SIGHT_H[w.cls]||.05,zd=w.zd||ZERO_D[w.cls]||25,drop=q=>{const tt=at(Tt,q);return .5*G_*tt*tt},th=(h+drop(zd))/zd,
+ const h=SIGHT_H[w.cls]||.05,zd=w.zd||ZERO_D[w.cls]||25,drop=q=>{const tt=at(Tt,q);return .5*G_*tt*tt},curv=q=>q*q/(2*R_EARTH),th=(h+drop(zd)-curv(zd))/zd,   // curv — кривизна Земли: мишень ниже касательной
+  
   sd=w.cls==='shotgun'?0:.0857; // деривация (спин-дрифт) ≈ 0.0857·t^1.83 м вправо
  return {cal,mg,v0,moa,wk,zd,rho,hw,
-  off:q=>q*th-h-drop(q),
+  off:q=>q*th-h-drop(q)+curv(q),
   lag:q=>at(Tt,q)-q/v0,
   spin:q=>sd*Math.pow(at(Tt,q),1.83),
   v:q=>at(Vv,q),t:q=>at(Tt,q),
@@ -1160,6 +1165,19 @@ function buildBal(d,w,std){
 }
 function balOf(w){const d=BAL_DATA[w.n];if(!d)return null;let b=balCache.get(w.n);if(!b){b=buildBal(d,w,false);balCache.set(w.n,b)}return b}
 function balStd(w){const d=BAL_DATA[w.n];if(!d)return null;let b=balStdCache.get(w.n);if(!b){b=buildBal(d,w,true);balStdCache.set(w.n,b)}return b}
+// ---- Перегрев ствола ----
+// Тепло за выстрел ~ энергия пули / (масса ствола · HEAT_CAP); остывание экспоненциальное. Влияние: механический разброс
+// растёт (×1+2.5·h²), а средняя точка попадания уходит вверх и в сторону (до ~0.6 мрад вверх и 0.25 мрад вбок при h=1).
+const HEAT_BARREL={pistol:.25,smg:.30,shotgun:.6,rifle:.5,lmg:1.2,sniper:1.1};   // масса ствола, кг
+const HEAT_TAU={pistol:40,smg:45,shotgun:45,rifle:50,lmg:90,sniper:70};          // время остывания, с
+const HEAT_CAP=185500;      // Дж/кг на единицу нагрева (магазин винтовки на 30 в автомате ≈ 0.5)
+const heatOf=w=>w.heat||0;
+function heatPerShot(w){const d=BAL_DATA[w.n];if(!d||w.rpg)return 0;const E=.5*d[1]/1000*d[2]*d[2]*(w.pel0||w.pel||1);return Math.min(.25,E/((HEAT_BARREL[w.cls]||.5)*HEAT_CAP))}
+const heatMoaMul=w=>{const h=Math.min(1.4,heatOf(w));return 1+2.5*h*h};
+function hwSet(w){const h=Math.min(1.4,heatOf(w));hwx=0;hwy=h>=1?.0008*(h-1)/.4+.0002:0}   // только при перегреве (≥100%): уход вверх, растёт до ~0,8 мрад
+let lastHeat=-1;
+function heatStep(dt){for(const w of WS){if(w.heat>0){w.heat*=Math.exp(-dt/1000/(HEAT_TAU[w.cls]||50));if(w.heat<.002)w.heat=0}}
+ const pct=Math.round(heatOf(cur)*100);if(pct!==lastHeat){lastHeat=pct;const el=E('ht');if(el)el.textContent=pct>=5?'🌡 ствол '+pct+'%'+(pct>=100?' — ПЕРЕГРЕВ':pct>=70?' — горячий':''):'';if(typeof fsHud==='function')fsHud()}}
 const mechDisp=w=>(w.moa||3)*.000145;   // группа в MOA: 1 MOA = 8,73 см на 300 м (радиус диска = MOA*0.000145 рад)
 function setPressure(p){ATM_P=p;atmChanged();const h=44330.77*(1-Math.pow(p/1013.25,.190263));
  E('p_val').textContent=Math.round(p)+' гПа · '+Math.round(p*.75006)+' мм рт. ст. · ≈'+Math.round(h)+' м';}
@@ -1300,6 +1318,8 @@ function buildW(i){const[n,co,cls,rar,dmg,rpm,mag]=CAT[i],t=TPL[cls];
  const isSemiSniper=n==='СВТ-40'||n==='СВД Драгунова'||n==='Barrett M82';
  const w=Object.assign({},t,{n,ci:i,cls,rar,mag,nm:NMAG[cls],delay:Math.round(60000/rpm),auto:cls==='smg'||cls==='rifle'||cls==='lmg'||n==='Glock 18'||n==='АПС Стечкин',sn:isSniper?1:0,semiSn:isSemiSniper?1:0});
  w.chamber=(!w.shell&&['pistol','smg','rifle','sniper'].includes(cls)&&!['Uzi','Micro Uzi','Мосин-Нагана'].includes(n))?1:0;   // закрытый затвор: +1 патрон в патроннике
+ if(n==='Мосин-Нагана'){w.shell=1;w.res=mag*4;w.rel=620}   // заряжается по одному патрону (обоймой по одному), затвор открывается после последнего выстрела
+ if(n==='Steyr AUG')w.optWin=1;   // встроенный прицел AUG A1: обычный обзор, а 1,5× — только в окошке прицела   // встроенный прицел AUG A1: 1,5× (при обзоре 70° → 2·atan(tan35°/1,5))
  w.mass=MASS[n]||MASS_CLS[cls]||3;
  w.rcf=recoilFactor(n,w);w.moa=BAL_DATA[n]?BAL_DATA[n][5]:3;
  w.burst=BURST_N[n]||0;w.modes=cls==='lmg'?['a']:['s'].concat(w.burst?['b']:[],w.auto?['a']:[]);w.fm=w.auto?'a':'s';   // у пулемётов одиночного нет
@@ -1308,13 +1328,14 @@ function buildW(i){const[n,co,cls,rar,dmg,rpm,mag]=CAT[i],t=TPL[cls];
   w.rc=n==='Barrett M82'?2.6:(n==='СВД Драгунова'?1.9:1.65);
   w.rel=n==='Barrett M82'?2900:2400;
  }
- if(cls==='shotgun'){w.dmg=Math.round(dmg/t.pel);w.res=mag*4}else if(cls!=='launcher')w.dmg=dmg;
+ if(cls==='shotgun'){w.pel0=t.pel;w.pel=18;w.dmg=Math.round(dmg/18);w.res=mag*4}else if(cls!=='launcher')w.dmg=dmg;   // дробовик: 18 дробин в выстреле (энергия заряда прежняя — pel0)
+
  refill(w);return w}
 const DEVALL=(()=>{try{const q=new URLSearchParams(location.search).get('all');if(q==='1')localStorage.setItem('gv_all','1');else if(q==='0')localStorage.removeItem('gv_all');return localStorage.getItem('gv_all')==='1'}catch(e){return false}})();
 const IDS=DEVALL?CAT.map((_,i)=>i):(new URLSearchParams(location.search).get('w')||'').split(',').filter(x=>x.trim()!=='').map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<CAT.length);
 const WS=[...new Set(IDS)].map(buildW),EMPTY=!WS.length;if(EMPTY)WS.push(buildW(0));
-let cycT0=-1e9,cycDur=100,slideHold=0;
-const CYC_MS=w=>ACT_BOLT.has(w.n)?950:ACT_PUMP.has(w.n)?700:Math.max(70,Math.min(130,(w.delay||100)*.85));
+let cycT0=-1e9,cycDur=100,slideHold=0,boltOpen=0;
+const CYC_MS=w=>w.n==='Мосин-Нагана'&&w.inMag<=0?380:ACT_BOLT.has(w.n)?950:ACT_PUMP.has(w.n)?700:Math.max(70,Math.min(130,(w.delay||100)*.85));
 const smth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 function animAct(mg,now,dt){
  if(!mg)return;const u=mg.userData,k=u.actKind;if(!k)return;
@@ -1325,10 +1346,12 @@ function animAct(mg,now,dt){
   else u.bolt.position.z=d*u.boltTravel;
  }else if(k==='bolt'){
   let lift=0,back=0;
-  if(live){
+  const openB=cur.n==='Мосин-Нагана'&&cur.inMag<=0;boltOpen+=((openB?1:0)-boltOpen)*Math.min(1,(dt||16)/70);   // пустая винтовка: затвор остаётся открытым
+  if(live&&!openB){
    lift=t<.12?0:t<.28?smth((t-.12)/.16):t<.74?1:t<.9?1-smth((t-.74)/.16):0;
    back=t<.28?0:t<.5?smth((t-.28)/.22):t<.72?1-smth((t-.5)/.22):0;
   }
+  lift=Math.max(lift,boltOpen);back=Math.max(back,boltOpen);
   u.bolt.rotation.z=lift*1.15;u.bolt.position.z=u.boltBase+back*u.boltTravel;
  }else if(k==='pump'){
   let d=0;if(live)d=t<.25?0:t<.52?smth((t-.25)/.27):t<.78?1-smth((t-.52)/.26):0;
@@ -2194,6 +2217,7 @@ function addRail(g,y,z0,len){
 function addVents(g,x,y,z0,len,cnt){
  for(let i=0;i<cnt;i++)g.add(vb(.004,.012,.012,x,y,z0-(i+.5)*(len/cnt),MAT.b));
 }
+var DOTS=[],DOT_S=1;   // красные точки коллиматоров и их масштаб (настройка толщины)
 function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
  if(type==='m4carry'){
   // Планка Пикатинни на верхнем ресивере + простой диоптрический целик
@@ -2243,7 +2267,7 @@ function addOptic(g,type,yTop,z0,L,tz,scLen,hasPicRail=false,s_uzi_mode=false){
   [-1,1].forEach(k=>g.add(vb(.0026,.032,.054,k*.0165,yTop+.029,zr,MAT.b)));
   g.add(vb(.0356,.0032,.054,0,yTop+.0455,zr,MAT.b));
   g.add(vb(.030,.028,.0012,0,yTop+.029,zr-.012,MAT.holoGl));
-  const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),MAT.rd);
+  const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),MAT.rd);DOTS.push(dot);dot.scale.setScalar(DOT_S);
   dot.position.set(0,yTop+.031,zr-.011);g.add(dot);
   const ring=new THREE.Mesh(new THREE.RingGeometry(.0052,.0060,24),MAT.rd);
   ring.position.set(0,yTop+.031,zr-.011);g.add(ring);
@@ -6279,7 +6303,7 @@ g.children.slice(rcv0).forEach(slim);if(BG)BG.children.slice(blt0).forEach(slim)
   g.add(vb(.0338,.0032,.054,0,optBaseY+.038,optZ,BB));
   // Линза и прицельная марка (красная точка в круге ровно на линии прицеливания)
   g.add(vb(.028,.027,.0012,0,optBaseY+.022,optZ-.010,MAT.holoGl));
-  const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),RD);
+  const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),RD);DOTS.push(dot);dot.scale.setScalar(DOT_S);
   dot.position.set(0,optBaseY+.024,optZ-.0092);g.add(dot);
   const ring=new THREE.Mesh(new THREE.RingGeometry(.0052,.0060,24),RD);
   ring.position.set(0,optBaseY+.024,optZ-.0092);g.add(ring);
@@ -6623,10 +6647,9 @@ g.children.slice(rcv0).forEach(slim);if(BG)BG.children.slice(blt0).forEach(slim)
    const glassMat=new THREE.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.05,depthWrite:false,side:THREE.DoubleSide});
    const lensF=new THREE.Mesh(new THREE.CircleGeometry(rIn,24),glassMat);
    lensF.position.set(0,scY,scMid-tubeL/2+.0035);g.add(lensF);
-   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0034,.0040,32),MAT.rd);
+   // сетка как у настоящего AUG A1: тонкое чёрное кольцо, центр свободен (по фото)
+   const retRing=new THREE.Mesh(new THREE.RingGeometry(.0011,.0015,40),new THREE.MeshBasicMaterial({color:0x050505,side:THREE.DoubleSide,depthWrite:false}));
    retRing.position.set(0,scY,scMid-tubeL/2+.0042);g.add(retRing);
-   const retDot=new THREE.Mesh(new THREE.CircleGeometry(.0007,16),MAT.rd);
-   retDot.position.set(0,scY,scMid-tubeL/2+.0042);g.add(retDot);
 
    // Барабанчики ввода поправок
    g.add(vc(.0055,.010,0,scY+.016,scMid,MET,12));
@@ -6647,7 +6670,7 @@ g.children.slice(rcv0).forEach(slim);if(BG)BG.children.slice(blt0).forEach(slim)
    [-1,1].forEach(sd=>g.add(vb(.0028,.031,.054,sd*.0155,optBaseY+.022,optZ,BLK)));
    g.add(vb(.0338,.0032,.054,0,optBaseY+.038,optZ,BLK));
    g.add(vb(.028,.027,.0012,0,optBaseY+.022,optZ-.010,MAT.holoGl));
-   const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),MAT.rd);
+   const dot=new THREE.Mesh(new THREE.CircleGeometry(.0013,16),MAT.rd);DOTS.push(dot);dot.scale.setScalar(DOT_S);
    dot.position.set(0,optBaseY+.024,optZ-.0092);g.add(dot);
    const ring=new THREE.Mesh(new THREE.RingGeometry(.0052,.0060,24),MAT.rd);
    ring.position.set(0,optBaseY+.024,optZ-.0092);g.add(ring);
@@ -9112,7 +9135,8 @@ function toggleInspect(force){
 }
 function updWT(){const o=E('wb').dataset.o==='1';E('wt').textContent='🔫 Оружие: '+cur.n+' ('+(WS.indexOf(cur)+1)+'/'+WS.length+')  '+(o?'▴ свернуть':'▾ выбрать')}
 function setWOpen(o){E('wb').dataset.o=o?'1':'0';E('wb').style.display=o?'flex':'none';updWT()}
-function setW(i){cur=WS[i];burstLeft=0;firing=false;try{localStorage.setItem('gv_last',cur.n)}catch(e){}cycT0=-1e9;rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;hb=false;zoomCur=zoomT();const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,mg.userData.flY!==undefined?mg.userData.flY:.01,mg.userData.tip);mg.add(fl);
+var EXLOCK=false;   // после старта норматива оружие менять нельзя
+function setW(i){if(EXLOCK&&WS[i]!==cur)return;cur=WS[i];patReset();burstLeft=0;firing=false;try{localStorage.setItem('gv_last',cur.n)}catch(e){}cycT0=-1e9;rel=null;bloom=0;adsBloom=0;scoped=false;ap=0;hb=false;zoomCur=zoomT();const mg=cur._m||(cur._m=model(cur));VM.clear();VM.add(mg);fl.position.set(0,mg.userData.flY!==undefined?mg.userData.flY:.01,mg.userData.tip);mg.add(fl);
  const vcCfg=VM_CLASS[cur.cls]||VM_CLASS.rifle;VM.scale.setScalar(vcCfg.sc||1);
  [...document.querySelectorAll('#wb button')].forEach((b,j)=>b.classList.toggle('on',j===i));updWT();updFm();V.classList.toggle('sn',!!cur.sn);E('scope').classList.remove('on');VM.visible=true;
  const inf=E('info');if(inf)inf.textContent='ПК: клик — захват мыши, ЛКМ — огонь (автомат — удержание), ПКМ — прицеливание (у снайперки оптика), F или кнопка «Осмотр» слева — круговой осмотр модели, 1–'+WS.length+' — оружие, R — перезарядка, Shift — задержать дыхание в прицеле, колесо мыши / Z / Q / E или кнопка ×N — кратность оптики снайперки, Пробел — респаун.';amLoad(cur)}
@@ -9211,6 +9235,19 @@ function stepZoom(d,wrap){
  if(!(scoped&&cur.sn&&!rel&&!inspect))return;const n=scOf(cur).z.length,i0=cur._zi||0;
  const i=wrap?(i0+d+n)%n:Math.max(0,Math.min(n-1,i0+d));if(i===i0)return;
  cur._zi=i;snd(.02,1700,.22);setTimeout(()=>snd(.015,2600,.15),45)}
+// Окошко прицела AUG A1: обзор обычный, а внутри маленького круга картинка увеличена в 1,5× (копия центра кадра) + чёрное кольцо
+function drawWin(){
+ if(!(cur.optWin&&ap>.45&&!inspect))return;
+ const W=V.clientWidth,H=V.clientHeight,dp=Math.min(2,devicePixelRatio||1);
+ if(SCOPE.width!==(W*dp|0)||SCOPE.height!==(H*dp|0)){SCOPE.width=W*dp|0;SCOPE.height=H*dp|0}
+ scKey=''; const c=SCC,cx=W/2,cy=H/2,Rw=H*.14,T=Math.PI*2,k=1.5,sx=cv.width/W,sy=cv.height/H,half=Rw/k;
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SCOPE.width,SCOPE.height);c.setTransform(dp,0,0,dp,0,0);
+ c.save();c.beginPath();c.arc(cx,cy,Rw,0,T);c.clip();
+ try{c.drawImage(cv,(cx-half)*sx,(cy-half)*sy,2*half*sx,2*half*sy,cx-Rw,cy-Rw,2*Rw,2*Rw)}catch(e){}
+ c.beginPath();c.arc(cx,cy,Math.max(2,Rw*.08*DOT_S),0,T);c.strokeStyle='#050505';c.lineWidth=Math.max(1.2,Rw*.014);c.stroke();   // метка: кольцо (размер — кнопками ●−/●+)
+ c.restore();
+ c.beginPath();c.arc(cx,cy,Rw,0,T);c.strokeStyle='#111';c.lineWidth=Math.max(3,Rw*.06);c.stroke();
+}
 function drawScope(mag){
  const W=V.clientWidth,H=V.clientHeight,dp=Math.min(2,devicePixelRatio||1),hit=performance.now()-scHit<160,sc=scOf(cur),zt=zoomT(),D=Math.abs(targetZ);
  const key=[W,H,cam.fov.toFixed(2),cur.n,balVer,D,hit,zt].join();if(key===scKey)return;scKey=key;
@@ -9304,10 +9341,21 @@ const RC=new THREE.Raycaster();let shotCrit,critPart,agg,aggPt,armorGone,shotTg;
 function popup(txt,pt,col,big){const v=pt.clone().project(cam);if(v.z>1)return;const fl0=E('fl');while(fl0.children.length>18)fl0.removeChild(fl0.firstChild);const d=document.createElement('div');d.className='f'+(big?' big':'');d.textContent=txt;d.style.color=col;d.style.left=(v.x*.5+.5)*100+'%';d.style.top=(-v.y*.5+.5)*100+'%';d.onanimationend=()=>d.remove();E('fl').appendChild(d)}
 function castRay(d){RC.set(cam.position,d);RC.far=Infinity;for(const x of RC.intersectObjects(rayList(),false)){if(!x.object.visible)continue;if(x.object.userData.chest&&chestScore(x.uv.x*CH_S,(1-x.uv.y)*CH_S)===null)continue;return x}return null}
 const PD=new THREE.Vector3(),PR=new THREE.Vector3(),PU=new THREE.Vector3(),PD0=new THREE.Vector3(),NRM=new THREE.Vector3(),NRM_Y=new THREE.Vector3(0,1,0);
-var pcx=0,pcy=0,PATTERN=.4;   // pcx/pcy: общий сдвиг дроби (наведение), PATTERN: радиус узора от w.sp
-function pellet(sp,isFirst){
+var pcx=0,pcy=0,PATTERN=.0178;   // PATTERN: угловой радиус розетки дроби, рад (на 30 м ≈ 0,53 м → ~55% дроби в круге грудной мишени r=0,4 м)   // pcx/pcy: общий сдвиг дроби (наведение), PATTERN: радиус узора от w.sp
+// ---- Рисунок оружия вместо случайного разброса (случайности нет) ----
+// Радиус разброса sp считается как раньше (механика/калибр, срыв спуска, раскачка, нагрев), но смещение внутри круга теперь
+// задаётся фиксированным рисунком оружия. Выстрел №0 серии (первый после паузы > 1 с, перезарядки или смены оружия) идёт
+// точно в точку прицеливания; следующие выстрелы — по рисунку этого оружия (последовательность не повторяется между
+// оружиями: у каждого свой поворот/сдвиг из названия). Дробь: фиксированная розетка, смещённая рисунком серии.
+var PATK=-1,hwx=0,hwy=0;
+const patReset=()=>{PATK=-1};
+function wSeed(w){if(w._seed)return w._seed;let h=2166136261;const t=w.n;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+ return w._seed=[(h%100003)/100003,((h>>>7)%99991)/99991,((h>>>13)%9973)/9973]}
+function patDisk(k,w){if(k<=0)return[0,0];const t=wSeed(w),u=(k*.7548776662466927+t[0])%1,v=(k*.5698402909980532+t[1])%1,r=Math.sqrt(u),a=6.283185307179586*v;return[Math.cos(a)*r,Math.sin(a)*r]}
+function sunflower(i,n){const r=Math.sqrt((i+.5)/n),a=i*2.399963229728653;return[Math.cos(a)*r,Math.sin(a)*r]}
+function pellet(sp,isFirst,ox,oy){
  const d=PD;cam.getWorldDirection(d);const r=PR.crossVectors(d,cam.up).normalize(),u=PU.crossVectors(r,d).normalize();
- const a=Math.random()*6.283,rad=Math.sqrt(Math.random())*sp;d.addScaledVector(r,Math.cos(a)*rad+pcx).addScaledVector(u,Math.sin(a)*rad+pcy).normalize();
+ d.addScaledVector(r,ox*sp+pcx+hwx).addScaledVector(u,oy*sp+pcy+hwy).normalize();
  const B=balOf(cur);let sMul=1,h=castRay(d);
  if(B){PD0.copy(d);let D=h?h.distance:80;const wc=windNow(performance.now()/1000);
   for(let k=0;k<3;k++){d.copy(PD0).addScaledVector(r,(B.spin(D)-wc*B.lag(D))/D);d.y+=B.off(D)/D;d.normalize();h=castRay(d);if(!h)break;const dd=h.distance;if(Math.abs(dd-D)<.04)break;D=dd}
@@ -9370,7 +9418,7 @@ function rpgRound(){
  const d=rpgDecal('ПГ-7В|85 мм',.07,.035);d.rotation.y=-Math.PI/2;d.position.set(-.0436,0,M.Z(182));g.add(d);
  return g;
 }
-function launch(sp){const d=new THREE.Vector3();cam.getWorldDirection(d);const r=new THREE.Vector3().crossVectors(d,cam.up).normalize(),u=new THREE.Vector3().crossVectors(r,d).normalize();const a=Math.random()*6.283,rad=Math.sqrt(Math.random())*sp;d.addScaledVector(r,Math.cos(a)*rad).addScaledVector(u,Math.sin(a)*rad).normalize();
+function launch(sp,po){const d=new THREE.Vector3();cam.getWorldDirection(d);const r=new THREE.Vector3().crossVectors(d,cam.up).normalize(),u=new THREE.Vector3().crossVectors(r,d).normalize();d.addScaledVector(r,po[0]*sp).addScaledVector(u,po[1]*sp).normalize();
  const m=new THREE.Group(),gr=rpgRound(),M=rpgKit();
 gr.rotation.x=Math.PI/2;gr.position.y=-(M.Z(180));m.add(gr); // нос по оси полёта
 const tail=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.26,10),M.od);tail.position.y=-.29;m.add(tail);
@@ -9423,7 +9471,7 @@ function explode(pt,h){
   if(tg.T.torso.hp<=0||tg.T.head.hp<=0)kill(tg,tg.T.head.hp<=0?'осколки в голову':'торс разрушен взрывом')}}
 function kill(tg,why){tg.alive=false;onKill(tg);tg.deadT=0;tg.G.rotation.set(0,0,0);tg.rag.release(lastImp);popup('ЦЕЛЬ УНИЧТОЖЕНА',tg.G.position.clone().setY(1.9),'#ef4444',1);log('☠ Цель '+(TGS.indexOf(tg)+1)+' уничтожена: '+why+'.');snd(.12,500,.4)}
 function getSpread(w){
- const isSniper=w.cls==='sniper'||!!w.sn,mech=mechDisp(w);
+ const isSniper=w.cls==='sniper'||!!w.sn,mech=mechDisp(w)*heatMoaMul(w);
  if(!scoped)return w.sp*HIP_K*(w.pel>1?.3:1)*(1+(hdOf(w)-1)*.3)+bloom+mech*.6;   // у дробовика sp = смещение центра, узор дроби фиксирован (PATTERN)
  // прицельная стрельба: механическая точность оружия/калибра + «срыв» спуска, зависящий от навыка, усталости и спешки
  const s=skillOf(w),base=isSniper?w.sp*.035:w.sp*.22;
@@ -9443,9 +9491,15 @@ function fire(){
  fl.rotation.z=Math.random()*6.28;fl.scale.setScalar(0.85+Math.random()*0.4);
  muzzleLight.intensity=2.8;
  playWeaponShot(w);actSound(w);casing(w);spawnShell(w);
- const sp=getSpread(w);lastShotT=n;shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};cHit=0;gHit=0;cBest=0;cBestPt=null;
- if(w.rpg)launch(sp);else{if(w.pel>1){const a0=Math.random()*6.283,r0=Math.sqrt(Math.random())*sp;pcx=Math.cos(a0)*r0;pcy=Math.sin(a0)*r0;for(let i=0;i<w.pel;i++)pellet(w.sp*PATTERN,i===0);pcx=pcy=0}else for(let i=0;i<w.pel;i++)pellet(sp,i===0);chestShot()}
- bloom=Math.min(bloom+w.bl*(w.rcf||1),w.mb);
+ if(w.n==='Мосин-Нагана'&&w.inMag<=0)setTimeout(()=>{if(cur===w&&!rel&&w.inMag<=0)startReload()},520);   // последний патрон: затвор открыт, зарядка автоматически
+ const gap=n-lastShotT;PATK=(PATK<0||gap>1000)?0:PATK+1;const sp=getSpread(w);lastShotT=n;shotCrit=0;critPart=null;shotTg=null;agg={};aggPt={};armorGone={};cHit=0;gHit=0;cBest=0;cBestPt=null;
+ const po=[0,0];hwSet(w);
+ {const gl=gLvl();   // «ожидание выстрела»: новичок до 10 ур. иногда дёргает спуск — пуля уходит вниз (чаще) или в сторону; к 10 ур. пропадает совсем
+  if(!w.rpg&&gl<10&&Math.random()<.35*(1-gl/10)){const sd=Math.random()<.3;
+   if(sd){hwx+=(Math.random()<.5?-1:1)*(.0010+Math.random()*.0004);hwy-=.0004*Math.random()}else hwy-=.0012+Math.random()*.0004;   // ≈3–4 см на 25 м
+   log('Дёрнул спуск — пуля ушла '+(sd?'в сторону':'вниз'))}}
+ if(w.rpg)launch(sp,po);else{if(w.pel>1){const np=w.pel;for(let i=0;i<np;i++){const q=sunflower(i,np);pellet(PATTERN,i===0,q[0],q[1])}}else for(let i=0;i<w.pel;i++)pellet(sp,i===0,po[0],po[1]);chestShot()}
+ bloom=Math.min(bloom+w.bl*(w.rcf||1),w.mb);w.heat=Math.min(1.4,heatOf(w)+heatPerShot(w));
  const adsKick=(w.bl*1.65+w.rc*.0028)*(w.rcf||1);
  adsBloom=Math.min(adsBloom+adsKick,w.sp*1.15+w.mb*.35);
  let any=false;
@@ -9470,7 +9524,7 @@ function startReload(){if(EX.on)return;
  if(w.shell){if(w.inMag<w.mag&&w.reserve>0)rel={shell:1,t0:n,dur:w.rel,w}}
  else{const best=Math.max(0,...w.mags);if(best+((w.chamber&&w.inMag>0)?1:0)<=w.inMag)return;rel={t0:n,dur:w.inMag>0?w.rel*.75:w.rel,w};log(w.inMag>0?'Смена магазина...':'Смена пустого магазина + затвор...')}
  if(rel){reloadSnd();scoped=false}}
-function finishReload(){const w=rel.w;if(!rel.shell)qMagNew();
+function finishReload(){const w=rel.w;patReset();if(!rel.shell)qMagNew();
  if(AM.use(w)){const c=AM.cal(w);
   if(rel.shell){if((AM.stock[c]|0)>0){w.inMag++;AM.stock[c]--}snd(.04,2000,.3);const n=performance.now();rel=(w.inMag<w.mag&&(AM.stock[c]|0)>0)?{shell:1,t0:n,dur:w.rel,w}:null;return}
   const keep=(w.chamber&&w.inMag>0)?1:0;AM.stock[c]=(AM.stock[c]|0)+w.inMag-keep;const t=Math.min(w.mag,AM.stock[c]);w.inMag=t+keep;AM.stock[c]-=t;
@@ -9480,7 +9534,7 @@ function finishReload(){const w=rel.w;if(!rel.shell)qMagNew();
 
 // Input
 let yaw=0,pitch=0,ty=0,tp=0,lookBlock=0,locked=false,lid=null,lx=0,ly=0,mDrag=false;
-const CFG={ts:1,ta:1,inr:1};try{Object.assign(CFG,JSON.parse(localStorage.getItem('gv_cfg')||'{}'))}catch(e){}CFG.inr=1;   // инерция фиксированная, зависит только от веса оружия
+const CFG={ts:1,ta:1,inr:1,dot:1};try{Object.assign(CFG,JSON.parse(localStorage.getItem('gv_cfg')||'{}'))}catch(e){}CFG.inr=1;   // инерция фиксированная, зависит только от веса оружия
 function saveCfg(){try{localStorage.setItem('gv_cfg',JSON.stringify(CFG))}catch(e){}}
 function blockLook(ms){lookBlock=performance.now()+(ms||400);lid=null}
 const sens=()=>Math.pow(cam.fov/70, 0.82);
@@ -9540,7 +9594,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Shift'){holdBreath
 var FS=false,FSI=E('fsi');
 function fsHud(){if(!FS)return;const w=cur;let r='';
  if(!EX.on){r=AM.use(w)?' · запас '+(AM.stock[AM.cal(w)]|0):w.shell?' · запас '+w.reserve:' · маг. '+w.mags.length}
- FSI.textContent=w.n+'  '+w.inMag+'/'+w.mag+r}
+ FSI.textContent=w.n+'  '+w.inMag+'/'+w.mag+r+(heatOf(w)>=.05?' · 🌡'+Math.round(heatOf(w)*100)+'%':'')}
 function setFS(on){FS=on;V.classList.toggle('fs',on);document.body.classList.toggle('fsb',on);
  const tg=window.Telegram&&Telegram.WebApp,tgOk=!!(tg&&tg.requestFullscreen&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0')));
  try{if(on){if(tgOk)tg.requestFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
@@ -9564,7 +9618,7 @@ let lastHud='',lastG=-1,lastCD='';function hud(){let hk=cur.n+'|'+cur.inMag+'|'+
  const spNow=getSpread(cur),g=Math.round((spNow/Math.max(.005,cur.sp)*14+6)*10)/10,ads=scoped&&!cur.sn&&!inspect;
  if(g!==lastG){lastG=g;CROSS.style.setProperty('--g',g+'px')}
  if(ads!==CROSS._ads){CROSS._ads=ads;CROSS.classList.toggle('ads',ads)}
- const cd=scoped&&cur.sn?'0':'1';if(cd!==lastCD){lastCD=cd;CROSS.style.opacity=cd}
+ const cd=scoped&&(cur.sn||cur.optWin)?'0':'1';if(cd!==lastCD){lastCD=cd;CROSS.style.opacity=cd}
  balHud()}
 
 // Round / Rating mode
@@ -9583,6 +9637,12 @@ if(TR_){const t=E('trs');t.style.display='';t.onclick=()=>{try{saveSkill();Teleg
  V.appendChild(gb);V.appendChild(gp);
  const bind=(id,vid,key)=>{const r=E(id),v=E(vid);r.value=CFG[key];v.textContent='×'+(+CFG[key]).toFixed(2);r.addEventListener('input',()=>{CFG[key]=+r.value;v.textContent='×'+(+r.value).toFixed(2);saveCfg()});r.addEventListener('pointerdown',e=>e.stopPropagation())};
  bind('sg1','sgv1','ts');bind('sg2','sgv2','ta');
+ {const applyDot=()=>{DOT_S=Math.max(.2,Math.min(2,+CFG.dot||1));DOTS.forEach(d=>d.scale.setScalar(DOT_S))};applyDot();
+  const bx=document.createElement('div');bx.id='dtb';bx.innerHTML='<button id="dtm">●−</button><button id="dtp">●+</button>';V.appendChild(bx);
+  const step=k=>{CFG.dot=Math.max(.2,Math.min(2,Math.round((+CFG.dot||1)*100*k)/100));saveCfg();applyDot()};   // шаг ×0.8 / ×1.25
+  for(const [id,k] of [['dtm',.8],['dtp',1.25]]){const b=E(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();step(k)});}
+  bx.addEventListener('pointerdown',e=>e.stopPropagation());
+  window.dotUi=()=>{let f=cur._hd;if(f===undefined&&cur._m){f=0;cur._m.traverse(o=>{if(DOTS.includes(o))f=1});cur._hd=f}bx.style.display=(scoped&&(f||cur.optWin))?'flex':'none'}}
  gb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();gp.style.display=gp.style.display==='block'?'none':'block'});gp.addEventListener('pointerdown',e=>e.stopPropagation())}
 const CDN=document.createElement('div');CDN.id='cdn';V.appendChild(CDN);
 // телеметрия для заданий. k: c — грудная, m — манекены, g — гонги (сбитые), s — тарелки «Техасской звезды» (сбитые)
@@ -9632,9 +9692,13 @@ function examUI(){
  ov.innerHTML='<h2>Норматив · '+EX.rank+' разряд</h2><p>'+EX.stages.map((s,i)=>(i+1)+') '+exDesc(s)).join('<br>')+'<br><br>Патронов: '+EX.rd+' · Время: '+EX.tm+' с<br>Перезарядки нет. Попытка одна.<br><br><b style="color:#fbbf24">⚠ После норматива обязательно нажми «Отправить результат боту». Если не отправить, результат сбросится через 10 минут.</b></p><button id="exs">Начать</button>';
  ov.style.display='flex';E('exs').onclick=()=>{ov.style.display='none';blockLook(500);exPrep()}}
 function exPrep(){exStage(0);RH.textContent='Подготовка: настрой прицел и нажми СТАРТ';
+ if(WS.length>1){   // выбор оружия до старта: в списке только то, что бот допустил для этого норматива
+  const wp=document.createElement('button');wp.id='exwp';const lab=()=>'🔫 '+cur.n+' ('+(WS.indexOf(cur)+1)+'/'+WS.length+') — сменить';wp.textContent=lab();
+  wp.style.cssText='position:absolute;left:50%;top:calc(16% + 62px);transform:translateX(-50%);padding:10px 18px;font-size:15px;font-weight:700;z-index:6;background:rgba(30,30,30,.8);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:12px';
+  wp.addEventListener('pointerdown',e=>e.stopPropagation());wp.onclick=()=>{setW((WS.indexOf(cur)+1)%WS.length);wp.textContent=lab()};V.appendChild(wp);window._exwp=wp}
  const b=document.createElement('button');b.id='exgo';b.textContent='▶ СТАРТ';
  b.style.cssText='position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:14px 30px;font-size:22px;font-weight:800;z-index:6;background:#16a34a;color:#fff;border:0;border-radius:14px';
- b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=()=>{b.remove();blockLook(500);EX.cd=performance.now()+3000};V.appendChild(b)}
+ b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=()=>{b.remove();if(window._exwp)window._exwp.remove();blockLook(500);EX.cd=performance.now()+3000};V.appendChild(b)}
 function exStage(i){const s=EX.stages[i];EX.si=i;EX.sp=0;applyTargetZ(-s.d);
  if(s.k==='c')setTargetMode('chest');else{GONG.mv=s.m||'s';GONG.spd=s.sp||2;GONG.nm=s.nm==null?null:s.nm;setTargetMode('gong');setGongCount(s.v)}
  log('Этап '+(i+1)+'/'+EX.stages.length+': '+exDesc(s))}
@@ -9644,7 +9708,7 @@ function exGong(){if(EX.end||!EX.t0)return;const s=EX.stages[EX.si];if(s.k==='g'
 function exTick(now){
  if(EX.end||!EX.cd)return;
  if(!EX.t0){const left=EX.cd-now;if(left>0){RH.textContent='Приготовься';CDN.className='';CDN.style.display='block';CDN.textContent=Math.ceil(left/1000);return}
-  EX.t0=now;cur.inMag=EX.rd;exStage(0);hud();snd(.15,1500,.5);CDN.className='sm';CDN.style.display='block';return}
+  EX.t0=now;EXLOCK=true;cur.inMag=EX.rd;exStage(0);hud();snd(.15,1500,.5);CDN.className='sm';CDN.style.display='block';return}
  const rem=Math.max(0,EX.tm*1000-(now-EX.t0)),s=EX.stages[EX.si];
  CDN.textContent=(rem/1000).toFixed(1)+' с · патр. '+cur.inMag+' · этап '+(EX.si+1)+'/'+EX.stages.length;
  RH.textContent='Этап '+(EX.si+1)+'/'+EX.stages.length+' · '+(s.k==='c'?EX.sp+'/'+s.v+' б':GONG.downN+'/'+GONG.n+' гонг')+' · патр. '+cur.inMag+' · '+(rem/1000).toFixed(1)+'с';
@@ -9655,11 +9719,11 @@ function exFinish(ok){if(EX.end)return;EX.end=true;CDN.style.display='none';EX.o
  const done=EX.si+(ok?1:0),ov=E('ov');
  ov.innerHTML='<h2>'+(ok?'✅ Норматив выполнен!':'❌ Норматив не выполнен')+'</h2><p>Этапов: '+done+'/'+EX.stages.length+'<br>Выстрелов: '+EX.shots+'/'+EX.rd+' · Время: '+(EX.ms/1000).toFixed(1)+' с<br><br><b style="color:#fbbf24">⚠ Отправь результат боту сейчас: через 10 минут он сбросится.</b></p><button id="exsv">Отправить результат боту</button>';
  ov.style.display='flex';
- E('exsv').onclick=()=>{const b=E('exsv');try{Telegram.WebApp.sendData(JSON.stringify({exam:1,tok:EX.tok,disc:EX.disc,rank:EX.rank,ok:ok?1:0,pts:EX.pts,stages:done,shots:EX.shots,ms:EX.ms,xp:xpPack()}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы отправить'}}}
+ E('exsv').onclick=()=>{const b=E('exsv');try{Telegram.WebApp.sendData(JSON.stringify({exam:1,tok:EX.tok,disc:EX.disc,rank:EX.rank,ok:ok?1:0,pts:EX.pts,stages:done,shots:EX.shots,ms:EX.ms,wi:cur.ci,xp:xpPack()}));b.textContent='Отправлено!';b.disabled=true}catch(e){b.textContent='Открой в Telegram, чтобы отправить'}}}
 function roundUI(){const ov=E('ov'),fin=E('fin');if(!R_.on){ov.style.display='none';fin.style.display='none';return}
  fin.style.display='';E('rs').style.display='none';ov.innerHTML='<h2>Рейтинговый раунд · 60 сек</h2><p>Набирай очки за урон, хедшоты и убийства.<br>В конце можно сохранить результат.</p><button id="st">Начать раунд</button>';
  E('st').onclick=()=>{ov.style.display='none';blockLook(500);startRound()};fin.onclick=()=>{if(R_.t0&&!R_.end)endRound()}}
-function startRound(){qReset();SESS_SHOTS+=R_.shots;R_.t0=performance.now();R_.end=false;R_.score=0;R_.kills=0;R_.shots=0;R_.hits=0;R_.head=0;R_.per={};R_.rings={};
+function startRound(){qReset();WS.forEach(w=>{w.heat=0});SESS_SHOTS+=R_.shots;R_.t0=performance.now();R_.end=false;R_.score=0;R_.kills=0;R_.shots=0;R_.hits=0;R_.head=0;R_.per={};R_.rings={};
  WS.forEach(refill);if(AM.on)amStart();respawn();hud()}
 function endRound(){R_.end=true;firing=false;scoped=false;if(document.exitPointerLock)document.exitPointerLock();
  const ov=E('ov'),acc=R_.shots?Math.round(R_.hits/R_.shots*100):0,top=Object.entries(R_.per).sort((a,b)=>b[1]-a[1])[0],wn=top?CAT[top[0]][0]:cur.n;
@@ -9672,7 +9736,7 @@ E('tm_d').onclick=()=>setTargetMode('dummy');E('tm_c').onclick=()=>setTargetMode
 roundUI();examUI();if(EMPTY){E('ov').innerHTML='<h2>Нет оружия</h2><p>Открой «🔫 Полигон» из инвентаря в боте,<br>чтобы стрелять из своего оружия.</p>';E('ov').style.display='flex'}
 
 // Loop
-let last=performance.now();{let i0=0;try{const n=localStorage.getItem('gv_last'),k=WS.findIndex(w=>w.n===n);if(k>=0)i0=k}catch(e){}setW(i0)}respawn();
+let last=performance.now();{let i0=0;try{const n=MODE==='exam'?null:localStorage.getItem('gv_last'),k=WS.findIndex(w=>w.n===n);if(k>=0)i0=k}catch(e){}setW(i0)}respawn();
 (function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(50,now-last));last=now;
  {const tau=CFG.inr*.012*Math.pow(cur.mass||3,1.15),a=tau>1?1-Math.exp(-dt/tau):1;yaw+=(ty-yaw)*a;pitch+=(tp-pitch)*a}   // инерция: тяжёлое оружие «запаздывает»
  if(firing&&cur.fm==='a')fire();
@@ -9712,8 +9776,8 @@ let last=performance.now();{let i0=0;try{const n=localStorage.getItem('gv_last')
  if(cur.sn){const zt=zoomT();zoomCur=(scoped&&ap>.4&&Math.abs(zt-zoomCur)>.004)?zoomCur+(zt-zoomCur)*Math.min(1,dt*.016):zt}
  const tf=cur.sn?2*Math.atan(SC_BASE/zoomCur)*180/Math.PI:cur.fov;
  const fov=70+(tf-70)*easeAp;if(Math.abs(fov-lastFov)>.02){lastFov=cam.fov=fov;cam.updateProjectionMatrix()}
- const scOn=!!cur.sn&&ap>.45&&!inspect;SCOPE.classList.toggle('on',scOn);
- if(scOn){const o=Math.min(1,(ap-.45)/.4);if(SCOPE._o!==o){SCOPE._o=o;SCOPE.style.opacity=o}drawScope(zoomCur)}
+ const scOn=!!(cur.sn||cur.optWin)&&ap>.45&&!inspect;SCOPE.classList.toggle('on',scOn);
+ if(scOn){const o=Math.min(1,(ap-.45)/.4);if(SCOPE._o!==o){SCOPE._o=o;SCOPE.style.opacity=o}if(!cur.optWin)drawScope(zoomCur)}
  const zs=coarse&&scoped&&!!cur.sn&&ap>.3&&scOf(cur).z.length>1?'block':'none';if(zs!==ZB._d){ZB._d=zs;ZB.style.display=zs}
  if(zs==='block'){const zl='×'+zoomT();if(ZB.textContent!==zl)ZB.textContent=zl}
  {const zv=coarse&&scoped&&!!cur.sn&&ap>.3?'block':'none';if(zv!==ZU._d){ZU._d=zv;ZU.style.display=ZDN.style.display=zv}}
@@ -9749,13 +9813,13 @@ const adsY=cur._m&&cur._m.userData.aimY!==undefined?-cur._m.userData.aimY*scCur:
  animAct(cur._m,now,dt);updFlag(now/1000);
  TGS.forEach(t=>{if(!t.alive){t.deadT+=dt;t.rag.step();t.rag.apply();if(t.deadT>5000){initTargetStats(t);t.alive=true;t.rag.reset();refresh(t)}}
   else if(t.sway>0){t.sway=Math.max(0,t.sway-dt/1000*.15);t.G.rotation.x=-t.sway}});
- gongStep(dt);starStep(dt);
+ gongStep(dt);starStep(dt);heatStep(dt);if(window.dotUi)dotUi();
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.v=Math.min(.06,(r.v||.05)+.00006*dt);const st=r.v*dt;r.m.rotateY(dt*.012);r.sm=(r.sm||0)+dt;if(r.sm>35){r.sm=0;const q=new THREE.Mesh(EXG,new THREE.MeshBasicMaterial({color:0xbbbbbb,transparent:true,opacity:.45,depthWrite:false}));q.position.copy(r.m.position).addScaledVector(r.d,-.6);q.scale.setScalar(.06);S.add(q);fx.push({m:q,t:0,dur:700,s0:.06,g:.35,o:.45,up:.15});}RC.set(r.m.position,r.d);RC.far=st+.2;const h=RC.intersectObjects(rayList(),false).find(x=>x.object.visible);
   if(h){explode(h.point,h);S.remove(r.m);rockets.splice(i,1)}else{r.m.position.addScaledVector(r.d,st);r.life-=dt;if(r.life<=0){explode(r.m.position);S.remove(r.m);rockets.splice(i,1)}}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;const dur=f.dur||500,p=f.t/dur;f.m.scale.setScalar((f.s0||.3)+p*(f.g||4.5));f.m.material.opacity=(1-p)*(f.o||.9);if(f.up)f.m.position.y+=f.up*dt/1000;if(p>=1){S.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  for(let i=deb.length-1;i>=0;i--){const d=deb[i];d.t+=dt;d.v.y-=9.8*dt/1000;d.m.position.addScaledVector(d.v,dt/1000);d.m.rotation.x+=d.w.x*dt/1000;d.m.rotation.y+=d.w.y*dt/1000;if(d.m.position.y<.03){d.m.position.y=.03;d.v.y*=-.3;d.v.x*=.6;d.v.z*=.6}if(d.t>1800){S.remove(d.m);deb.splice(i,1)}}
  if(R_.on&&!R_.end&&R_.t0){const rem=Math.max(0,R_.dur-(now-R_.t0));RH.textContent=R_.score+' очк · '+(rem/1000).toFixed(1)+'с';if(rem<=0)endRound()}
   if(EX.on)exTick(now);
- hud();R.render(S,cam);
+ hud();R.render(S,cam);drawWin();
 })(last);
 </script></body></html>
