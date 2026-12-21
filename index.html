@@ -17,6 +17,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 #cross span{position:absolute;background:#fff;box-shadow:0 0 2px #000;display:none}   /* перекрестье убрано, виден только красный отклик при попадании */
 #cross .l,#cross .r{width:6px;height:1.5px;top:-0.75px}#cross .t,#cross .b{width:1.5px;height:6px;left:-0.75px}
 #cross .l{left:calc(-6px - var(--g))}#cross .r{left:var(--g)}#cross .t{top:calc(-6px - var(--g))}#cross .b{top:var(--g)}
+#cross.hipm span{display:block}
 #cross.hit span{background:#ef4444;display:block}
 #cross.ads span{display:none}
 #cross.ads:before{content:none}
@@ -3687,12 +3688,18 @@ function pechBuild(g,s,BG){
  g.add(vc(.0198,.0360,0,bY,-.8175,BLK,22));                     // хомут мушки/сошек
  // мушка: наклонный «плавник» с окном (как на фото)
  g.add(rb(.014,.018,.030,0,bY+.0300,-.8250,BLK));                // основание мушки на хомуте
- g.add(ringPlate(.0135,.0098,.0220,0,aimY-.0040,-.8250,BLK));     // полукруглый намушник, как у АК
- g.add(rb(.0026,.0220,.0030,0,aimY-.0110,-.8250,STL));            // мушка внутри; вершина = линия прицеливания
- // целик на коробке
- g.add(rb(.026,.010,.054,0,CT+.0050,-.1050,BLK));
- [-1,1].forEach(sd=>g.add(rb(.0040,.0135,.0160,sd*.0075,aimY+.0020,-.1050,BLK)));
- g.add(ringPlate(.0072,.0044,.0035,0,aimY,-.1050,BLK));
+ // мушка как у ПКМ: мостик, два «уха» и пенёк; вершина пенька = линия прицеливания
+ g.add(vb(.0174,.004,.014,0,aimY-.0075,-.8250,BLK));
+ [-1,1].forEach(sd=>g.add(vb(.0024,.0233,.014,sd*.0075,aimY+.0020,-.8250,BLK)));   // уши выше
+ g.add(vb(.0036,.0150,.0030,0,aimY-.0025,-.8250,STL));   // пенёк выше линии прицеливания на 5 мм, виден над прорезью целика
+ // целик как у ПКМ (секторный, без диоптра): основание, ушки, планка, прорезь (дно на 4 мм ниже линии прицеливания)
+ g.add(vb(.026,.004,.060,0,aimY-.0135,-.0930,BLK));
+ [-1,1].forEach(sd=>g.add(vb(.0030,.010,.012,sd*.0105,aimY-.0100,-.0470,BLK)));
+ g.add(vb(.016,.004,.056,0,aimY-.0125,-.0770,BLK));
+ g.add(vb(.0132,.0105,.005,0,aimY-.00925,-.1050,BLK));
+ [-1,1].forEach(sd=>g.add(vb(.0066,.016,.005,sd*.0055,aimY-.0025,-.1050,BLK)));
+ [-1,1].forEach(sd=>g.add(vb(.0024,.008,.012,sd*.0092,aimY-.0085,-.1030,BLK)));
+ g.add(vb(.0100,.004,.016,0,aimY-.0105,-.0910,BLK));
 
  // ---------- 7. САШКИ ----------
  g.add(rb(.036,.016,.030,0,bY-.0260,-.8050,BLK));               // кронштейн сошек
@@ -3851,7 +3858,6 @@ function pechBuild(g,s,BG){
    g.add(vcx(.0025,.0014,sd*.0133,CT+.0050,-.0900,STL,10));
   });
   addVents(g,.0166,bY,-.8660,.036,3);addVents(g,-.0166,bY,-.8660,.036,3);
-  g.add(rb(.0100,.0040,.0020,0,aimY+.0072,-.1050,DK));          // риска на целике
 
   // --- сошки: канавки на ногах, колени, стойки, рифлёные башмаки ---
   [-1,1].forEach(sd=>{
@@ -9266,9 +9272,9 @@ function spawnTracer(endPt){
  const tc=trOf(cur);if(tracers.length>24||!tc&&scoped&&(cur.cls==='sniper'||cur.sn))return;
  fl.getWorldPosition(vTa);
  const dist=vTa.distanceTo(endPt);if(dist<0.6)return;
- const len=Math.min(tc?2.2:1.4,dist*(tc?.4:.35)),m=new THREE.Mesh(tc?TR_GEO_B:TR_GEO,tc?trMat(tc):TR_MAT),dir=vTb.copy(endPt).sub(vTa).normalize();
+ const spd=Math.max(95,dist/.25),len=Math.min(dist*.5,Math.max(tc?2.2:1.4,spd*.018)),m=new THREE.Mesh(tc?TR_GEO_B:TR_GEO,tc?trMat(tc):TR_MAT),dir=vTb.copy(endPt).sub(vTa).normalize();
  m.scale.z=len;m.position.copy(vTa).addScaledVector(dir,len*0.5+0.1);m.quaternion.setFromUnitVectors(vTz,dir);S.add(m);
- tracers.push({m,dir:dir.clone(),dist,traveled:len*0.5+0.1,speed:95});
+ tracers.push({m,dir:dir.clone(),dist,traveled:len*0.5+0.1,speed:spd});   // попадание считается мгновенно, трассер долетает до точки не дольше чем за 0,25 с
 }
 
 // ---- Перегрев ствола от 200 °C (нагрев ≥ 100%): огненные шары у дульного среза при выстреле и дым от ствола ----
@@ -9279,11 +9285,11 @@ function fxAdd(kind,pos,vel,s0,s1,life,a0,color){if(FXS.length>70)return;
  const m=new THREE.SpriteMaterial({map:FX_TEX,color,transparent:true,depthWrite:false,blending:kind==='fire'?THREE.AdditiveBlending:THREE.NormalBlending}),sp=new THREE.Sprite(m);
  sp.position.copy(pos);sp.scale.set(s0,s0,1);S.add(sp);FXS.push({sp,m,v:vel.clone(),t:0,life,s0,s1,a0,kind})}
 function fxShot(w){const h=heatOf(w);if(h<1)return;
- fl.getWorldPosition(vTa);cam.getWorldDirection(vTb);const ads=scoped||ap>.5,k=ads?.45:1,n=Math.min(5,2+Math.floor((h-1)/.12));
+ fl.getWorldPosition(vTa);cam.getWorldDirection(vTb);const ads=scoped||ap>.5,k=(ads?.45:1)*(.7+Math.random()*.6),burn=Math.random()<Math.min(.7,.45+(h-1)*.3125),n=burn?Math.min(8,1+Math.ceil(Math.random()*(2+Math.floor((h-1)/.12)))):0;   // порох догорает не каждый раз
  for(let i=0;i<n;i++){vTc.set((Math.random()-.5)*.03,(Math.random()-.5)*.03,(Math.random()-.5)*.03);
   const v=new THREE.Vector3().copy(vTb).multiplyScalar(2+Math.random()*4).add(new THREE.Vector3((Math.random()-.5)*1.5,Math.random()*1.2,(Math.random()-.5)*1.5));
   fxAdd('fire',vTa.clone().add(vTc).addScaledVector(vTb,.05+i*.04),v,.10*k,(.28+Math.random()*.22)*k,170+Math.random()*170,.9,FX_COL[i%3])}
- for(let i=0;i<2;i++)fxAdd('smoke',vTa.clone().addScaledVector(vTb,.1),new THREE.Vector3((Math.random()-.5)*.6,.5+Math.random()*.4,(Math.random()-.5)*.6).addScaledVector(vTb,.8),.08,.5+Math.random()*.2,1300+Math.random()*700,.5*k,0x6a6a6a)}
+ for(let i=0;i<(Math.random()<.75?2:1);i++)fxAdd('smoke',vTa.clone().addScaledVector(vTb,.1),new THREE.Vector3((Math.random()-.5)*.6,.5+Math.random()*.4,(Math.random()-.5)*.6).addScaledVector(vTb,.8),.08,.5+Math.random()*.2,1300+Math.random()*700,.5*k,0x6a6a6a)}
 function fxStep(dt){
  if(!inspect&&!MONO.on&&heatOf(cur)>=1){fxSmokeT-=dt;if(fxSmokeT<=0){fxSmokeT=(scoped?170:110);fl.getWorldPosition(vTa);cam.getWorldDirection(vTb);
   fxAdd('smoke',vTa.clone().addScaledVector(vTb,.05),new THREE.Vector3((Math.random()-.5)*.25,.45+Math.random()*.3,(Math.random()-.5)*.25),.06,.38+Math.random()*.15,1500+Math.random()*700,scoped?.12:.26,0x8a8a8a)}}
@@ -9352,7 +9358,9 @@ const ZEROS=[100,150,200,250,300,350,400,450,500,600,700,800,900,1000];
 // Механический целик винтовок: позиции дальности (м). AUG A1 и A3 — фиксированные, настройки нет.
 const ZSET={'HK416':[100,200,300,400],'HK417':[100,200,300,400],
  'АК-47':[100,200,300,400,500,600,700,800,900,1000],'АК-103':[100,200,300,400,500,600,700,800,900,1000],
- 'FN FAL':[200,400,600],'АК-12':[100,200,300,400,500,600,700,800],'FN SCAR-H':[200,400,600],'M4A1':[200,300,400,600]};
+ 'FN FAL':[200,400,600],'АК-12':[100,200,300,400,500,600,700,800],'FN SCAR-H':[200,400,600],'M4A1':[200,300,400,600],
+ 'ПКМ':[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500],'ПКП Печенег':[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500],
+ 'M249':[100,200,300,400,500,600,700,800]};
 const zList=w=>w.sn?ZEROS:(ZSET[w.n]||null);
 (function(){let sv={};try{sv=JSON.parse(localStorage.getItem('gv_zd')||'{}')||{}}catch(e){}
  WS.forEach(w=>{const L=ZSET[w.n];if(L)w.zd=L.includes(sv[w.n])?sv[w.n]:L[0]});try{atmChanged()}catch(e){}})();   // по умолчанию — первая позиция
@@ -9649,8 +9657,9 @@ function fire(){
    log('Дёрнул спуск — пуля ушла '+(sd?'в сторону':'вниз'))}}
  if(w.rpg)launch(sp,po);else{if(w.pel>1&&!slugOn(w)){const np=w.pel;for(let i=0;i<np;i++){const q=sunflower(i,np);pellet(PATTERN,i===0,q[0],q[1])}}else for(let i=0;i<(slugOn(w)?1:w.pel);i++)pellet(sp,i===0,po[0],po[1]);chestShot()}
  ROV=null;HIPB=0;
- bloom=Math.min(bloom+w.bl*(w.rcf||1),w.mb);w.heat=Math.min(1.4,heatOf(w)+heatPerShot(w));
- if(w.n==='Barrett M82'){const hh=heatOf(w);if(hh>1){w.wx=(w.wx||0)+150*(1+(hh-1)/.2);if(!w._ov){w._ov=1;log('🔥 Перегрев ствола (выше 200 °C) — резкий износ оружия')}}else if(hh<.95)w._ov=0}
+ bloom=Math.min(bloom+w.bl*(w.rcf||1),w.mb);w.heat=Math.min(1.8,heatOf(w)+heatPerShot(w));   // нагрев до 180% (≈344 °C)
+ {const hh=heatOf(w),sp=wearSpec(w);   // от 200 °C каждый выстрел снимает 0,25% полного ресурса (≈16 магазинов по 30 подряд до разрыва ствола)
+  if(hh>=1&&sp){w.wx=(w.wx||0)+.0025*sp.R;if(!w._ov){w._ov=1;log('🔥 Перегрев ствола (выше 200 °C) — оружие быстро изнашивается')}}else if(hh<.95)w._ov=0}
  const adsKick=(w.bl*1.65+w.rc*.0028)*(w.rcf||1);
  adsBloom=Math.min(adsBloom+adsKick,w.sp*1.15+w.mb*.35);
  let any=false;
@@ -9828,24 +9837,26 @@ function ambUpd(){const e=E('amb');if(!e)return;const ok=AM.on&&AM.use(cur)&&!EX
 function cycleAmmo(){const w=cur;if(!AM.on||!AM.use(w)||EX.on||w.rpg||rel)return;amLoad(w);const L=amTypes(w);if(L.length<2)return;
  const k=AM.cal(w),b=AM.wc[w.ci];AM.stock[k]=(AM.stock[k]|0)+w.inMag;w.inMag=0;
  const k2=L[(L.indexOf(k)+1)%L.length];w.ak=k2===b?'':k2;
- const t=Math.min(w.mag,AM.stock[k2]|0);w.inMag=t;AM.stock[k2]-=t;
+ w.inMag=0;   // остаток ушёл в запас; новый тип заряжается только перезарядкой
  try{const o=JSON.parse(localStorage.getItem('gv_ak')||'{}');o[w.n]=w.ak;localStorage.setItem('gv_ak',JSON.stringify(o))}catch(e){}
- nextShot=performance.now()+500;balVer++;log('Патрон: '+amName(k2));lastHud='';hud()}
+ balVer++;log('Патрон: '+amName(k2)+' — перезарядка');lastHud='';startReload();hud()}
 E('amb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleAmmo()});
 
-// ---- Монокуляр ×3…×16 (покупается на рынке): наблюдение и дальность до цели, стрелять нельзя ----
+// ---- Монокуляр ×3…×24 (покупается на рынке): наблюдение и дальность до цели, стрелять нельзя ----
 const MONO={on:false,z:8};
 function monoFov(){return 2*Math.atan(Math.tan(35*Math.PI/180)/MONO.z)*180/Math.PI}
 {const o=document.createElement('div');o.id='mno';o.innerHTML='<i id="mni1"></i><i id="mni2"></i>';V.appendChild(o);
  const z=document.createElement('div');z.id='mnz';z.innerHTML='<button id="mnp">＋</button><div id="mnv" style="text-align:center;color:#fff;font-size:14px;font-weight:700"></div><button id="mnm">－</button>';V.appendChild(z);
  const t=document.createElement('div');t.id='mnt';V.appendChild(t);
  let lastR=0;
- window.monoStep=d=>{MONO.z=Math.max(3,Math.min(16,MONO.z+d));E('mnv').textContent='×'+MONO.z};
+ window.monoStep=d=>{MONO.z=Math.max(3,Math.min(24,MONO.z+d));E('mnv').textContent='×'+MONO.z};
  window.monoSet=on=>{if(on&&(scoped||inspect))return;MONO.on=on;[o,z,t].forEach(e=>e.classList.toggle('on',on));E('mnb').classList.toggle('on',on);E('mnv').textContent='×'+MONO.z;if(on){firing=false;burstLeft=0}};
  window.monoTick=now=>{if(!MONO.on)return;if(scoped||inspect){monoSet(false);return}
   if(now-lastR>200){lastR=now;const d=new THREE.Vector3();cam.getWorldDirection(d);const h=castRay(d);t.textContent='×'+MONO.z+(h&&h.distance<2000?' · ≈ '+Math.round(h.distance)+' м':' · —')}};
  if(GEAR.mono){const b=E('mnb');b.style.display='';b.onclick=()=>monoSet(!MONO.on)}
  E('mnp').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();monoStep(1)});E('mnm').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();monoStep(-1)})}
+{const cr=E('cross');let ht=0,ph=false;new MutationObserver(()=>{const h=cr.classList.contains('hit');   // реагируем только на появление «hit» — иначе собственное изменение класса зациклит наблюдатель
+ if(h&&!ph&&!scoped){if(!cr.classList.contains('hipm'))cr.classList.add('hipm');clearTimeout(ht);ht=setTimeout(()=>cr.classList.remove('hipm'),1000)}ph=h}).observe(cr,{attributes:true,attributeFilter:['class']})}   // попал от бедра — перекрестие на 1 с
 function amLoad(w){if(!AM.use(w)||w._am)return;w._am=1;
  if(!w._akr){w._akr=1;try{const k=JSON.parse(localStorage.getItem('gv_ak')||'{}')[w.n];if(k&&ATYPES[k]&&ATYPES[k].b===AM.wc[w.ci]&&AM.have[k]>0)w.ak=k}catch(e){}}const c=AM.cal(w),t=Math.min(w.mag,AM.stock[c]|0);w.inMag=t;AM.stock[c]=(AM.stock[c]|0)-t}
 function amShot(w){const c=AM.cal(w);AM.spent[c]=(AM.spent[c]||0)+1}
