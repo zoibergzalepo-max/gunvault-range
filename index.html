@@ -10113,7 +10113,8 @@ function pellet(sp,isFirst,ox,oy){
  if(!part){stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);return}
  const tg=TGS[o.userData.tgt],impPow=calcImpact(cur);if(!tg.alive){stamp(h,decalR());spawnImpactSparks(h.point,nrm,true);tg.rag.poke(h.point,d.clone(),impPow*1.35);return}
  const key=part==='heart'?'torso':part,p=tg.T[key],w=cur;
- if(p.hp<=0&&/^(arm|leg)/.test(key)){gHit=1;stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);return}   // конечность уже выбита в нольlet real=w.dmg*dmgK(w)*sMul;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
+ if(p.hp<=0&&/^(arm|leg)/.test(key)){gHit=1;stamp(h,decalR());spawnImpactSparks(h.point,nrm,false);return}   // конечность уже выбита в ноль
+ let real=w.dmg*dmgK(w)*sMul;shotTg=tg;act=o.userData.tgt;lastImp={pt:h.point.clone(),dir:d.clone(),pow:impPow};
  spawnImpactSparks(h.point,nrm,p.armor<=0);
  if(p.armor>0){real*=1-p.mit*(1-w.pen*Math.sqrt(sMul));p.armor=Math.max(0,p.armor-w.dmg*dmgK(w)*sMul*.6);if(p.armor===0)armorGone[part]=1}
  real=Math.round(real);p.hp=Math.max(0,p.hp-real);
